@@ -582,6 +582,12 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 
 生产成功作业数除以完成窗口秒数得到成功作业/秒，除以该窗逐点累积的 Ready 小时数得到每个就绪 Worker 的实得产出。持续在途回放用计分窗口内受理数除以经过秒数，保留失败任务带来的占位和周转。两种吞吐比较前要先对齐任务状态、时间窗与分子。API 工作区的 `outputs/higgsfield-capacity-20261129/higgsfield-sla-capacity.html` 汇总结果。固定时点资源和回放分母分别见 `.local/higgs-combined-20261129/author/data/inference_inventory.py`、同目录 `fleet_inference.py`。
 
+### 迁移期跨副本瞬时高估与 Worker 退出核验
+
+批量迁移时，心跳采集副本可能先后收到同一 Worker 的状态变化。看板对各副本的 Online 和 Ready 分别取最大值，旧副本残留的正值会使退出期间的读数暂时偏高。先固定模型、时点和步长，确认两个 broker 的事件订阅均健康。再为每个 Worker 选择 `last_seen` 最近的心跳，在同一 broker、采集副本、模型和机组标签上核验 Online 与 Ready，检查心跳年龄，逐分钟对照看板及稳定时段。[06 可推理 Worker 面板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=1) · [Athena 心跳契约](https://github.com/world-sim-dev/athena-admin/blob/1f110631751e7233a948e48cf960525afc38c7a7/ApiService/docs/gpu-heartbeat.md)
+
+核验退出时，固定变化前的 Ready Pod 名单，在同一部署范围的 Worker 日志查 `shutdown signal 15 received`。按完整 Pod 名统一大小写并散列，逐 Pod 计算交集、两侧独有数及首次信号时间。同一 Pod 的重复日志只计一个。日志能确认进程收到 SIGTERM。追查触发方、缩容操作或物理节点去向，还要对齐 Kubernetes 审计、控制器变更及供给方事件。2026-11-29 复核入口在 API 工作区 `.local/higgs-worker-reconcile-20261129/`，看板差异见 `metrics/timeline-minute.csv` 及 `metrics/dashboard-readback.json`，Pod 身份和退出信号交叉核对见 `disagg-membership-audit.json` 及 `events/signal-hashes.json`。
+
 ### 2026-11-29 并发与 Ready 矩阵的空格和外推核验
 
 业务低谷和高峰可能分别落在不同的机器配置上。用各轴分别出现过的最大值拼成容量承诺，会把两个不同时段误当成一次高压实测。
