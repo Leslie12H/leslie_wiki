@@ -576,6 +576,12 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 
 **How to apply:** 在同一截止时点从 [06 并发看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) 枚举有新鲜心跳且就绪的执行模型，按 Worker 身份去重；由 [Zeus 模型配置与路由选择](https://github.com/world-sim-dev/zeus/blob/dev/modules/domain/src/main/java/co/sandai/zeus/domain/modelconfig/ModelConfigService.java) 核对地区、公开型号及输入变体。用已受理的同一任务关联 Zeus 实际模型、[Athena 生产作业](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks) 与公开终态，确认新路由确在交付。若要把旧版产率用于新池，再查部署权重版本，并在同一资源组、成片时长和输入类型下对比新旧作业的执行耗时、成功产出及 Ready 实例秒；缺少对照时把产率迁移列为待验证假设。
 
+### 生产模型迁移的设备归属与吞吐分母
+
+2026-11-29 复核时，同名机组先后为不同执行模型上报 Ready。要核对物理设备迁移，固定前后两个时点，按模型和机组对齐就绪心跳，再对可见 GPU UUID 求交集。对缺 GPU 遥测的机组，用已知有卡的组做同一查询的阳性对照。按新模型确有成功任务，可以确认能交付。性能比较还要按输入配置、实际成片时长和机型匹配成功作业的 DIT。缺权重版本、量化配置或可比样本的组，单列外推假设及不计其新增产能的结果。
+
+生产成功作业数除以完成窗口秒数得到成功作业/秒，除以该窗逐点累积的 Ready 小时数得到每个就绪 Worker 的实得产出。持续在途回放用计分窗口内受理数除以经过秒数，保留失败任务带来的占位和周转。两种吞吐比较前要先对齐任务状态、时间窗与分子。API 工作区的 `outputs/higgsfield-capacity-20261129/higgsfield-sla-capacity.html` 汇总结果。固定时点资源和回放分母分别见 `.local/higgs-combined-20261129/author/data/inference_inventory.py`、同目录 `fleet_inference.py`。
+
 ### 2026-11-29 并发与 Ready 矩阵的空格和外推核验
 
 业务低谷和高峰可能分别落在不同的机器配置上。用各轴分别出现过的最大值拼成容量承诺，会把两个不同时段误当成一次高压实测。
