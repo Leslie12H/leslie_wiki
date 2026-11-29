@@ -1,4 +1,4 @@
-- 2026-11-29：[Higgsfield 历史 SLA 的复算入口](domains/sandai-platform/refs/higgsfield-sla-history.md) — 按组织核对历史覆盖、实际成片分档、逐日长档占比与混合 P50。 含逐任务 P90 阶段拆解、小时回放及回调送达对账。
+- 2026-11-29：[Higgsfield 历史 SLA 的复算入口](domains/sandai-platform/refs/higgsfield-sla-history.md) — 按组织核对历史覆盖、实际成片分档、逐日长档占比与混合 P50。 含逐任务 P90 阶段拆解、小时回放及回调送达对账。 含共享机器与单租户在途并发的交叉对账、独享容量估算及硬件换算。
 
 - 2026-11-28：[OpenAPI 视频生成峰谷与优先级查证入口](domains/sandai-platform/refs/openapi-video-scheduling-tiers.md) — 请求级排队、配额等级及 Zeus / Athena 落地查证。含 Seedance 单条计价、资源包抵扣及方舟低优档与峰谷价查证入口。 补充接入点内同价优先、账号并发及额度内留槽与额外容量的查证。 含闲时档等待下限、期限准入与标准档保护方案。
 

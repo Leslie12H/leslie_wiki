@@ -25,3 +25,11 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 **How to apply:** 先固定 E2E、组织与实际输出档位，按同一 Task ID 和 Athena Job ID 配齐受理、建单、前处理开始、推理入队、开跑标记、Athena 完成、首次公开成功。逐日从 E2E 排名第 89%–91% 中取阶段齐全的任务，对该批任务分段求均值和校验加总，同时报告全日分位数、样本覆盖，以及每笔超线任务的最长阶段。切到受理小时寻找真正恢复点。入口爆量回查 [美西待派发固定窗口](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=8&from=1795711020000&to=1795711500000)。回调沿 [通知服务查证](inference-concurrency-dashboard-entrypoints.md#athena-终态-https-回调积压造成-zeus-在途偏高) 用同一 Job 对齐完成、HTTP 状态通知送达和公开成功，另核对副本与共享队列快照。共享通知消息量按事件记录，不能换算成该组织任务数。
 
 跨日对比先检查实际时长、入口、模型和最终推理组的共同分层，通过重新加权比较分位数，并报告覆盖。最终推理组可能来自最后一次尝试。推理入队到开跑的跨度还含 Worker 侧准备和内部等待，容量、路由或 broker 变更需独立现场证据。2026-11-29 的固定窗口、阶段对账、样本和证据边界见上述工作区 HTML。
+
+## 从共享生产池估算单租户独享容量
+
+**Why:** 2026-11-29 估算单租户在途并发容量时，高并发可能来自入口或回调积压。同一时间的共享 Ready Worker 包含其他租户，不同逻辑组也可能有不同硬件和多节点拓扑。短暂峰值、成功任务分位数和全部终态平均时延回答不同问题。
+
+**How to apply:** 从[组织受理及终态](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-org-task-volume/aaa73be)按毫秒增减在途，对账进入窗口前的未结束任务，再把受理事件与最近已观测的[同模型 Ready 资源](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-compute)按时间向后关联。对机器数与并发的每个交叉格单独重算 A/B 合同分位，附样本和实际暴露时长。C 回到触发条件下的自然日检验。异常保留在主样本，核查高并发是否集中在同一事故。
+
+估算持续在途时，从完整达标日取全部终态的平均时延，用 Little 定律得到补发速率。按组核对租户的模型工作量、共享实际交付工作量与 Ready 工时，联查未记录执行秒、失败与重复尝试，保留历史机型组合和路由限制。独享情景要单列负载构成、余量、公开链路假设、实际高并发支撑范围和跨日期外推误差。每个 Ready 实例到采购物理节点的转换，还需同一部署的拓扑和每主机实例密度。示例与复算底表在 API 工作区 `outputs/higgsfield-capacity-20261129/`。
