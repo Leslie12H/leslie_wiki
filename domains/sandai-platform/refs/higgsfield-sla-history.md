@@ -2,7 +2,7 @@
 name: sandai-higgsfield-sla-history
 type: reference
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [sandai-platform, openapi, higgsfield, sla, athena, sls]
 links: [openapi-organization-task-volume, inference-concurrency-dashboard-entrypoints, sandai-openapi-task-params-volume]
 ---
@@ -70,3 +70,11 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 **Why:** 2026-11-29 回放中，不同日期都出现短片 P90 超线，逐任务最耗时的阶段却不同。计算服务完成后到 Zeus 公开终态之间还包含跨系统通知、状态处理等步骤。
 
 **How to apply:** 先按合同的实际成片档位和自然日检查，再按同一高压窗口受理的任务分日。对每笔超过端到端门槛且时间完整的任务统计最长阶段，并对端到端排序第 89% 至 91% 的任务复核。在本次全平台数据包中查 `short-tail-audit.json` 的全周、全部高压和分日结果。用模型完成至首次公开终态的区间定位等待；指定具体故障组件时，另查通知和消费日志。规划中的吞吐目标单独核对合同原文。
+
+## 专用看板、自然日归档与美西 SLS 正控制
+
+**Why:** 2026-11-30 查询同一批已知任务时，美西 SLS 仅用 `"task_finished"` 作搜索词漏掉了正文中的真实终态。按可检索的字段词预筛后，同一时间与任务白名单能够读到这些终态。漏计终态会改变短片和中片的实际分母，也会把长档占比上界抬高。
+
+**How to apply:** 先用含已知公开成功的固定窗口作正控制。美西查询先以 `"taskId" AND "result"` 预筛，SQL 再从正文识别 `task_finished taskId=... result=...`。把每个受理时间切片与独立的组织受理查询逐 ID、逐毫秒对账，再按同项目 request_id 核实成功原片时长。终态水位、受理范围、未终态和成功缺成片都应在归档中保留。小时与滚动 24 小时用于观察；条款 (c) 的适用性按完整北京时间自然日、所有受理任务与长档占比上下界判断。
+
+2026-11-30 核验的私有看板位于 Grafana「Sand.ai 开放平台」文件夹，入口见 [Higgsfield SLA 监控](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor) 及 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/build.py`。归档续算入口在同一工作区 `.local/higgs-sla-board-20261130/cohort/README.md` 与 `refresh.py`。传入上次已核验归档和新截止时间，输出到新目录；对照 `audit.json` 的两个已知窗口，再更新脱敏的日、小时统计。历史归档受自身水位约束；实时面板的刷新间隔和当前查询范围应在看板中分别核实。
