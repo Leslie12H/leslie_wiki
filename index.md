@@ -2,7 +2,7 @@
 
 - 2026-11-29：[美国生产模型变体改路由验收](domains/sandai-platform/refs/v2-input-validation-entrypoints.md#美国生产模型变体改路由验收) — 以配置 revision、两类请求和逐任务 Athena Job 核对内部模型切换。
 
-- 2026-11-29：[Higgsfield 历史 SLA 的复算入口](domains/sandai-platform/refs/higgsfield-sla-history.md) — 按组织核对历史覆盖、实际成片分档、逐日长档占比与混合 P50。 含逐任务 P90 阶段拆解、小时回放及回调送达对账。 含共享机器与单租户在途并发的交叉对账、独享容量估算及硬件换算。 补充数据库首次公开终态、面板建单起点与日志接收时钟。含全平台并发、稳定扩容、混合 Worker 与等效 5090 的复核入口。
+- 2026-11-29：[Higgsfield 历史 SLA 的复算入口](domains/sandai-platform/refs/higgsfield-sla-history.md) — 按组织核对历史覆盖、实际成片分档、逐日长档占比与混合 P50。 含逐任务 P90 阶段拆解、小时回放及回调送达对账。 含共享机器与单租户在途并发的交叉对账、独享容量估算及硬件换算。 补充数据库首次公开终态、面板建单起点与日志接收时钟。含全平台并发、稳定扩容、混合 Worker 与等效 5090 的复核入口。 补充按实际模型对账共享池 Ready，以及固定到达和持续在途的回放口径。
 
 - 2026-11-28：[OpenAPI 视频生成峰谷与优先级查证入口](domains/sandai-platform/refs/openapi-video-scheduling-tiers.md) — 请求级排队、配额等级及 Zeus / Athena 落地查证。含 Seedance 单条计价、资源包抵扣及方舟低优档与峰谷价查证入口。 补充接入点内同价优先、账号并发及额度内留槽与额外容量的查证。 含闲时档等待下限、期限准入与标准档保护方案。
 

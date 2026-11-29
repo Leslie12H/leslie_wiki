@@ -58,3 +58,9 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 **Why:** 2026-11-29 复核时，历史机型表以一套基准 Worker 为单位。生产中的同一逻辑组可能涉及多种部署拓扑，部署命名中的 GPU 型号也要与设备遥测交叉核对。按机型权重相加得到额定等效量，采购同一种机器还受实际任务在该机型上的运行时间和交付率影响。
 
 **How to apply:** 从[推理资源看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-compute)对齐部署名、每个就绪 Worker 的设备数与显存。复核机型系数版本，披露沿用的权重和分离部署的假设。重估同质机器时，以基准组在同窗的成功执行秒除以 Ready 秒，再用全平台真实成片时长分布重算工作量。原始配置、按系数得到的等效量、同质设备的吞吐预算可在全平台报告首页及数据包中分别复核。
+
+### 共享池总量变化时核对目标模型
+
+**Why:** 2026-11-29 的 [06 固定观测窗](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?from=1795947837000&to=1795949637000&timezone=Asia%2FShanghai) 内，共享池 Ready 总数上升主要来自另一条模型路由。Higgsfield 在该窗口仍由原模型执行。用总数作分母会高估该客户可用算力，也会把其他模型上线误判为客户扩容。
+
+**How to apply:** 从 06 的线上 Worker 查询按 `model`、`logic_group` 拆出在线且就绪的实例，跨 broker 按 Worker 去重。以 Zeus 受理和首次公开终态的任务 ID 对账 Athena 作业实际模型与推理组。将目标路由及可切换路由的吞吐分开核验。计算既有到达速率时按原到达时间回放，计算持续在途目标时按完成即补回放。校准按机组成功执行秒除以 Ready 秒，注明在途口径、样本成熟度、测得和模拟的排队边界。对 30 分钟成片样本可核查分档延迟，逐日条款仍按自然日复核。
