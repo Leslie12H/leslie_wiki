@@ -575,3 +575,13 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 公开模型名可以保持不变，而执行模型及 Worker 注册标签已切换。沿用旧模型名单会遗漏在服资源，简单相加也可能重复计算同一 Worker。
 
 **How to apply:** 在同一截止时点从 [06 并发看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) 枚举有新鲜心跳且就绪的执行模型，按 Worker 身份去重；由 [Zeus 模型配置与路由选择](https://github.com/world-sim-dev/zeus/blob/dev/modules/domain/src/main/java/co/sandai/zeus/domain/modelconfig/ModelConfigService.java) 核对地区、公开型号及输入变体。用已受理的同一任务关联 Zeus 实际模型、[Athena 生产作业](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks) 与公开终态，确认新路由确在交付。若要把旧版产率用于新池，再查部署权重版本，并在同一资源组、成片时长和输入类型下对比新旧作业的执行耗时、成功产出及 Ready 实例秒；缺少对照时把产率迁移列为待验证假设。
+
+### 2026-11-29 并发与 Ready 矩阵的空格和外推核验
+
+业务低谷和高峰可能分别落在不同的机器配置上。用各轴分别出现过的最大值拼成容量承诺，会把两个不同时段误当成一次高压实测。
+
+- 以受理时最近的有效双区公开在途快照和同模型共享 Ready 采样定位任务。每格列出实际两轴范围、观测时长和受理数。短片、长片和整体分位分别附成功成片档位及已公开终态的样本数。没有观测时，实测栏留空。有估算时另列实测邻格和权重，注明位于已观测坐标凸包内或外。
+- 验证估算时，整格留出要同步移除该格各项指标，再选方法并预测。验证高压外推时，整列最高并发都留出，只在更低并发选择方法和训练。逐项对照高压实测分位、样本量与带方向误差。重复任务级随机切分会让同一坐标同时进入训练和验证。
+- 查最高档的实际供给、在途和连续时长是否在同一时段发生，再用两区已知受理与终态逐毫秒重建交叉验证。按负载选出的窗口可诊断拥堵。合同的每日混合分位仍按完整自然日判断长档占比，并在适用日计算。持续并发承诺另需在目标供给和任务构成下验证可持续时长。
+
+2026-11-29 的数据、估算和留出回测见 API 工作区 `outputs/higgsfield-capacity-20261129/higgsfield-sla-capacity.html` 的平台矩阵（页内锚点 `#cap-matrix`）。受理、源采样及逐格计数见 `.local/higgs-capacity-20261129/platform/v16/all/stats.py`。整格、整列留出与插值范围判定见 `.local/higgs-combined-20261129/author/data/matrix_estimates.py`。
