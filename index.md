@@ -1,3 +1,5 @@
+- 2026-11-29：[开放平台在途下降与入口请求下降](domains/sandai-platform/pitfalls/openapi-inflight-drop-vs-ingress.md) — 同窗区分共享积压消化、国内 Ark 单组织降量及 ALB 日志覆盖。
+
 - 2026-11-29：[国内 Magi-2 文生与单图参考生复验](domains/sandai-platform/refs/magi2-cn-native-production-entrypoints.md#2026-11-29-文生与单图参考生复验) — 逐条核对 Athena 路由、可下载成片与精确时长偏差。
 
 - 2026-11-29：[美国生产模型变体改路由验收](domains/sandai-platform/refs/v2-input-validation-entrypoints.md#美国生产模型变体改路由验收) — 以配置 revision、两类请求和逐任务 Athena Job 核对内部模型切换。
