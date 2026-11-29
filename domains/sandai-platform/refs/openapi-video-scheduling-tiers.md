@@ -40,6 +40,15 @@ links: [sandai-api-platform-openapi-quota-entrypoints, sandai-inference-concurre
 - [Seedance 开通、使用与退订](https://docs.volcengine.com/docs/ark/seedance-model-activation-usage-and-refund?lang=zh)用于核对开通金额、节省计划和抵扣顺序。[资源包规则](https://docs.volcengine.com/docs/ark/seedance-2-0-model-resource-pack-rules?lang=zh)用于核对型号适用、比例、有效期与超额。优惠按所购产品规则复核；预购额度应换算为同规格每条成本，再和按量价比较。
 - [Sand.ai 海外模型与价格](https://platform.sand.ai/docs/model-pricing/)用于核对公开秒价。试算闲时折扣时复核地区价表及适用费率，用每单边际成本、目标贡献毛利、标准档延迟和实际增量订单验收。示例折扣和对照组仅用于试算。
 
+## Sand.ai 约定延迟的闲时档设计与验收
+
+**Why**　2026-11-29 用户希望给接受 24 小时周转的任务折扣，同时保护标准档队列和速度差异。单独给低优任务排队无法解决空载时立即执行和负载突涨时不可抢占的在途占用。24 小时完成目标的起点、最早开跑和逾期结果应作为独立合同字段。
+
+**How to apply**　方案待评审。以服务端受理时刻计算最早可派发和完成期限，先写清延迟和价格，再通过分批出队、组织积压上限与容量准入控制。使用现有 Zeus 受理和账单边界，待等待条件满足并取得真实执行预算时才允许占用派发槽。把等级和截止时间传递至实际竞争的 Athena/Worker，保护前处理、GPU 和审核等共享资源。硬性的标准容量保护需可兑现资源隔离或可抢占余量；共享且不可抢占时，用有上限的按区按模型借槽、负载安全余量、过载停发和自然排空约束影响。提交端、消费端、结算端均按同一任务标识核对重试、取消与过期，已占用资源以终态或明确取消回执释放。
+
+- [Google Batch inference with Gemini](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference)对照低价异步档、24 小时计时起点和 SLA 边界；[火山闲时转码](https://docs.volcengine.com/docs/video-on-demand/media-processing-features?lang=zh)是视频处理的空闲资源案例，不能用来填本产品的折扣或交付时限。
+- 影子回放按地区、模型、分辨率及长度对比标准档开跑与成片 P95/P99、满载切换、连续无余量、批次时点、长任务及依赖降速；容量与 SLO 证据回查 [多阶段队列](inference-concurrency-dashboard-entrypoints.md)及 [Higgsfield SLA 复算](higgsfield-sla-history.md)。闲时观测按受理时钟统计到期交付、超时、拒单，另看真实资源增量和从标准档迁移后的净边际贡献。没有足以支撑窗口承诺的容量时，按规则停止接单并执行到期补偿。
+
 ## Sand.ai 落地查证
 
 - 先看 [Zeus 派发约定](https://github.com/world-sim-dev/zeus/blob/dev/docs/openapi-task-dispatch.md)、[方舟兼容请求解析](https://github.com/world-sim-dev/zeus/blob/dev/modules/openapi/src/main/java/co/sandai/zeus/openapi/compatible/ark/ArkGenerationRequest.java)与 [WAITING 候选顺序](https://github.com/world-sim-dev/zeus/blob/dev/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchMapper.java)，核对目标地区部署版本、已有字段、幂等边界和组织轮转。
