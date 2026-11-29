@@ -603,3 +603,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-11-30 用户要求在 [06 成功任务 E2E 趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107) 查看 P50、P75 和 P90，以观察长尾之前不同分位的耗时。查看顶部「E2E 趋势统计」的当前选项和默认值。
 
 **How to apply:** 国内和海外各选一个固定的五分钟刻度，取此前 30 分钟首次公开成功的逐任务耗时。对排序后的同一批样本用线性插值复算各分位数，核对样本数、P50 ≤ P75 ≤ P90 ≤ P95 和原 P95、平均值输出。趋势顶部标题随统计选项更新。P95 和最大值卡共享原查询的汇总行，回读确认其展示字段和所选时段保持原口径。
+
+#### 成功任务 E2E 汇总卡联动统计选择
+
+**Why:** 2026-11-30 用户要求 [06 顶部 E2E 汇总卡](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=2) 和 [E2E 趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107) 随同一个统计选项变化。卡左侧取所选时段成功样本的分位数或平均值，右侧取这批样本的最大值。趋势逐点使用各自的 30 分钟滚动窗口。
+
+**How to apply:** 卡片继续引用趋势的原始数据帧，用 `row_kind=summary` 取区间汇总。检查左侧所选统计的字段、动态标题和数值，并核对右侧最大值。固定时间、入口和组织后切换分位数或平均值，比较原始汇总行、卡片以及趋势标题。回到 P95 时对照保留的 P95 基准列。
