@@ -2,7 +2,7 @@
 name: sandai-inference-concurrency-dashboard-entrypoints
 type: reference
 created: 2026-11-23
-updated: 2026-11-27
+updated: 2026-11-29
 tags: [sandai, inference, grafana, concurrency, prometheus]
 links: [sandai-api-platform-openapi-quota-entrypoints]
 ---
@@ -557,3 +557,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 
 - [02 · 任务运行，模型 / 逻辑组耗时比较](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=19)。2026-11-27 核对，均值对各阶段的有效耗时直接求平均。切换统计口径时保留原有逻辑组选取和排序边界，避免 LIMIT 前换排序改变比较对象。用固定短窗口核对两种口径的分组、样本数和值。
 - Grafana 11.5 的原生表格在多数据帧时提供底部下拉。让同一条 SQL 返回两个统计口径，再按口径分帧，可以原地切换并复用同一份查询结果。单行文本面板的右端会与 Grafana 的面板菜单重叠，链接切换还会导航；需要原地切换时使用原生表格控件。验收时通过固定窗口对照行与列、实际耗时及切换前后的查询次数。
+
+#### 推理模型筛选与 Zeus 在途快照的模型粒度
+
+**Why:** 2026-11-29 为 [06 并发资源管理](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) 增加实际推理模型筛选。线上 Worker 和 Redis 推理队列的 Prometheus 指标可按实际模型查找。此次抽样中，Zeus 请求受理日志记录客户请求别名，Zeus 在途快照把目标模型归入聚合标签 `other`。用客户别名或 `other` 会混入同名路由或其他实际模型。
+
+**How to apply:** 在 06 核对顶部「推理模型」变量和两个 Worker 面板以及 [Redis 待取任务](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=137) 的已保存查询。固定结束时点切换全部、目标模型和另一有流量的模型，对账 Worker 去重和队列口径。忙碌估算按具有所选模型标签的 Worker 对齐 GPU 和日志信号，同一 Worker 可能服务多个模型。Redis 水位只含未取走的消息，采集完整且队列为空时才记零。涉及按模型核对全局在途、配额或 E2E 时，先查原始指标标签，逐任务侧可沿 [02 任务态势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks) 按 Athena 实际模型核对所选时间内创建的任务。
