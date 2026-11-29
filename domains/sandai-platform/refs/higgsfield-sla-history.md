@@ -39,3 +39,10 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 **Why:** 2026-11-29，按同一组织主键对账时，Zeus 建单、API 返回受理、首次公开终态、行最后更新、日志服务接收是五种事件。06 面板与合同报告也有不同的分桶及统计函数。
 
 **How to apply:** 在美西 Zeus 主表用 `task.create_time` 和 `task.public_completed_at` 得到建单到首次公开终态；先核实字段覆盖、数据库时区、精度与老任务。参考[公开终态写入逻辑](https://github.com/world-sim-dev/zeus/blob/24cad01fb1bf0afa14aa514dc346775a497196cc/modules/domain/src/main/java/co/sandai/zeus/domain/task/metrics/TaskLifecycleRecorder.java#L55-L60)与[首次值保留逻辑](https://github.com/world-sim-dev/zeus/blob/24cad01fb1bf0afa14aa514dc346775a497196cc/modules/domain/src/main/java/co/sandai/zeus/domain/task/dao/mapper/TaskMapper.java#L39)。以 API 受理为起点时，逐任务核对响应日志。沿[06 面板 107](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107)核实保存的查询：本次版本自 Task ID 还原建单时刻，由正文事件时刻取得首次公开成功，再按完成时间取滚动窗口。要查日志传输，另外读取服务接收标签，记录覆盖；索引首次可见需要独立观测。核对建单与受理计数时，对照同一截止时刻两侧并检查主键集合，不从总数差直接指认缺单。
+
+
+## 用客户阈值验收全平台容量
+
+**Why:** 2026-11-29 对全平台 4,000 并发做容量评估时，公开在途、推理任务在途、Ready 实例分别描述客户等待、计算调度和可分配资源。改变客户范围会同时改变并发、成片分布、时延分位数和每条路由的算力需求。
+
+**How to apply:** 从 [06 推理并发与公开链路](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) 取中美 Zeus 公开在途的有效快照，总量和互斥阶段要能对齐。两区需对应相同评估时刻，记录各源快照年龄及缺测。按同一地区和同一任务的受理与首次公开终态事件重建重叠区间，可复核双区合计是否曾经跨过目标。使用所有生产开放平台受理任务计算客户定义的时延阈值，长档占比按自然日计算；按并发筛出的短窗口另作诊断。将实际成片时长、推理耗时和同路由 Ready 采样分组关联，再评估持续补发下的配置。单次冲过目标、模型预测、持续实测通过分别记录。对全短片上沿或长档集中等压力，先检查历史非排队耗时；执行本身已过线时，需评估单任务速度。要换算为机房实体机，还需部署组的每台实例数及分离式部署拓扑。全平台历史、模拟和证据包入口在 API 工作区 `outputs/higgsfield-capacity-20261129/platform-capacity.html`。
