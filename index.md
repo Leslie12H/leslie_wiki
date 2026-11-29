@@ -1,3 +1,5 @@
+- 2026-11-29：[Higgsfield 历史 SLA 的复算入口](domains/sandai-platform/refs/higgsfield-sla-history.md) — 按组织核对历史覆盖、实际成片分档、逐日长档占比与混合 P50。
+
 - 2026-11-28：[OpenAPI 视频生成峰谷与优先级查证入口](domains/sandai-platform/refs/openapi-video-scheduling-tiers.md) — 请求级排队、配额等级及 Zeus / Athena 落地查证。含 Seedance 单条计价、资源包抵扣及方舟低优档与峰谷价查证入口。
 
 - 2026-11-27：[分逻辑组耗时的统计切换](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#分逻辑组耗时的统计切换) — 用表格原生下拉原地切换 P95 和均值，核对同批样本及查询复用。
