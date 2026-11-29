@@ -2,7 +2,7 @@
 name: sandai-api-platform-video-scheduling-tiers
 type: reference
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [sandai, openapi, video-generation, scheduling, pricing]
 links: [sandai-api-platform-openapi-quota-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -18,6 +18,14 @@ links: [sandai-api-platform-openapi-quota-entrypoints, sandai-inference-concurre
 - [DeepSeek 模型与价格](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)用于核对固定峰谷、时区和适用模型。当前价格页优先于历史促销公告；如需跨时段计费口径，另查官方确认。
 - [方舟在线推理（低优）](https://console.volcengine.com/ark/region:cn-beijing/docs/online-inference-flex)与[模型价目表](https://console.volcengine.com/ark/region:cn-beijing/docs/model-pricing)用于核对语言模型 `service_tier=flex` 的请求开关、独立准入配额及等待上限。同一模型兼有峰谷和低优时，检查完成时间、适用价表和优惠是否叠加，切勿把语言模型档位套用到 Seedance 视频任务。
 - [fal 入队 API](https://fal.ai/docs/api-reference/inference-api/queue/submit)用于核对请求可选择的排队等级和账号权限上限。[Runway API 用量层级](https://docs.dev.runwayml.com/usage/tiers/)用于核对项目并发、等待状态、按负载兑现的配额及企业保障入口。
+
+## 同价优先级与接入点的边界
+
+**Why**　队列优先级允许调用方把急单放在自己的批量任务前。同档先到先服务，因此所有任务默认设为最高档会失去区分作用。已启动任务占用的容量、队列顺序和可购买的容量保障分别核验。
+
+**How to apply**　2026-11-29 对照[方舟创建视频任务 API](https://docs.volcengine.com/docs/ark/create-video-generation-task-api?lang=zh)、[接入点说明](https://console.volcengine.com/ark/region:cn-beijing/docs/deployment-overview)与 [Seedance 教程的限流说明](https://console.volcengine.com/ark/region:cn-beijing/docs/seedance-2-5)。区分 Model ID 对应的预置接入点、自定义 Endpoint 内的排队顺序和主账号模型并发。公开资料未交代直连 Model ID 的跨账号队列映射，不能推断一个账号可用优先级越过其他账号。实测需在确认一致的接入点形成待处理积压，用回调或查询按任务对比 `queued` 到 `running`、完成顺序和用量账单。
+
+- [方舟 LAS 批任务发布记录](https://docs.volcengine.com/docs/lake-ai-service/feature-release-record-2026?lang=zh)有生产急单与普通离线任务共存的例子。 [AWS MediaConvert 按需队列](https://docs.aws.amazon.com/mediaconvert/latest/ug/working-with-on-demand-queues.html)将同队列优先顺序与并发上限分开，[预留队列](https://docs.aws.amazon.com/mediaconvert/latest/ug/how-you-pay-for-reserved-queues.html)按容量另收费。若 API 平台开放同价优先，优先考虑组织内生效、平台层按组织公平；跨组织可购买保障时，明确资源或可兑现的等待目标。
 
 ## Seedance 定价与账单查证
 
