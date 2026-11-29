@@ -2,7 +2,7 @@
 name: sandai-inference-concurrency-dashboard-entrypoints
 type: reference
 created: 2026-11-23
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [sandai, inference, grafana, concurrency, prometheus]
 links: [sandai-api-platform-openapi-quota-entrypoints]
 ---
@@ -597,3 +597,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 - 查最高档的实际供给、在途和连续时长是否在同一时段发生，再用两区已知受理与终态逐毫秒重建交叉验证。按负载选出的窗口可诊断拥堵。合同的每日混合分位仍按完整自然日判断长档占比，并在适用日计算。持续并发承诺另需在目标供给和任务构成下验证可持续时长。
 
 2026-11-29 的数据、估算和留出回测见 API 工作区 `outputs/higgsfield-capacity-20261129/higgsfield-sla-capacity.html` 的平台矩阵（页内锚点 `#cap-matrix`）。受理、源采样及逐格计数见 `.local/higgs-capacity-20261129/platform/v16/all/stats.py`。整格、整列留出与插值范围判定见 `.local/higgs-combined-20261129/author/data/matrix_estimates.py`。
+
+#### 成功任务 E2E 的 P50、P75 和 P90
+
+**Why:** 2026-11-30 用户要求在 [06 成功任务 E2E 趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107) 查看 P50、P75 和 P90，以观察长尾之前不同分位的耗时。查看顶部「E2E 趋势统计」的当前选项和默认值。
+
+**How to apply:** 国内和海外各选一个固定的五分钟刻度，取此前 30 分钟首次公开成功的逐任务耗时。对排序后的同一批样本用线性插值复算各分位数，核对样本数、P50 ≤ P75 ≤ P90 ≤ P95 和原 P95、平均值输出。趋势顶部标题随统计选项更新。P95 和最大值卡共享原查询的汇总行，回读确认其展示字段和所选时段保持原口径。
