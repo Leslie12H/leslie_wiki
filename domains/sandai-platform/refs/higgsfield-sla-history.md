@@ -17,3 +17,11 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 2. 按已核实组织归属的 Zeus task ID 白名单匹配 Athena `public.jobs.request_id`。成功成片看 `outputs` 中的视频文件名和 `meta.duration`，优先核对 `output_original.mp4`。仅有请求参数时标为替代口径。2026-11-29 案例中，15 秒请求产生 15.12 秒，30 秒请求可能产生 30.16 秒。
 3. 按受理日算每档的样本数与分位数。跨档混合 P50 从实际合并的任务向量求分位数。长档在分母占比触发条件内时再判阈值，另列未见终态、超过档位上界、失败及取消。把成功延迟与所有终态延迟作为不同候选口径，单列结论有差异的日期。报告同时注明采用的分位数算法、日界和延迟起止点。
 4. 复核入口见 [06 公开成功 E2E](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107)、[开放平台任务参数](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-task-params-stats/a168183)。2026-11-29 固定数据与逐笔回查入口在 API 工作区 `outputs/higgsfield-sla-20261129/higgsfield-sla.html`。
+
+## 日 P90 超线的逐任务阶段拆解
+
+**Why:** 2026-11-29 复核 11 月 24–28 日短片时，早期的推理入队等待和 27 日凌晨的入口、回调积压集中在不同任务及时间窗。全天阶段 P90 可能随每日任务重新排序而变化，不能用各阶段 P90 相加或相减解释端到端 P90。
+
+**How to apply:** 先固定 E2E、组织与实际输出档位，按同一 Task ID 和 Athena Job ID 配齐受理、建单、前处理开始、推理入队、开跑标记、Athena 完成、首次公开成功。逐日从 E2E 排名第 89%–91% 中取阶段齐全的任务，对该批任务分段求均值和校验加总，同时报告全日分位数、样本覆盖，以及每笔超线任务的最长阶段。切到受理小时寻找真正恢复点。入口爆量回查 [美西待派发固定窗口](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=8&from=1795711020000&to=1795711500000)。回调沿 [通知服务查证](inference-concurrency-dashboard-entrypoints.md#athena-终态-https-回调积压造成-zeus-在途偏高) 用同一 Job 对齐完成、HTTP 状态通知送达和公开成功，另核对副本与共享队列快照。共享通知消息量按事件记录，不能换算成该组织任务数。
+
+跨日对比先检查实际时长、入口、模型和最终推理组的共同分层，通过重新加权比较分位数，并报告覆盖。最终推理组可能来自最后一次尝试。推理入队到开跑的跨度还含 Worker 侧准备和内部等待，容量、路由或 broker 变更需独立现场证据。2026-11-29 的固定窗口、阶段对账、样本和证据边界见上述工作区 HTML。
