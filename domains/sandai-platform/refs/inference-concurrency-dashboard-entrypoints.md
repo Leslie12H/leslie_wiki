@@ -569,3 +569,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-11-29 用户确认，[06 并发资源管理](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) 选中单个模型时，任务指标看该模型的实际在途和待派发。组织的预计并发配额跨模型共用，因此在全部模型视图查看。
 
 **How to apply:** 从 Zeus [任务快照采集器](https://github.com/world-sim-dev/zeus/blob/dev/modules/domain/src/main/java/co/sandai/zeus/domain/observability/snapshot/TaskSnapshotReader.java) 对照任务保存的实际模型、阶段和快照成功时间。先在国内与美西 Prometheus 分别确认按模型阶段维度的完整快照，再切换看板查询。固定同一采样点核对两区和合计，模拟目标模型没有任务、数据源未接入和采集不完整。完整快照没有目标任务时显示零，缺快照时留空，历史曲线保留断点。Athena 在途沿 06 口径取 Zeus 执行阶段，含已派发后的排队，Athena 自身终态到 Zeus 收到回执之间可能有差异。
+
+## 2026-11-29 执行模型迁移后的有效算力
+
+**Why:** 公开模型名可以保持不变，而执行模型及 Worker 注册标签已切换。沿用旧模型名单会遗漏在服资源，简单相加也可能重复计算同一 Worker。
+
+**How to apply:** 在同一截止时点从 [06 并发看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) 枚举有新鲜心跳且就绪的执行模型，按 Worker 身份去重；由 [Zeus 模型配置与路由选择](https://github.com/world-sim-dev/zeus/blob/dev/modules/domain/src/main/java/co/sandai/zeus/domain/modelconfig/ModelConfigService.java) 核对地区、公开型号及输入变体。用已受理的同一任务关联 Zeus 实际模型、[Athena 生产作业](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks) 与公开终态，确认新路由确在交付。若要把旧版产率用于新池，再查部署权重版本，并在同一资源组、成片时长和输入类型下对比新旧作业的执行耗时、成功产出及 Ready 实例秒；缺少对照时把产率迁移列为待验证假设。
