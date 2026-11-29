@@ -2,7 +2,7 @@
 name: openapi-organization-task-volume
 type: reference
 created: 2026-11-25
-updated: 2026-11-27
+updated: 2026-11-29
 tags: [sandai-platform, grafana, sls, openapi, organization]
 links: [inference-concurrency-dashboard-entrypoints, development-entrypoints]
 ---
@@ -131,3 +131,9 @@ Zeus 的 [Job 回调 DTO](https://github.com/world-sim-dev/zeus/blob/dev/modules
 **Why** 2026-11-27 在 Grafana 预测午夜请求量时，按 URI 和方法回读生产 Micrometer 计数，确认 OpenAPI 服务 HTTP 总量同时覆盖生成提交、状态查询和 readiness 探针。在上海生产，直接把服务全量 HTTP 加总会将大量 `/actuator/readiness` 记为业务请求。受理任务应回到带任务 ID 的成功受理事件。
 
 **How to apply** 在 [开放平台服务大盘](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-services-v1) 核对双区实际 Prometheus 源、生产环境、HTTP method 和 uri 标签。生成流量按生成提交 POST 的路由取各状态，原生 v2 与 Ark v3 的实际 URI 都要核对。若统计含查询与轮询的服务调用量，用 URI 明确过滤 actuator，再检查是否存在其他基础设施路径。精确受理量用 Zeus SLS 的成功受理事件按 task ID 去重。窗口较短时，注明 Prometheus `increase` 的采样估算和 SLS 的事件边界。
+
+## 任务参数面板按组织核对 PE
+
+**Why**　2026-11-29 按截图排查 PE 关闭集中在哪些组织。任务参数统计面板使用 Athena Job 的 `created_at` 和 `options.promptEnhancement`，包括采用模型默认值的任务。仅依据截图计数无法确定筛选的绝对窗口。
+
+**How to apply**　先回读面板 13 的 SQL、任务类型及地区筛选，固定绝对起止时间。以 Athena `project_name` 和 `request_id` 对应 Zeus 生产入口与受理任务 ID，通过受理日志的 `orgId` 归属。对 Athena Job 与 Zeus 任务 ID 核对重复和冲突，账对不上时保留未归属行。按组织汇总开、关和未记录，和同范围的原面板 SQL 对账。展示名从组织任务量看板的 `org_names` 或 Zeus Admin 取得，缺失时显示原始组织 ID。此次查询与结果在 `Apipltform/.local/pe-org-off-20261129/`。 [任务参数统计](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-task-params-stats?viewPanel=13)
