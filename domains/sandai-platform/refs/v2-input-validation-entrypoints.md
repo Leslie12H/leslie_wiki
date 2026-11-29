@@ -2,7 +2,7 @@
 name: sandai-api-platform-v2-input-validation-entrypoints
 type: reference
 created: 2026-10-26
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [sandai, openapi, v2, validation, testing, quota]
 links: [sandai-api-platform-openapi-quota-entrypoints, sandai-api-platform-global-acceptance-20261026]
 ---
@@ -139,3 +139,9 @@ Zeus Dev 管理后台任务详情的总体审核状态 `PASS` 可覆盖逐项审
 **Why**　2026-11-28 核查提升 `magi-2-1128` 单次参考图数量时，Zeus 入口共享限额与 Athena 参考 PE 的建单校验各自读取环境配置。接口放宽后，Athena 的单类上限和总上限仍分别生效。
 
 **How to apply**　沿 Zeus 的 `GenerationInputLimits` 和生成接口实时 schema 核对 `reference.image.max-count`、音视频数量及 `maxParts()`。沿 Athena `validate_reference_request` 查 `REFERENCE_IMAGE_COUNT_LIMIT` 与 `REFERENCE_TOTAL_COUNT_LIMIT`，按可混用的媒体组合核对总量，并确认当前生产 API 和预处理进程实际加载的 ConfigMap。`20` 张图加一段参考媒体会使用 `21` 个素材名额，文本计入 Zeus 请求项数。配置传播后用实际参考 PE 路线验证数量边界和 Worker 成片。2026-11-28 线上 OpenAPI schema 可读，Athena 生产配置未直接回读，历史纯文本冒烟无法验证参考图边界。[Zeus 配置契约](https://github.com/world-sim-dev/zeus/blob/b9a13124e27232ef794ab8b66d5bbadb7845de47/docs/openapi-v2-generations.md#L37) · [Athena 配置变更](https://github.com/world-sim-dev/athena-admin/pull/836) · [Athena 建单校验](https://github.com/world-sim-dev/athena-admin/blob/1f110631751e7233a948e48cf960525afc38c7a7/ApiService/validators/reference.py#L60)
+
+#### 美国生产模型变体改路由验收
+
+**Why**　2026-11-29 美国生产更新 `magi-2-1128` 的 `athenaModel`。对外模型名沿用原名，纯文本和参考素材分别匹配各自的变体。需要同时确认配置读取、逐单实际路由和可交付成片。
+
+**How to apply**　先从 Zeus Admin 核对目标地区、模型 revision 和变体 `sourceType`，按发生变动的变体各提交一条最小有效请求。参考图复用已有合成素材，并用同组织的 API Key 上传和引用。每条任务用 Zeus Admin 的内部 `model` 和派发日志中的 Athena Job ID 核对实际路由，再查 OpenAPI 终态、审核、下载和原片规格。权限回读和传播窗口见上方准入小节。配置、组织成员和结果以 `Apipltform/.local/magi-2-1128-prod-smoke-20261129/REPORT.md` 及相邻脱敏证据为准。 [海外 OpenAPI 契约](https://api.sand.ai/openapi.json)
