@@ -563,3 +563,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-11-29 为 [06 并发资源管理](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) 增加实际推理模型筛选。线上 Worker 和 Redis 推理队列的 Prometheus 指标可按实际模型查找。此次抽样中，Zeus 请求受理日志记录客户请求别名，Zeus 在途快照把目标模型归入聚合标签 `other`。用客户别名或 `other` 会混入同名路由或其他实际模型。
 
 **How to apply:** 在 06 核对顶部「推理模型」变量和两个 Worker 面板以及 [Redis 待取任务](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=137) 的已保存查询。固定结束时点切换全部、目标模型和另一有流量的模型，对账 Worker 去重和队列口径。忙碌估算按具有所选模型标签的 Worker 对齐 GPU 和日志信号，同一 Worker 可能服务多个模型。Redis 水位只含未取走的消息，采集完整且队列为空时才记零。涉及按模型核对全局在途、配额或 E2E 时，先查原始指标标签，逐任务侧可沿 [02 任务态势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks) 按 Athena 实际模型核对所选时间内创建的任务。
+
+#### 单模型的实际在途、待派发与共享配额
+
+**Why:** 2026-11-29 用户确认，[06 并发资源管理](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) 选中单个模型时，任务指标看该模型的实际在途和待派发。组织的预计并发配额跨模型共用，因此在全部模型视图查看。
+
+**How to apply:** 从 Zeus [任务快照采集器](https://github.com/world-sim-dev/zeus/blob/dev/modules/domain/src/main/java/co/sandai/zeus/domain/observability/snapshot/TaskSnapshotReader.java) 对照任务保存的实际模型、阶段和快照成功时间。先在国内与美西 Prometheus 分别确认按模型阶段维度的完整快照，再切换看板查询。固定同一采样点核对两区和合计，模拟目标模型没有任务、数据源未接入和采集不完整。完整快照没有目标任务时显示零，缺快照时留空，历史曲线保留断点。Athena 在途沿 06 口径取 Zeus 执行阶段，含已派发后的排队，Athena 自身终态到 Zeus 收到回执之间可能有差异。
