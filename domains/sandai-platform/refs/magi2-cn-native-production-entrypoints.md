@@ -2,7 +2,7 @@
 name: sandai-platform-magi2-cn-native-production-entrypoints
 type: reference
 created: 2026-11-16
-updated: 2026-11-18
+updated: 2026-11-29
 tags: [sandai, api-platform, magi2, testing, production]
 links: [sandai-api-platform, sandai-api-platform-v2-input-validation-entrypoints, sandai-platform-magi2-multimodal-api-test-entrypoints]
 ---
@@ -15,6 +15,12 @@ links: [sandai-api-platform, sandai-api-platform-v2-input-validation-entrypoints
 - 工作区证据：`/Users/leslie/Documents/ChatGPT/Apipltform/.local/magi2-cn-native-20261116/REPORT.md`。沿同目录 `case-results.csv` 和 `ledger.jsonl` 查字段错误、请求号、原任务查询和成片证据。另一模型的累计时长和分层诊断参见[既有多模态入口](magi2-multimodal-api-test-entrypoints.md)。
 
 **How to apply:** 同一组织上传每类小素材，逐条回读资产 ID，再用精确模型创建。严格校验用例检查 HTTP 与字段错误；引用已有 asset ID 的累计时长可能由下游预处理判断，应同时追查终态和可用时的失败阶段。对返回 202 的任务，仅沿原 ID 查询；GET 200 可能显示排队、处理中或失败。成功后下载并解码成片，分别核对时长、画幅、分辨率、音轨和显式水印。POST 缺回执不重放，查询触发限流时降低查询频率和每轮读取量。扣退款需用独立账务证据。
+
+## 2026-11-29 文生与单图参考生复验
+
+**Why**　国内生产纯文本与单参考图均产出可解码视频。两条 5 秒请求的文件均为 5.20 秒，与当日美国生产改路由的样本同样多 0.20 秒。这个样本验证了生成链路，也记录了精确时长的偏差。现有证据只覆盖该组请求。
+
+**How to apply**　国内逐单路由、审核、账本、成片帧数与任务标识见 `Apipltform/.local/magi-2-cn-prod-smoke-20261129/REPORT.md` 和相邻回执。以任务读回确认实际模型与 Athena Job，以视频流帧数、平均帧率和容器时长复核精确秒数。美国生产样本查 [模型变体改路由验收](v2-input-validation-entrypoints.md#美国生产模型变体改路由验收)。
 
 ## 2026-11-16 纯文本任务提交校验
 

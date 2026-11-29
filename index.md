@@ -1,3 +1,5 @@
+- 2026-11-29：[国内 Magi-2 文生与单图参考生复验](domains/sandai-platform/refs/magi2-cn-native-production-entrypoints.md#2026-11-29-文生与单图参考生复验) — 逐条核对 Athena 路由、可下载成片与精确时长偏差。
+
 - 2026-11-29：[美国生产模型变体改路由验收](domains/sandai-platform/refs/v2-input-validation-entrypoints.md#美国生产模型变体改路由验收) — 以配置 revision、两类请求和逐任务 Athena Job 核对内部模型切换。
 
 - 2026-11-29：[Higgsfield 历史 SLA 的复算入口](domains/sandai-platform/refs/higgsfield-sla-history.md) — 按组织核对历史覆盖、实际成片分档、逐日长档占比与混合 P50。 含逐任务 P90 阶段拆解、小时回放及回调送达对账。 含共享机器与单租户在途并发的交叉对账、独享容量估算及硬件换算。 补充数据库首次公开终态、面板建单起点与日志接收时钟。含全平台并发、稳定扩容时段与容量的复核入口。
