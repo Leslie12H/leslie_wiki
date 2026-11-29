@@ -27,6 +27,12 @@ links: [sandai-api-platform-openapi-quota-entrypoints, sandai-inference-concurre
 
 - [方舟 LAS 批任务发布记录](https://docs.volcengine.com/docs/lake-ai-service/feature-release-record-2026?lang=zh)有生产急单与普通离线任务共存的例子。 [AWS MediaConvert 按需队列](https://docs.aws.amazon.com/mediaconvert/latest/ug/working-with-on-demand-queues.html)将同队列优先顺序与并发上限分开，[预留队列](https://docs.aws.amazon.com/mediaconvert/latest/ug/how-you-pay-for-reserved-queues.html)按容量另收费。若 API 平台开放同价优先，优先考虑组织内生效、平台层按组织公平；跨组织可购买保障时，明确资源或可兑现的等待目标。
 
+## 并发上限与额外预留槽位
+
+**Why**　已有额度用满时，队列优先级需要等执行槽释放。已有额度内给急单留槽会降低普通任务可用额度，购买额外容量则要求供应商明确是否叠加原来的上限。
+
+**How to apply**　从 [Seedance 在线限流](https://console.volcengine.com/ark/region:cn-beijing/docs/seedance-2-5)回查受理后排队和创建 RPM；从[方舟计费模式适用模型](https://console.volcengine.com/ark/region:cn-beijing/docs/model-service-pricing)查语言模型 TPM 保障包和模型单元的支持范围。视频并发采购须向负责该模型的商务或技术支持核实分辨率、区域、容量单位、是否叠加原额度、常规用量可否借槽、溢出和开跑承诺。公开上限、可申请上限和可兑现保底分别验证。[Runway API 限额](https://docs.dev.runwayml.com/usage/tiers/)有按项目查询上限与企业最低并发询价入口的例子。
+
 ## Seedance 定价与账单查证
 
 - 先读 [方舟模型价格的「视频生成模型」](https://console.volcengine.com/ark/region:cn-beijing/docs/model-pricing)，按型号、输出分辨率、是否含输入视频查单价，并用同宽高比、输出时长与输入视频时长的官方示例对比单条价格。含视频输入同时改变单价和用量，且有最低用量。对账读查询 API 的 `usage.completion_tokens`，对 4K 与低分辨率须比较单条总价。
