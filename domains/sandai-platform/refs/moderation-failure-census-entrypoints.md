@@ -2,7 +2,7 @@
 name: sandai-api-platform-moderation-failure-census-entrypoints
 type: reference
 created: 2026-11-20
-updated: 2026-11-23
+updated: 2026-11-29
 tags: [sandai, api-platform, zeus, athena, moderation, aliyun, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-output-moderation-receipts]
 ---
@@ -59,3 +59,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **How to apply**　新增查询路由前先看 [区域鉴权与委托约定](https://github.com/world-sim-dev/zeus/blob/f04eae7afef28dd3941d9a2ff18ffffff0c52782/docs/admin-api.md) 及 [路由权限检查](https://github.com/world-sim-dev/zeus/blob/f04eae7afef28dd3941d9a2ff18ffffff0c52782/modules/admin/src/main/java/co/sandai/zeus/admin/security/AdminRoutePolicy.java)。区域校验要求凭证恰好有一个操作 scope。需要将凭证限定到具体任务时，将任务标识绑定到该操作的 scope，并核实另一任务和其他方法均拒绝。审核详情继续沿 [Green 归一化](https://github.com/world-sim-dev/athena-admin/blob/main/ApiService/clients/green.py) 回查，历史记录缺供应商回执时保留缺失状态。
 
 员工入口选址时，可从 [InternalPortal 飞书登录](https://github.com/world-sim-dev/InternalPortal/blob/137ef51c88e14970a7ce12a8b475ebe9c00c87ae/server/app/api/auth/auth.py#L202) 和 [首次开户及默认角色](https://github.com/world-sim-dev/InternalPortal/blob/137ef51c88e14970a7ce12a8b475ebe9c00c87ae/server/app/service/feishu_login.py#L193) 回查。源码具备飞书登录与首次开户，线上应用范围和默认角色权限需要现场复核。用无 Zeus Admin 权限的普通员工账号验证入口，再用该账号的有授权和无授权任务验证查询边界。
+
+## 2026-11-29 已知 Task ID 的提示词审核点查
+
+**Why:** Zeus 管理台会话过期时，仍可通过既有的 Athena 只读数据源核对已建单任务的审核决定。一次单任务排查中，SLS 全文同时加 Job ID 和事件名返回空，改按结构化字段匹配后找到了拒绝事件。应用记录能确认标签，具体命中词需要原始回执的证据。
+
+**How to apply:** 在 [Athena 单任务看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail) 的既有只读数据源按 `jobs.request_id` 精确查平台任务，并按 `job_id` 关联 `job_moderation`。核对项目、失败阶段、失败项及 `input_review.items` 的结果。在上海 `inference-prod` 的短窗口先按 `moderation stage decided` 检索，再用 SQL 精确匹配 `content` 的 `job_id`。同步文本送审使用审核项的 `review_id` 作为供应商 `dataId`，对应 [Athena 送审代码](https://github.com/world-sim-dev/athena-admin/blob/main/ApiService/services/moderation.py)。在 [Green 文本审核结果](https://yundun.console.aliyun.com/?p=cts#/textReview/resultQuery/cn-shanghai) 对齐原回执后读取命中字段。仅有标签时，保留具体词句未知的状态。
