@@ -33,3 +33,9 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 **How to apply:** 从[组织受理及终态](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-org-task-volume/aaa73be)按毫秒增减在途，对账进入窗口前的未结束任务，再把受理事件与最近已观测的[同模型 Ready 资源](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-compute)按时间向后关联。对机器数与并发的每个交叉格单独重算 A/B 合同分位，附样本和实际暴露时长。C 回到触发条件下的自然日检验。异常保留在主样本，核查高并发是否集中在同一事故。
 
 估算持续在途时，从完整达标日取全部终态的平均时延，用 Little 定律得到补发速率。按组核对租户的模型工作量、共享实际交付工作量与 Ready 工时，联查未记录执行秒、失败与重复尝试，保留历史机型组合和路由限制。独享情景要单列负载构成、余量、公开链路假设、实际高并发支撑范围和跨日期外推误差。每个 Ready 实例到采购物理节点的转换，还需同一部署的拓扑和每主机实例密度。示例与复算底表在 API 工作区 `outputs/higgsfield-capacity-20261129/`。
+
+## Zeus 表时间与 Grafana 日志时钟
+
+**Why:** 2026-11-29，按同一组织主键对账时，Zeus 建单、API 返回受理、首次公开终态、行最后更新、日志服务接收是五种事件。06 面板与合同报告也有不同的分桶及统计函数。
+
+**How to apply:** 在美西 Zeus 主表用 `task.create_time` 和 `task.public_completed_at` 得到建单到首次公开终态；先核实字段覆盖、数据库时区、精度与老任务。参考[公开终态写入逻辑](https://github.com/world-sim-dev/zeus/blob/24cad01fb1bf0afa14aa514dc346775a497196cc/modules/domain/src/main/java/co/sandai/zeus/domain/task/metrics/TaskLifecycleRecorder.java#L55-L60)与[首次值保留逻辑](https://github.com/world-sim-dev/zeus/blob/24cad01fb1bf0afa14aa514dc346775a497196cc/modules/domain/src/main/java/co/sandai/zeus/domain/task/dao/mapper/TaskMapper.java#L39)。以 API 受理为起点时，逐任务核对响应日志。沿[06 面板 107](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107)核实保存的查询：本次版本自 Task ID 还原建单时刻，由正文事件时刻取得首次公开成功，再按完成时间取滚动窗口。要查日志传输，另外读取服务接收标签，记录覆盖；索引首次可见需要独立观测。核对建单与受理计数时，对照同一截止时刻两侧并检查主键集合，不从总数差直接指认缺单。
