@@ -3648,3 +3648,5 @@
 - 2026-11-30：记录 06 成功任务 E2E 汇总卡联动统计选择和区间最大值验收。
 
 - 2026-11-30：补充 [Higgsfield 专用 SLA 看板与自然日归档续算](domains/sandai-platform/refs/higgsfield-sla-history.md#专用看板自然日归档与美西-sls-正控制)，记录受理、成片和美西终态检索的正控制。
+
+- 2026-11-30：补充 [客户与全平台 SLA 统计范围](domains/sandai-platform/refs/higgsfield-sla-history.md#切换客户与全平台统计范围) 的双区合并分位、自然日水位及正式自动归档核验入口。

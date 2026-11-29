@@ -78,3 +78,9 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 **How to apply:** 先用含已知公开成功的固定窗口作正控制。美西查询先以 `"taskId" AND "result"` 预筛，SQL 再从正文识别 `task_finished taskId=... result=...`。把每个受理时间切片与独立的组织受理查询逐 ID、逐毫秒对账，再按同项目 request_id 核实成功原片时长。终态水位、受理范围、未终态和成功缺成片都应在归档中保留。小时与滚动 24 小时用于观察；条款 (c) 的适用性按完整北京时间自然日、所有受理任务与长档占比上下界判断。
 
 2026-11-30 核验的私有看板位于 Grafana「Sand.ai 开放平台」文件夹，入口见 [Higgsfield SLA 监控](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor) 及 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/build.py`。归档续算入口在同一工作区 `.local/higgs-sla-board-20261130/cohort/README.md` 与 `refresh.py`。传入上次已核验归档和新截止时间，输出到新目录；对照 `audit.json` 的两个已知窗口，再更新脱敏的日、小时统计。历史归档受自身水位约束；实时面板的刷新间隔和当前查询范围应在看板中分别核实。
+
+### 切换客户与全平台统计范围
+
+[专用看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)的「统计范围」可选 Higgsfield 或全平台。客户范围用于判定该客户承诺。全平台对国内、美西全部组织沿用相同门槛作参考；先以地区和任务号关联各区域公开受理、终态及所属正式项目的原片，再把两区逐笔端到端耗时放在同一集合中计算最近秩。地区分位数取平均会改变结果。
+
+看自然日与历史小时趋势，先核对该范围自己的归档水位及未终态数。实时在途与近期 SLA 取线上查询的观测窗口；在平台模式下两个区域必须采用同一窗口，任一区数据缺失或缩窗后仍超量，平台结果显示缺数据。浏览器自动刷新只更新实时面板。2026-11-30 已核验归档刷新脚本，正式服务端调度身份尚未接入；自动归档需另行核实服务身份已授权、调度实际执行及新水位读回。全平台脱敏日表、小时表、两区可加性及两次历史对账的入口在 API 工作区 `.local/higgs-sla-board-20261130/platform/`。
