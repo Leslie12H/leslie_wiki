@@ -3662,3 +3662,5 @@
 - 2026-11-30：补充[开放平台 Green 命中词核对](domains/sandai-platform/refs/moderation-failure-census-entrypoints.md#2026-11-30-green-命中词跨语义边界)，记录按任务逐条关联回执并回看命中字符串语境的方法。
 
 - 2026-11-30：补充[盘中 SLA 越线告警](domains/sandai-platform/refs/higgsfield-sla-history.md#盘中-sla-越线告警)，记录待终态的上下界、缺数与状态切换回读。
+
+- 2026-11-30：补充[共享池心跳面板从指标迁移到明细库](domains/sandai-platform/refs/higgsfield-sla-history.md#共享池心跳面板从指标迁移到明细库)的断流识别、双路水位和明细加总核验。
