@@ -1,6 +1,6 @@
 - 2026-11-30：[Green 独立文本送审与回执核对](domains/sandai-platform/refs/green-text-direct-review.md) — 逐条审核原文、按数据 ID 核对同步回执，以及与平台生成审核的范围区别。 含生产长提示词的分段哈希关联与命中词回查。
 
-- 2026-11-30：[06 瀑布因 Worker 日志扫描不完整而空白](domains/sandai-platform/pitfalls/athena-worker-sls-waterfalls-partial-scan.md) — 通过 Job ID 交集、日志时间覆盖和短窗回查区分扫描不完整与日志缺失。
+- 2026-11-30：[06 瀑布因 Worker 日志扫描不完整而空白](domains/sandai-platform/pitfalls/athena-worker-sls-waterfalls-partial-scan.md) — 通过 Job ID 交集、日志时间覆盖和短窗回查区分扫描不完整与日志缺失。 补充扫描截断和当前索引覆盖核验。
 
 - 2026-11-30：[Athena 管理接口 401 触发推理 API 4xx 告警](domains/sandai-platform/pitfalls/athena-admin-401-inference-alert.md) — 用路由、鉴权指纹聚合和入口日志定位来源，单独核对业务影响和恢复。
 
