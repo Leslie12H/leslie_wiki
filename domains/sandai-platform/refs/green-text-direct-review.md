@@ -16,3 +16,9 @@ links: [sandai-platform-content-review-unavailable, sandai-inference-concurrency
 1. 确认送审目的地、数据范围和费用。通过已登录的 [Green TextModeration 调试入口](https://api.aliyun.com/api/Green/2022-03-02/TextModeration) 选择对应地域和 Service。2026-11-30 验证的是上海和 `comment_multilingual_pro`。复刻指定平台口径时，重新核对应用的地域、Service 和账号配置。字段与费用以 [Green 多语言服务文档](https://help.aliyun.com/zh/document_detail/613935.html) 为准。
 2. 每条文本单独作为 `ServiceParameters.content`，附唯一 `dataId`。完成收费调用确认后，等回执的 `Data.dataId` 与本条一致，再保存 `RequestId`、`Code`、`Labels` 和 `Reason` 的风险字段。连续调用时结果页可能仍显示上一条回执，用 `dataId` 验证当前回执后再继续。确认状态不明时先查调用记录。
 3. `Code=200` 表示调用成功。标签为空且无风险字段时，记录为未检出风险标签。供应商错误码要单独记录。直送覆盖原文。要判断平台任务的实际输入、增强后文本、素材或成片审核，沿 [内容审核查证入口](../pitfalls/content-review-unavailable.md) 回查对应任务。
+
+## 生产长提示词的分段回执
+
+2026-11-30 验证了长提示词输入拒绝的回查路径。Zeus 的 `MODERATION_INPUT_REJECT` 只能定位到输入审核。按 Zeus 派单事件关联 Athena Job ID，再查同 Job 的 `moderation stage decided`，确认 `stage`、`item` 和 `reason`。例如 `stage=input`、`item=prompt`、`reason=regional` 标明首段提示词被拒。`regional` 的定义参见 [Green 多语言服务标签](https://help.aliyun.com/zh/document_detail/613935.html)。
+
+用任务详情的原始提示词，按当次 Athena 实现的字符边界计算分段 SHA-256。[Athena 输入审核分段实现](https://github.com/world-sim-dev/athena-admin/blob/main/ApiService/services/moderation.py) 是回查入口。2026-11-30 的实测首段为 600 字符，偏移 0。按决策时间和标签缩小 [Green 上海文本历史回执](https://yundun.console.aliyun.com/?p=cts#/textReview/resultQuery/cn-shanghai) 的查询范围，对回执的 `Content` 计算同样的哈希。内容哈希、时间和标签都吻合且候选唯一时，再关联 `RequestId`、`DataId` 和 `Reason.riskWords`。哈希缺失或候选并列时，保留关联不确定性。逐镜抽取文本的审核结论不能外推到整份任务原文的分段结果。
