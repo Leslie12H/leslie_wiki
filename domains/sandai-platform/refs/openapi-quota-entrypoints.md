@@ -76,3 +76,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-global-
 **Why:** 原生 v2 与方舟兼容的详情 GET 在读取任务记录前，先按请求方组织申请同一 `get_generation_detail` 限流桶的令牌。不同 API Key 和任务 ID 共用组织预算。创建频率和执行并发各有独立逻辑。详情 GET 未进入普通创建请求的 `RequestOutcome` 日志范围，只搜任务 ID 可能漏掉查询 429。
 
 **How to apply:** 用区域管理台 `/platform-config/limits` 的 `requests.effectiveRpm` 及按组织查询的 `/platform-config/request-limit-exemptions` 核对当前阈值、豁免及传播时间。发生时的状态以同期回执或审计为准，请求方组织从调用身份核对。查单次 429 优先拿客户端响应时间、响应体和请求 ID，在已确认覆盖目标域名的访问日志对照 HTTP 与 upstream 状态。Prometheus 的 GET 路由聚合只能验证同路由有 429。任务结论用 Zeus 管理台与 Athena 终态独立核对；源码复查 `GenerationController#get`、`ArkGenerationController#get`、`FlowControlHelper` 和 `V2ExceptionResolver`。
+
+### 按站点核对请求限流豁免的生效时间
+
+**Why:** 同一组织的请求限流豁免需要按生产区域读取。管理台检查的是 Redis 成员状态，OpenAPI 的 `RedisGateway.whitelistCache` 在各实例缓存名单 1 分钟。事后名单只证明读回时的成员状态。
+
+**How to apply:** 对照中央管理台 [操作审计](https://zeus-admin.sandaii.cn/audit-logs) 的站点、组织 ID 和变更时间，需 `audit.read` 权限。把变更时间与调用方的日志时区、请求主机、请求方组织和 Zeus 响应 Request ID 对齐。若调用落在写入后一分钟内，继续核对实例缓存传播。没有审计或同期回执时，结论注明最早可证实的名单快照。

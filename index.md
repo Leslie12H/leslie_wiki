@@ -386,7 +386,7 @@
 
 - 2026-10-26：[v2 生成参数校验与 quota 权限](domains/sandai-platform/refs/v2-input-validation-entrypoints.md) — 漏传/非法值、同步报错与异步失败的专项证据；普通登录与配额管理员权限分开查证。 补充生产成片实际时长、整数秒显示与精确交付的查证指针。 含按组织选取 Athena 内部模型、旧配置回滚校验、dryRun 用量核对方法及 staging 六项路由回执。 补充 Ark 提示词增强默认值的生产查证入口。 补充指定模型临时准入、Athena 关联和实际编码帧数查证。 补充 Zeus 与 Athena 单类及总数量的双层上限。
 
-- 2026-10-26：[OpenAPI 频率、并发与 TPM](domains/sandai-platform/refs/openapi-quota-entrypoints.md) — 既有组织配额、后台任务占位与管理员配置入口；含创建 RPM、组织并发与 worker 执行并发的分层核对方法。含 [执行 Fail 后的占位验证及双向核对](domains/sandai-platform/refs/openapi-quota-entrypoints.md#2026-11-16-执行-fail-后的占位验证)。 补充任务详情查询 429 的组织桶、豁免与日志边界。
+- 2026-10-26：[OpenAPI 频率、并发与 TPM](domains/sandai-platform/refs/openapi-quota-entrypoints.md) — 既有组织配额、后台任务占位与管理员配置入口；含创建 RPM、组织并发与 worker 执行并发的分层核对方法。含 [执行 Fail 后的占位验证及双向核对](domains/sandai-platform/refs/openapi-quota-entrypoints.md#2026-11-16-执行-fail-后的占位验证)。 补充任务详情查询 429 的组织桶、豁免与日志边界。 含跨站点豁免历史和缓存传播的核对方法。
 
 - 2026-11-19：[开放平台组织任务排队与 GPU 启动查证](domains/sandai-platform/refs/openapi-quota-entrypoints.md#2026-11-19-组织任务排队与-gpu-启动的查证) — 组织配额、前序终态补位、Athena 接单和 GPU 启动的只读时间线。
 
