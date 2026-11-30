@@ -657,3 +657,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-11-30 北京时间 23:39，Grafana 用于上海和美西 E2E 的两把 AccessKey 在同一 RAM 用户进入回收站时一起失效。上海 SLS 审计在此之前仍记录该主体成功读日志。Grafana 返回 `AccessKeyId not found` 只能定位拒绝的 Key，是否删除、是否属于一次正式轮换，分别以 RAM 回收站和有权限的操作审计确认。
 
 **How to apply:** 对原数据源做轻量计数，从错误中脱敏比较 AccessKey；按尾号和 RAM 用户 UID 检查回收站。已回收用户应按授权决定恢复身份或启用专用只读主体，按原数据源 UID 更新 AK/SK，并分别验证两区成功日志、06 E2E 趋势和汇总卡。其他故障数据源若用不同 Key，独立核对归属后再恢复。生产凭据直接录入官方配置页。脱敏回执见 API 工作区 `.local/grafana-sls-credential-20261130/`。
+
+#### Grafana 数据源凭据恢复的交接
+
+**Why:** 数据源默认 Logstore 和面板在查询里指定的 Logstore 可以不同。同一个上海数据源为多个面板服务，`Save & test` 通过后仍要按面板实际查询的各日志库验证权限。同一个服务账号也可以为多个数据源提供同一套成对凭据。
+
+**How to apply:** 按原数据源 UID 回读 Endpoint、Project、默认库和面板查询指定的库，再按授权范围交给 RAM 管理员绑定只读策略。Grafana 管理员在原配置页通过 `Reset` 更新 AK/SK，用轻量计数和固定回归窗验证。操作单与可复制的策略模板见 API 工作区 `outputs/grafana-sls-recovery-20261130/Grafana-SLS-恢复操作单.md`，执行前回读当前数据源。
