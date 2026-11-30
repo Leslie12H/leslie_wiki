@@ -3656,3 +3656,5 @@
 - 2026-11-30：补充[日报托管与汇总读取权限](domains/sandai-platform/refs/higgsfield-sla-history.md#日报托管与汇总读取权限)，记录归档水位、受控数据出口、群门禁与内容哈希的验证入口。
 
 - 2026-11-30：补充[SLS 插件分片正负控](domains/sandai-platform/refs/higgsfield-sla-history.md#校验-sls-插件返回的分片结果)，用同一小时的独立计数和无效查询分别验证成功与错误路径。
+
+- 2026-11-30：补充 [Higgsfield 日报定时归档与飞书投递](domains/sandai-platform/refs/higgsfield-sla-history.md#higgsfield-日报的定时归档与飞书投递)，记录ACK 取数、隔离验收、机器人云身份与单一投递调度的回读入口。

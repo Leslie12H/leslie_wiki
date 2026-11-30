@@ -91,11 +91,21 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 
 2026-11-30 将专用看板接日报时，历史面板从已归档数据读数，实时面板从生产源查询。先读已发布面板的实际 SQL、归档水位和新一天的写入回执，再判断是否能自动产生整日与 24 个小时的汇总。
 
-[群专属日报](https://j0yswlgboxz.feishuapp.com/app/app_17k1kvec5gy)支持飞书登录后打开最近归档，也可访问 `/daily/YYYY-MM-DD`。验收时从[应用管理](https://miaoda.feishu.cn/app/app_17k1kvec5gy)回读群可见范围、数据库行权限和北京时间 10:00 投递触发器的启停与执行回执。归档按日期唯一，两份内容哈希一致才认同日重试；遇到冲突保留原件。群内展示与发送使用审核过的汇总成品。
+[群专属日报](https://j0yswlgboxz.feishuapp.com/app/app_17k1kvec5gy)支持飞书登录后打开最近归档，也可访问 `/daily/YYYY-MM-DD`。验收时从[应用管理](https://miaoda.feishu.cn/app/app_17k1kvec5gy)回读群可见范围和数据库行权限。10:00 正式投递的调度状态、消息回执与去重记录见下节。归档按日期唯一，两份内容哈希一致才认同日重试；遇到冲突保留原件。群内展示与发送使用审核过的汇总成品。
 
 生产端按公开受理、首次终态和实际原片就地核算。2026-11-30 在美西 ACK `sandai-us-prod/default` 用无凭据 Job 验证 Python、固定版本依赖与中文字体。于 [ACK 控制台](https://cs.console.aliyun.com/)查看 `higgs-sla-daily` 的实际调度、暂停状态、运行身份与最近 Job，再核对新水位和妙搭归档回读。工作区 `monitoring/aliyun/higgsfield-sla-dashboard/ack_schedule.py` 生成运行清单，`daily-report.md` 给出采集、渲染和投递入口。正式源端首次按日期写入妙搭的脱敏回执见 `.local/higgs-daily-hosting-evidence-20261130/production-worker-hashes.json`；先比日期与两份 SHA，再以成功 Job 和当前 CronJob 的读回确认是否能持续更新。
 
 为展示端配机器身份前，核对 Grafana 实际版本、组织角色和数据源的服务账号授权能力。组织管理员可以管理服务账号，按数据源限制查询取决于部署版本。已有业务原始库的数据源即使只允许查询，仍可查询逐任务信息。向展示端仅开放获准的日期汇总或成品，并独立检验读写范围、未登录访问与投递回执。[Grafana 数据源权限](https://grafana.com/docs/grafana/latest/administration/data-source-management/)
+
+### Higgsfield 日报的定时归档与飞书投递
+
+日报以北京时间前一自然日为报告日期。排查时分别看取数作业、归档回读和飞书发送回执，才能区分数据未到、报告打不开和消息未送达。
+
+1. **09:30 取数与归档。** 在公司 ACK 核对采集任务的实际运行记录，沿 `ack_schedule.py` 核实数据源身份、日报日期、水位及小时覆盖。作业把核验过的 HTML 和摘要 PNG 按日期写入妙搭，再用群成员身份打开当日页面，并核对两份内容的哈希。代码入口在 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/`。
+2. **隔离验收。** 先在内部测试群发布合成数据的单条图文。用群成员身份打开 HTML、下载消息内的 PNG，与上传原图比对哈希。再用机器人身份回读同一条消息，核对发送者、群、图片和链接。2026-11-30 已做过这组双身份检查。原消息深链可从受控工作区 `.local/higgs-daily-hosting-evidence-20261130/test-chat-preview-receipt.json` 的 `app_link` 打开。
+3. **10:00 投递。** 正式发送使用独立的 ACK 定时任务。机器人应用所有者在公司 ACK 的保密字典中录入应用凭据，发送服务只挂载所需键。启用前先校验机器人身份、对测试消息的读取能力和前一日归档，再以机器人的群成员检查接口确认它已加入目标群。妙搭对应的投递触发器保持禁用，避免同一天重复发送。
+4. **按日期对账。** ACK 发送端使用独立的持久回执。用 `ack_notification_schedule.py` 核对当前调度和时区，用 `ack_send.py` 与 `send_cloud.py` 核对目标群、归档日期、图文和飞书回执。发送结果不明且已超过飞书幂等窗口时，先回读原消息。某一天是否成功送达，以该日的云作业记录和消息回读为准。
+
 
 ### 校验 SLS 插件返回的分片结果
 
