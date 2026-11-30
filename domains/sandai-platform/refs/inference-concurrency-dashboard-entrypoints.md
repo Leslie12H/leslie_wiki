@@ -432,6 +432,8 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 **核对入口配置变更** 在[云解析 DNS 操作日志](https://dnsnext.console.aliyun.com/log/operation)选中实际托管区，记下主机记录的增删改，日期范围覆盖次日边界，原始 epoch 转业务时区。用历史变更验证托管区和接口。到[公网权威解析日志](https://dnsnext.console.aliyun.com/log)按查询名和故障窗核对 RCODE、应答值和延迟。2026-12-01 01:46–01:51 查证同一 CNAME 有正常应答，[Athena ALB 日志](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/alb_athena?slsRegion=cn-shanghai)也有其他集群同 Host 同路径的成功对照。权威日志覆盖已经到达且纳入采集的查询。ALB 厂商域名的最终 A 记录是下一跳，需要该域名的历史应答才能核实。HTTPS 监听规则和 WAF 在 DNS 之后生效。可用区 DNS 摘除和地址变更需另查[ALB 操作日志](https://slb.console.aliyun.com/alb/cn-shanghai/operate-log)和实例事件中心，区分权限拒绝和成功返回零条。[ALB DNS 摘除与恢复](https://help.aliyun.com/zh/slb/application-load-balancer/modify-the-configurations-of-alb-instances)
 
+**区分应用出口和 DNS 出口** 2026-12-01 01:48–01:50，以大同和怀来同一任务成功请求的 ALB 来源作为 HTTP 出口对照。权威 DNS 日志的 `SourceIp` 是向权威发起查询的递归出口，`SubnetIp` 属于可选的 ECS 信息。两侧 IP 没有交集，无法由 HTTPS 来源反推出 DNS 出口。按 Pod IP、节点、解析器地址把查询和首跳关联，再用递归转发日志或 NAT 会话核对 DNS 出口的正反向五元组。流日志能核对网络方向和流量动作，DNS 响应码仍由解析器记录或 DNS 报文确认。[权威解析日志字段](https://help.aliyun.com/zh/dns/public-network-authoritative-resolution-log) · [京东云 NAT 日志](https://docs.jdcloud.com/cn/log-service/natlog)
+
 #### DNS、ALB 固定响应与 WAF 的同窗核验
 
 **Why** 2026-12-01，京东 Worker 对 Athena、OSS、Redis 等域名的解析错误发生在 HTTP 请求之前。同期上海 ALB 上另一个 Host 的 403 多数未回源。用访问日志 `alb_rule_id` 查监听规则，确认相关 Host 的主规则和兜底规则都是 ALB 固定响应。Athena 共享 ALB 在实例详情的 WAF 安全防护状态为未开启，国内 WAF 防护对象列表也未列出该实例。WAF 安全报表有其他保护对象的扫描拦截。

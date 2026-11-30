@@ -3768,3 +3768,5 @@
 - 2026-12-01：补充 [02 创建窗口与 06 在途快照对账](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#对齐-02-的创建窗口与-06-的在途快照)，说明筛选条件复现、双区采样对时和窗口前积压的核对方法。
 
 - 2026-12-01：补充[跨集群 DNS 复发的逐跳查证](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#跨集群-dns-复发的逐跳查证)中的权威应答、CNAME 操作日志及 ALB 管控权限边界。
+
+- 2026-12-01：补充[跨集群 DNS 复发的逐跳查证](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#跨集群-dns-复发的逐跳查证)中 HTTP 与 DNS 出口的对账边界。

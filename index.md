@@ -77,7 +77,7 @@
 - 2026-12-01：[推理发布记录与可取队列的对账](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#推理发布记录与可取队列的对账) — 核对发布记录、实际取单和逐队列采样，识别状态回报滞后。补充私网 ACK 的 Workbench 实测与未确认消息对账。
 - 2026-12-01：[按域名和任务尝试追查 DNS 与重投](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#按域名和任务尝试追查-dns-与重投) — 逐次区分状态读取、回报、OSS 和 Redis 恢复，并核对同任务再次领取。
 - 2026-12-01：[CP16 分离式组的接单与产出核对](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#cp16-分离式组的接单与产出核对) — 用正向 Job 定位 coordinator、publisher 和计算节点，沿真实阶段回查。补充按节点去重停止信号、队列末次样本和首次滞留的对时。补充分离式已接单任务的终态与同 Pod 成功对照。补充 ACK 租户操作与 Tair 云侧历史的交叉核验。
-- 2026-12-01：[跨集群 DNS 复发的逐跳查证](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#跨集群-dns-复发的逐跳查证) — 核对故障 Pod 的第一跳、转发上游与响应码，区分应用异常和 DNS 协议返回。 补充对照权威应答、CNAME 操作及 ALB 可用区事件。
+- 2026-12-01：[跨集群 DNS 复发的逐跳查证](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#跨集群-dns-复发的逐跳查证) — 核对故障 Pod 的第一跳、转发上游与响应码，区分应用异常和 DNS 协议返回。 补充对照权威应答、CNAME 操作及 ALB 可用区事件。 补充核对 HTTP 出口和 DNS 出口。
 - 2026-12-01：[DNS、ALB 固定响应与 WAF 的同窗核验](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#dnsalb-固定响应与-waf-的同窗核验) — 从源侧解析、ALB 规则 ID 和 WAF 防护对象核对未回源 403。
 - [执行模型迁移后的有效算力](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#2026-11-29-执行模型迁移后的有效算力) — 从新鲜心跳、公开路由和交付记录核对在服资源及吞吐率的适用范围。
 
