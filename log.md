@@ -3700,3 +3700,5 @@
 - 2026-11-30：补充[从产出与受理两条时间轴确定故障时段](domains/sandai-platform/refs/higgsfield-sla-history.md#从产出与受理两条时间轴确定故障时段)的独立取证和恢复判定方法。
 
 - 2026-11-30：记录方舟兼容任务查询 GET 路由及双区看板验收。
+
+- 2026-11-30：补充[单组织降额时的派发暂停与分档恢复](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#单组织降额时的派发暂停与分档恢复)，记录队列、终态补位与配额传播的核验方法。

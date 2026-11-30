@@ -633,3 +633,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-11-30 [06 正在推理 Worker 估算](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=135) 出现在线数与忙碌数差额。S5000 资源组的生产快照有在线心跳，但在该点未命中面板执行日志或 GPU 遥测。另一些组存在 GPU 样本，其源采样时间可能超过面板补计门槛，即使心跳写入器仍在正常续租。缺信号不能解释为空闲。
 
 **How to apply:** 固定截止时点，分别回读 06 面板的 SLS Worker 状态、GPU 采样及在线清单，核对已配对、仅由 GPU 增加、两者均缺的数据覆盖。沿 `telemetry.worker_latest` 按资源组对照 `gpu_available`、设备、`gpu_sampled_at` 与 `last_seen_at`，分开查看源采样龄和 `telemetry.collector_lease` 写入水位。查看面板过滤的 GPU 新鲜度、利用率条件及最近结束事件。用同一时点比较规则，说明各组缺失的覆盖，并沿 [执行进程状态上报](https://github.com/world-sim-dev/athena-admin/issues/788) 查真实忙闲。
+
+#### 单组织降额时的派发暂停与分档恢复
+
+**Why** 2026-11-30 国内入口的 [Zeus 待派发及 Athena 在途](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=7&from=1796031000000&to=1796034000000) 呈现待派发上升、同一大组织已派发未终态持续下降，随后在较低水位随终态补位。对照当时镜像的 [TaskDispatchWorker](https://github.com/world-sim-dev/zeus/blob/8279527645ceca1a94a13abcbe9714fd0e5b1ab1/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchWorker.java)，降低组织并发额度后，旧任务仍占用已获得的槽。当持槽数达到或超过新额度时，Dispatcher 暂缓领取该组织的新任务，已派发任务继续自然完成。
+
+**How to apply** 用任务快照底层采样时刻作切点，按任务 ID 关联组织受理、成功派发与第一次公开终态。验证积压主要归属、连续无派发时的终态数、补位水位与随后恢复速度。同时检查 Dispatcher 正常及各错误计数，排除把全局异常混入单组织归因。已派发未终态是日志复算的占用近似，历史额度和 Redis 实际槽位需当时的审计或快照。Admin 配额读最新持久配置，派发进程有独立缓存，活跃组织预计配额按独立周期生成。比对三者时间与实现，避免把当前配置或卡片总配额回填成故障时的组织有效额度。证据复算入口见 API 工作区 `.local/cn-zeus-queue-20261130/`。
