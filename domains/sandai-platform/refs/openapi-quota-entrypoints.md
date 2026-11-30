@@ -2,7 +2,7 @@
 name: sandai-api-platform-openapi-quota-entrypoints
 type: reference
 created: 2026-10-26
-updated: 2026-11-19
+updated: 2026-11-30
 tags: [sandai, openapi, quota, concurrency, testing]
 links: [sandai-api-platform-development-entrypoints, sandai-api-platform-global-acceptance-20261026]
 ---
@@ -70,3 +70,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-global-
 3. 将已受理任务逐一串到 Athena Job，分别记录创建、下发、前处理完成、worker 开始和平台终态时间。排查速度优先计算各段等待，不能将平台 Running 等同于 GPU 已开始。
 4. 按该批 Job 实际命中的模型池前缀查询 worker 开始/完成事件，按 Pod 重建占用；日志观测到的执行并发与配置上限分别报告。仅凭活跃 Pod 数不能证明整个池的最大副本数，也不能把模型池的占用全部归属到该组织。
 5. 现场原件位于 `/Users/leslie/Documents/ChatGPT/Apipltform/.local/org-concurrency-20261119-1800/`，含配额、完整受理回执聚合、任务与 Job 映射、worker 时间线，以及后续用户明确授权的组织 RPM 修改前值、原生保存回执和独立回读。当前配额、任务数及 Pod 数须重新取快照，知识库不存为长期事实。
+
+## 2026-11-30 任务详情查询的 429
+
+**Why:** 原生 v2 与方舟兼容的详情 GET 在读取任务记录前，先按请求方组织申请同一 `get_generation_detail` 限流桶的令牌。不同 API Key 和任务 ID 共用组织预算。创建频率和执行并发各有独立逻辑。详情 GET 未进入普通创建请求的 `RequestOutcome` 日志范围，只搜任务 ID 可能漏掉查询 429。
+
+**How to apply:** 用区域管理台 `/platform-config/limits` 的 `requests.effectiveRpm` 及按组织查询的 `/platform-config/request-limit-exemptions` 核对当前阈值、豁免及传播时间。发生时的状态以同期回执或审计为准，请求方组织从调用身份核对。查单次 429 优先拿客户端响应时间、响应体和请求 ID，在已确认覆盖目标域名的访问日志对照 HTTP 与 upstream 状态。Prometheus 的 GET 路由聚合只能验证同路由有 429。任务结论用 Zeus 管理台与 Athena 终态独立核对；源码复查 `GenerationController#get`、`ArkGenerationController#get`、`FlowControlHelper` 和 `V2ExceptionResolver`。
