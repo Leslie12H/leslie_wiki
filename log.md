@@ -3674,3 +3674,5 @@
 - 2026-11-30：补充[Green 独立文本送审与回执核对](domains/sandai-platform/refs/green-text-direct-review.md)，记录逐条文本送审及 `dataId` 关联方法。
 
 - 2026-11-30：补充[今日累计的字段索引验收](domains/sandai-platform/refs/higgsfield-sla-history.md#今日累计与告警状态的独立水位)，记录已有读取权限后仍须检查统计索引和新写入正控。
+
+- 2026-11-30：补充[今日与完整自然日的展示与验收](domains/sandai-platform/refs/higgsfield-sla-history.md#今日累计与告警状态的独立水位)，记录日期下拉和查询共同限制完整日。
