@@ -155,3 +155,9 @@ Zeus 的 [Job 回调 DTO](https://github.com/world-sim-dev/zeus/blob/dev/modules
 **Why:** 2026-11-30 用户要求补齐 [云监控主视图](https://cms.console.aliyun.com/hybrid-monitor/dashboard2/custom/bqr0ki00956g4iku1pfwlcu059) 与 [双区对照](https://cms.console.aliyun.com/hybrid-monitor/dashboard2/custom/5dt4f1qdcp013goi13jdw9t9uc) 的方舟创建路由。创建 QPS 合计、HTTP 状态分线、错误率和延迟依赖同一组创建路由，改动时需核对彼此分母。
 
 **How to apply:** 用精确的 POST `uri` 匹配覆盖公开路径与实际兼容路径，保留原生 v2 和在线体验的服务归属。发布前后分别回读主视图和双区对照，检查创建状态分线、错误率分子与分母、成功延迟与对应样本数均匹配同组路由。用已知有方舟流量的固定五分钟窗口复算两区合计与方舟 HTTP 200，并对照已保存的原生看板备份和构建器测试。
+
+#### 方舟兼容任务查询的 GET 路由覆盖
+
+**Why:** 2026-11-30 用户指定 [云监控主视图](https://cms.console.aliyun.com/hybrid-monitor/dashboard2/custom/bqr0ki00956g4iku1pfwlcu059) 的任务查询 QPS 也要包含方舟兼容接口。生产指标的任务查询模板是 `GET /compatible/ark/api/v3/contents/generations/tasks/{id}`，与创建 POST 分开计量，客户端状态轮询会产生多次 GET 请求。
+
+**How to apply:** 按 Method 和 Micrometer URI 模板核对两个方舟路径的 GET 计数，匹配带 `/{id}` 的详情模板。确认查询合计及方舟状态分线、错误率、成功延迟和样本数使用同组路由。分别回读主视图和 [双区对照](https://cms.console.aliyun.com/hybrid-monitor/dashboard2/custom/5dt4f1qdcp013goi13jdw9t9uc)，固定已知有流量的时间用实际序列复算；回查工作区 `.local/ark-query-qps-fix-20261130/` 的脱敏核对。
