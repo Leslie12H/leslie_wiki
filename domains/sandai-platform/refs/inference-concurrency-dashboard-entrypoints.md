@@ -488,6 +488,12 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 
 顶部成功任务 E2E P95 和最大值保留在摘要卡，沿原 E2E 趋势回查同入口、组织和时间范围的样本。
 
+#### 区域任务快照过期时复查全局曲线
+
+2026-12-01 复核时，曲线低点和随后出现的断点发生在不同的采样轮次。先固定北京时间，在两区按线上查询回放下降前、下降后和缺数时的 `executing`，保留两区原始值以及 Grafana 加法表达式实际返回的数值或空值。双区都有有效快照时，可确认 Zeus 执行阶段计数发生了变化。任务成功、失败及取消各贡献多少，需要同期首终态记录。[国内阶段](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=7) · [海外阶段](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=8) · [全局趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=136)
+
+定位断点时，在异常区按秒对齐同一实例的 leader、抓取状态、`openapi_snapshot_last_success_timestamp_seconds{group="tasks"}` 和该组采集失败计数。分别记录快照最后成功、超过面板时效门槛、下次恢复的时刻，再按组名到采集器日志查错误。「预计并发」使用 `expected_concurrency_active` 组，需要独立读取其成功水位。复算查询与原始回执在 API 工作区 `.local/us-snapshot-20261201-0243/`。
+
 ### 2026-11-26 同时查看 Athena 在途与入口 E2E P95
 
 在 [06 并发资源管理](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) 将全局 Athena 在途与当前入口的 [成功任务 E2E P95](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107) 上下对齐。两图用同一看板时间范围及固定的左轴宽度，启用共享十字线。P95 悬停提示使用查询返回的同窗口成功样本数。P95 卡继续读取趋势面板的转换前摘要行。

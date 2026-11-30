@@ -3772,3 +3772,5 @@
 - 2026-12-01：补充[跨集群 DNS 复发的逐跳查证](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#跨集群-dns-复发的逐跳查证)中 HTTP 与 DNS 出口的对账边界。
 - 2026-12-01：补充 [旧单退出与全队列清空时间的估算](domains/sandai-platform/refs/higgsfield-sla-history.md#分别估算旧单结束和全队列清空的时间)，分别按固定批次退出速率和同组织净消化速率估算，并注明跨日、水位及成功交付的核验要求。
 - 2026-12-01：在[同一受理批次的积压与分位判定](domains/sandai-platform/refs/higgsfield-sla-history.md#同一受理批次的积压与分位判定)补充分档回线所需的准时样本数、在途年龄上界及固定旧单的分位贡献对照。
+
+- 2026-12-01：补充[区域快照过期时的逐秒回放](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#区域任务快照过期时复查全局曲线)，区分有效执行阶段计数下降、区域任务快照过期和预计并发的独立水位。
