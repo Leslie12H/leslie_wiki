@@ -2,7 +2,7 @@
 name: sandai-higgsfield-sla-history
 type: reference
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [sandai-platform, openapi, higgsfield, sla, athena, sls]
 links: [openapi-organization-task-volume, inference-concurrency-dashboard-entrypoints, sandai-openapi-task-params-volume]
 ---
@@ -192,3 +192,9 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 对成功但明显变慢的任务，事先定义同客户、相近成片时长的故障前对照，公布分位、绝对秒数差和每档最低样本数。对照时段须避开故障和恢复期，参考样本过少的任务单列。逐单核验直接故障发生于受理与公开终态之间，并检查重复错误跨度与各阶段时钟。只有排队证据的任务需同时核验排队时钟、同档正常等待及故障时段的重叠，并与直接故障集合去重。单纯超过延迟门槛的任务只列观察值；与基准的秒数差适用于分布比较，逐单额外等待还需因果证据。
 
 取数入口为 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/cloud_sql/` 下的受理、终态及原片关联模板。本次复核脚本指针为 `.local/higgs-libtv-external-20261130/delays/measure.py` 和 `queue-summary.py`。外部文档仅保留相应客户的统计、影响、观察截止和待核项。
+
+### 北京跨日后今日累计等待水位
+
+**Why**　2026-12-01 核对 Grafana 今日累计面板 720。跨过北京时间零点后，面板要求汇总的受理起点等于新一天的 00:00。上日快照被排除时，业务日志读取失败、采集未产出和面板读不到汇总库均可能表现为同一条等待提示。顶部历史日期只控制完整日明细。
+
+**How to apply**　先在上海和美西原 Grafana SLS 数据源查受理日志，再用美西同一数据源读取专用汇总库的最新有效记录。核对 `start`、`waterline`、`observed_through`，回到 Higgsfield 和全平台两种范围复查面板。更换双区读日志身份时，美西还需精确到汇总库的查询权限；基础 E2E 策略和可选汇总库附加策略见 API 工作区 `outputs/grafana-sls-recovery-20261130/Grafana-SLS-恢复操作单.md`。
