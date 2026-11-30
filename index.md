@@ -1,5 +1,7 @@
 - 2026-11-30：[Green 独立文本送审与回执核对](domains/sandai-platform/refs/green-text-direct-review.md) — 逐条审核原文、按数据 ID 核对同步回执，以及与平台生成审核的范围区别。 含生产长提示词的分段哈希关联与命中词回查。
 
+- 2026-11-30：[Athena 管理接口 401 触发推理 API 4xx 告警](domains/sandai-platform/pitfalls/athena-admin-401-inference-alert.md) — 用路由、鉴权指纹聚合和入口日志定位来源，单独核对业务影响和恢复。
+
 - 2026-11-29：[开放平台在途下降与入口请求下降](domains/sandai-platform/pitfalls/openapi-inflight-drop-vs-ingress.md) — 同窗区分共享积压消化、国内 Ark 单组织降量及 ALB 日志覆盖。
 
 - 2026-11-29：[国内 Magi-2 文生与单图参考生复验](domains/sandai-platform/refs/magi2-cn-native-production-entrypoints.md#2026-11-29-文生与单图参考生复验) — 逐条核对 Athena 路由、可下载成片与精确时长偏差。
