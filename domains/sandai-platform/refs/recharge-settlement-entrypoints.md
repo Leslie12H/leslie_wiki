@@ -2,7 +2,7 @@
 name: sandai-platform-recharge-settlement-entrypoints
 type: reference
 created: 2026-11-11
-updated: 2026-11-28
+updated: 2026-11-30
 tags: [sandai, zeus, recharge, alipay, stripe, reconciliation]
 links: [sandai-api-platform, sandai-api-platform-development-entrypoints]
 ---
@@ -60,3 +60,9 @@ links: [sandai-api-platform, sandai-api-platform-development-entrypoints]
 - 托管认证页面及签署关联查 [e签宝认证服务](https://open.esign.cn/doc/opendoc/paas_api/tzeh8f1f49ptonk0)、[爱签企业认证链接](https://web.asign.cn/platform/openDoc/docDetail?mid=companyIdentifyUrl)，另对照[腾讯电子签企业认证链接](https://cloud.tencent.com/document/product/1323/105134)与[企业认证 FAQ](https://cloud.tencent.com/document/product/1323/116841)，按产品线确认合作企业、SaaS 或子客户的适用范围。
 - 若供应商 API 直接返回转账金额，例如[聚合数据企业打款认证](https://www.juhe.cn/docs/api/id/712)，业务后台须保留校验值，回填正确才更新认证状态，并核对可用的流水与重试能力。
 - [阿里云企业银行卡收款认证](https://help.aliyun.com/zh/account/enterprise-bank-account-verification)可证明其自身账号认证用到银联商务。[支付宝商家认证说明](https://help.alipay.com/support/help_detail.htm?help_id=425167)适用支付宝商家入驻。第三方业务不能用这些页面推定能购买同一打款认证 API，或据此归因 DeepSeek 的认证供应商。
+
+## 2026-11-30 Stripe 回跳 303 与发票稍后就绪
+
+**Why:** `/payment/sessions/stripe-credit/success` 在浏览器回跳时会核对 Stripe Checkout Session。Stripe 已返回 `payment_status=paid` 但 Session 暂无 invoice 时，`StripeCreditPaymentService.reconcile` 抛出 `502 / ThirdPartyError`。前端恢复分支仍用 HTTP 303 跳转，`RequestOutcome` 同时记录 `failureStatus=502` 和 ERROR。以 303 单独判断会漏掉内部异常，把该异常直接当作充值失败也会漏掉随后完成的入账。
+
+**How to apply:** 从告警 Trace 找 `failureStatus`、`stage`、栈行号和 `orderNo`，用原日志时间去重，再按同订单核对 `payment_changed result=FULFILLED source=callback`。该事件在结算事务提交后输出；需要逐笔对账时用支付管理台订单与积分流水复核。对未履约原单查渠道发票和 Webhook 处理记录。现场脱敏回执存于 API 工作区 `.local/stripe-return-303-20261130/`。
