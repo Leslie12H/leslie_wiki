@@ -107,6 +107,14 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 4. **按日期对账。** ACK 发送端使用独立的持久回执。用 `ack_notification_schedule.py` 核对当前调度和时区，用 `ack_send.py` 与 `send_cloud.py` 核对目标群、归档日期、图文和飞书回执。发送结果不明且已超过飞书幂等窗口时，先回读原消息。某一天是否成功送达，以该日的云作业记录和消息回读为准。
 
 
+### 只向群发送每日早报
+
+**Why**　2026-11-30 核对早报时发现，日报投递和盘中告警是两个独立的定时任务，但都可以挂载 Susu 的应用凭据。若盘中任务仍以投递模式运行，补齐日报所需的凭据后，盘中越线或恢复也可能发到正式群。看板能显示规则评估结果，群消息是否会发还取决于任务的启动参数。
+
+**How to apply**　在公司 ACK 检查两项 CronJob 的实际启动命令、挂载引用、暂停状态及最近一次作业日志。要求保留看板评估且群里只收早报时，先核对盘中任务带有 `--check`，并有 `evaluation_only` 的作业回读，再录入日报机器人的凭据。核验代码入口为 API 工作区的 `monitoring/aliyun/higgsfield-sla-dashboard/sla_alert.py`、`ack_alert_schedule.py` 和 `ack_send.py`。正式早报以北京日期检索投递回执，并与群消息中的摘要图和当日链接核对。
+
+启用前还要核对日报部署版本使用的 `collect_cloud.py` 与看板分档。若约定将超过 30 秒的成功成片也计入条款 B，用同一受理窗口复算 B 的样本、P50、P90，以及条款 C 采用的中片占比和适用性。按日期冻结的旧报告保留生成时的分档和水位。
+
 ### 校验 SLS 插件返回的分片结果
 
 2026-11-30 在美西日报任务验收时，Grafana 返回 HTTP 200，阿里云 SLS 插件的结果体仍带 `status: 500`。同一小时的分片总数、解包逐笔数、独立 COUNT 和此前冻结的受理数相符；故意引用不存在字段的负控返回 HTTP 错误、显式 `error` 且缺少结果列。
