@@ -3770,3 +3770,4 @@
 - 2026-12-01：补充[跨集群 DNS 复发的逐跳查证](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#跨集群-dns-复发的逐跳查证)中的权威应答、CNAME 操作日志及 ALB 管控权限边界。
 
 - 2026-12-01：补充[跨集群 DNS 复发的逐跳查证](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#跨集群-dns-复发的逐跳查证)中 HTTP 与 DNS 出口的对账边界。
+- 2026-12-01：补充 [旧单退出与全队列清空时间的估算](domains/sandai-platform/refs/higgsfield-sla-history.md#分别估算旧单结束和全队列清空的时间)，分别按固定批次退出速率和同组织净消化速率估算，并注明跨日、水位及成功交付的核验要求。
