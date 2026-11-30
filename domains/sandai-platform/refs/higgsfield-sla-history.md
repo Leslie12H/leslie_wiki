@@ -83,7 +83,7 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 
 [专用看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)的「统计范围」可选 Higgsfield 或全平台。客户范围用于判定该客户承诺。全平台对国内、美西全部组织沿用相同门槛作参考；先以地区和任务号关联各区域公开受理、终态及所属正式项目的原片，再把两区逐笔端到端耗时放在同一集合中计算最近秩。地区分位数取平均会改变结果。
 
-看自然日与历史小时趋势，先核对该范围自己的归档水位及未终态数。实时在途与近期 SLA 取线上查询的观测窗口；在平台模式下两个区域必须采用同一窗口，任一区数据缺失或缩窗后仍超量，平台结果显示缺数据。浏览器自动刷新只更新实时面板。2026-11-30 已核验归档刷新脚本，正式服务端调度身份尚未接入；自动归档需另行核实服务身份已授权、调度实际执行及新水位读回。全平台脱敏日表、小时表、两区可加性及两次历史对账的入口在 API 工作区 `.local/higgs-sla-board-20261130/platform/`。
+看自然日与历史小时趋势，先核对该范围自己的归档水位及未终态数。实时在途与近期 SLA 取线上查询的观测窗口；在平台模式下两个区域必须采用同一窗口，任一区数据缺失或缩窗后仍超量，平台结果显示缺数据。浏览器自动刷新只更新实时面板。专用看板历史面板的归档刷新与群日报的制作是两条链路。核验自动更新时，分别查该链路的服务身份、实际执行和新水位，群日报的入口见下文。全平台脱敏日表、小时表、两区可加性及两次历史对账的入口在 API 工作区 `.local/higgs-sla-board-20261130/platform/`。
 
 服务端归档可在各区域就地关联公开受理、首次公开终态与原片。Zeus 的 `task.attributes.result_video_id_non` 指向原视频，关联的 `asset.duration` 来自 Athena 成片；上线前仍需对照同一任务的 `output_original.mp4.meta.duration`，核验时间精度、分档边界和缺失覆盖。建议各区只投递无任务标识的毫秒时延频数、分母、未终态和观测水位，中心在相同水位合并频数后求分位。2026-11-30 该路径为部署方案，是否已运行以调度身份、实际执行与中心写入回执核实。
 
@@ -93,6 +93,12 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 
 [群专属日报](https://j0yswlgboxz.feishuapp.com/app/app_17k1kvec5gy)支持飞书登录后打开最近归档，也可访问 `/daily/YYYY-MM-DD`。验收时从[应用管理](https://miaoda.feishu.cn/app/app_17k1kvec5gy)回读群可见范围、数据库行权限和北京时间 10:00 投递触发器的启停与执行回执。归档按日期唯一，两份内容哈希一致才认同日重试；遇到冲突保留原件。群内展示与发送使用审核过的汇总成品。
 
-生产端按公开受理、首次终态和实际原片就地核算。2026-11-30 在美西 ACK `sandai-us-prod/default` 用无凭据 Job 验证 Python、固定版本依赖与中文字体。于 [ACK 控制台](https://cs.console.aliyun.com/)查看 `higgs-sla-daily` 的实际调度、暂停状态、运行身份与最近 Job，再核对新水位和妙搭归档回读。工作区 `monitoring/aliyun/higgsfield-sla-dashboard/ack_schedule.py` 生成运行清单，`daily-report.md` 给出采集、渲染和投递入口。
+生产端按公开受理、首次终态和实际原片就地核算。2026-11-30 在美西 ACK `sandai-us-prod/default` 用无凭据 Job 验证 Python、固定版本依赖与中文字体。于 [ACK 控制台](https://cs.console.aliyun.com/)查看 `higgs-sla-daily` 的实际调度、暂停状态、运行身份与最近 Job，再核对新水位和妙搭归档回读。工作区 `monitoring/aliyun/higgsfield-sla-dashboard/ack_schedule.py` 生成运行清单，`daily-report.md` 给出采集、渲染和投递入口。正式源端首次按日期写入妙搭的脱敏回执见 `.local/higgs-daily-hosting-evidence-20261130/production-worker-hashes.json`；先比日期与两份 SHA，再以成功 Job 和当前 CronJob 的读回确认是否能持续更新。
 
 为展示端配机器身份前，核对 Grafana 实际版本、组织角色和数据源的服务账号授权能力。组织管理员可以管理服务账号，按数据源限制查询取决于部署版本。已有业务原始库的数据源即使只允许查询，仍可查询逐任务信息。向展示端仅开放获准的日期汇总或成品，并独立检验读写范围、未登录访问与投递回执。[Grafana 数据源权限](https://grafana.com/docs/grafana/latest/administration/data-source-management/)
+
+### 校验 SLS 插件返回的分片结果
+
+2026-11-30 在美西日报任务验收时，Grafana 返回 HTTP 200，阿里云 SLS 插件的结果体仍带 `status: 500`。同一小时的分片总数、解包逐笔数、独立 COUNT 和此前冻结的受理数相符；故意引用不存在字段的负控返回 HTTP 错误、显式 `error` 且缺少结果列。
+
+维护采集器时，分别核对 HTTP、目标数据源、错误字段、结果列和分片完整性。遇到同类响应，只有已验证的 SLS 插件、预期结构和独立总数都匹配，才继续计算。其余数据源沿用自己的错误处理。核查入口为 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/collect_cloud.py`、`.local/higgs-daily-hosting-evidence-20261130/verified-sls-plugin-status.json` 和同目录 `check-sls-status.ego.js`。
