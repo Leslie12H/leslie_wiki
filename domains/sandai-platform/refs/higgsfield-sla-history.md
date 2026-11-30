@@ -171,6 +171,14 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 
 自然日按北京日期匹配。完整日归档优先，盘中点取该日最近有效受理水位并标注待结算。上一个自然日最后一次盘中观测仍属于未结算数据。日级中片占比分子用成功原片大于 15 秒的任务数，历史明细可由原中片数与超过 30 秒的成片数相加，分母为当日总受理。维护入口见 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/selected_range.py` 和 `calendar_trends.py`。
 
+### 所选时段暂空与今日累计水位停滞
+
+**Why**　所选时段的六项分位、样本覆盖和趋势共用一次逐任务查询，查询完成前这几块可能同时暂空。今日累计读取云端定时汇总，从北京时间当天 00:00 起算，有独立的受理水位。[Higgsfield SLA 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)
+
+**How to apply**　保留右上角的时间范围和组织，在「所选时段」核对受理窗口与终态截止。等查询结束，再看样本覆盖。Higgsfield 核对海外受理，全平台核对国内和海外受理。只有所需区域均返回有效计数且合计为零，才能认定窗口无受理。长窗持续为空时，用相同结束时间的短窗对照，并在查询检查器看首个报错或未完整返回的区域分片。[所选时段六项 SLA](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor?orgId=1&viewPanel=panel-700)
+
+今日累计水位停住时，先核对云端定时作业和汇总库中的记录，再用面板实际使用的美西数据源读取同一条记录。若作业已写入而面板查询被拒绝，核对数据源身份、策略授权的日志库和操作，以同一查询能读回记录为准。记录两种统计范围刷新前的受理水位，等下一轮自动作业结束，再分别确认两组水位都已推进、六项实测与样本均可读取。手动补跑能补历史缺口，自动更新需要看自然调度的回执。[今日累计 SLA](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor?orgId=1&viewPanel=panel-720)
+
 ### 所选完整自然日明细返回空表
 
 **Why**　2026-11-30 在 Grafana v12 复现了同一面板返回不同结果的条件。打开 2026-11-29 的 Higgsfield 归档能看到六项 SLA 和样本汇总。若旧链接把 `var-contract_day` 指向仍未归档的 2026-11-30，日期可以从 URL 传入，但两张表的查询只接受已经核验的完整日期。小时趋势使用另一个时间范围，此时仍能有点。仅有空表截图时，仍需查看实际选中的日期和查询回包。

@@ -3746,3 +3746,4 @@
 - 2026-12-01：补充[同窗核对创建错误和失败终态](domains/sandai-platform/pitfalls/content-review-unavailable.md#同窗核对创建错误和失败终态)，记录失败时间字段和阶段归因。
 
 - 2026-12-01：补充[推理发布记录与可取队列的对账](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#推理发布记录与可取队列的对账)，记录模型队列缺样时的取单、GPU 和状态回报查证。
+- 2026-12-01：在 [Higgsfield SLA 查证页](domains/sandai-platform/refs/higgsfield-sla-history.md#所选时段暂空与今日累计水位停滞)补充所选时段空表与今日累计水位停滞的区分，以及双范围自动更新的核验方法。
