@@ -609,3 +609,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-11-30 用户要求 [06 顶部 E2E 汇总卡](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=2) 和 [E2E 趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107) 随同一个统计选项变化。卡左侧取所选时段成功样本的分位数或平均值，右侧取这批样本的最大值。趋势逐点使用各自的 30 分钟滚动窗口。
 
 **How to apply:** 卡片继续引用趋势的原始数据帧，用 `row_kind=summary` 取区间汇总。检查左侧所选统计的字段、动态标题和数值，并核对右侧最大值。固定时间、入口和组织后切换分位数或平均值，比较原始汇总行、卡片以及趋势标题。回到 P95 时对照保留的 P95 基准列。
+
+#### 06 切换 Athena 心跳落库后的 Ready 与忙碌估算
+
+**Why:** 2026-11-30 回读 [06 的就绪 Worker](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=1) 和 [正在推理估算](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=135)，确认接入 [Athena 心跳落库](https://github.com/world-sim-dev/athena-admin/issues/887)。新快照直接记录在线、Ready 和 GPU 采样。执行进程的 busy/idle 状态另沿 [Athena #788](https://github.com/world-sim-dev/athena-admin/issues/788) 查证。
+
+**How to apply:** 用 Grafana 保存配置核对切换时间、历史回看和模型筛选。实时查 `telemetry.collector_lease` 两路最后写入水位，再在 `telemetry.worker_live` 核对在线与 Ready，跨 broker 按 Worker ID 去重。历史核对 `telemetry.worker_sample_bucket` 的采样时点和写入完整性。正在推理卡用同一心跳库作为在线 Worker 和 GPU 信号的来源，再配对 SLS 开跑、结束和 GPU 采样，因此仍标为估算。超售比与 Athena 在途倍率使用全池 Ready Worker 作为分母，核对面板的全局作用域。
