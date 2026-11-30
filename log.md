@@ -3652,3 +3652,5 @@
 - 2026-11-30：补充 [客户与全平台 SLA 统计范围](domains/sandai-platform/refs/higgsfield-sla-history.md#切换客户与全平台统计范围) 的双区合并分位、自然日水位及正式自动归档核验入口。
 
 - 2026-11-30：在 [双区 SLA 归档入口](domains/sandai-platform/refs/higgsfield-sla-history.md#切换客户与全平台统计范围) 补充 Zeus 原视频关联、逐任务 Athena 原片对账及中央脱敏时延频数方案。
+
+- 2026-11-30：补充[日报托管与汇总读取权限](domains/sandai-platform/refs/higgsfield-sla-history.md#日报托管与汇总读取权限)，记录归档水位、受控数据出口、群门禁与内容哈希的验证入口。
