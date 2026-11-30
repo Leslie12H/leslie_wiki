@@ -374,6 +374,12 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 **How to apply:** 对差额按模型、broker 和逻辑组汇总，同窗核对 [02 的逐队列待处理](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=14) 和采集时间；同模型排队表明有积压，逐组可领取范围仍需验证。用最近 10 分钟的逐 Worker GPU 采样区分固定低负载和轮换，以前一条结束、后一条接单和 GPU 开跑对时验证任务交接。i35 当次低 GPU 在实例间轮换，相关 SLS 生命周期事件缺失，取单与开跑前的具体耗时分段仍待核实。
 
+#### 推理发布记录与可取队列的对账
+
+**Why** 2026-12-01 对照 Athena Job、[06 Worker 忙碌估算](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=135) 与 [逐队列监控](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=14)，发现模型有持久化的推理发布记录，但目标模型的队列序列缺样，采集器整体仍成功。Worker 实际接单及 GPU 开跑变慢。另有同 Job 的 Worker 状态上报 DNS 失败样本，后续重试补写了开跑时间。Job 发布状态与开跑状态的差额同时受真实等单和回报滞后影响。
+
+**How to apply** 固定时点和模型，在 [Athena 发布代码](https://github.com/world-sim-dev/athena-admin/blob/main/ApiService/services/reference.py) 核实 `_inference_queued_at` 和 `reference_preparation.inference_task_id` 的保存时机，再取 Job 的 broker、版本和实际路由，与 Worker 订阅对齐。用 [Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 抽查积压不同批次以及成功对照的接单、GPU 开跑和状态回报。逐 broker 检查 `athena_queue_collection_last_success_timestamp_seconds` 及目标队列的原始采样。目标序列缺失时，需从有权限的生产只读入口按实际 Redis List 和 Celery 未确认消息对账，区分尚未取走、已预留和回报缺失。GPU 样本与日志均缺失的资源组，忙闲保持未知。
+
 #### i35 提交 GPU 前与执行器内部耗时对账
 
 **Why** 2026-11-25 北京时间 22:20–22:35 完成的 1,435 条 i35 同模型成功 Job，从首次派到推理队列到记录 GPU 开跑的 P50 / P95 为 232.9 / 418.3 秒。1,300 条 Job 的 API `running` 与 GPU 开跑相差不超过 1 秒，同 Job 跨组重试时旧 `running` 可能属于其他尝试。以这 1,300 条计时可对齐的 Job 估算，1,299 条在提交 GPU 执行器前已累计超过 2 分钟，该段耗时下界中位数为 204.4 秒。提交后到 GPU 开跑的耗时上界中位数为 6.1 秒，下界超过 60 秒的有 138 条。长尾仍可包含执行器内部等待。Job 完成样本不能逐台对应 GPU 低读数的 Worker。
