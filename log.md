@@ -3762,3 +3762,5 @@
 - 2026-12-01：补充[CP16 分离式组的接单与产出核对](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#cp16-分离式组的接单与产出核对)中的云侧事件、租户重启和 ACK 控制器调谐核对。
 
 - 2026-12-01：补充[DNS、ALB 固定响应与 WAF 的同窗核验](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#dnsalb-固定响应与-waf-的同窗核验)，记录标准版 ALB 固定响应、WAF 防护范围和读取口径。
+
+- 2026-12-01：补充[跨集群 DNS 复发的逐跳查证](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#跨集群-dns-复发的逐跳查证)，记录应用异常与主机 DNS 日志的取证边界。

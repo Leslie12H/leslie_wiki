@@ -424,6 +424,12 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 **How to apply** 以一次 Worker 尝试的实际 Pod 和完整 Celery ID 联结接单、Athena 状态读取、状态写入、OSS 素材读取、产物上传、重投及另一 Pod 领取，保留异常栈中先后两个失败的实际域名。应用发布重试失败后，Worker 可能交给 Celery 拒绝并要求重新入队。最终去向需查同一 ID 的再次领取、Redis 恢复错误和 Athena 终态。按接单 Job 去重统计，分别报告查状态、报状态和素材 DNS 影响。按逻辑组与可见 Pod 覆盖核对多个域名，并把首见错误与真实 broker 样本对齐。精确诊断 DNS 取受影响集群 Pod 和节点的解析器、返回码与上游时延，上海 ACK、浏览器或工作站结果作为对照。
 
+#### 跨集群 DNS 复发的逐跳查证
+
+**Why** 2026-12-01 京东大同和怀来的 [Athena Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 同一短窗出现同域名的 `getaddrinfo` `EAI_AGAIN`。该错误表示应用解析暂时失败，无法还原 DNS 服务器地址或响应码。阿里云安全中心 `aegis-log-dns-query` 可核对发起查询的主机与域名，当前查证所用表不含解析器地址与响应码。跨云集中日志需要用实际节点身份验证覆盖。[getaddrinfo 文档](https://man7.org/linux/man-pages/man3/getaddrinfo.3.html) · [云安全中心日志字段](https://help.aliyun.com/zh/sls/security-center)
+
+**How to apply** 先从应用原始事件时间定位 Pod、节点和域名，再查当时 Pod 的 `dnsPolicy`、`dnsConfig` 与 `/etc/resolv.conf`，核对实际第一跳是否为 NodeLocal DNS、CoreDNS Service 或其他解析器。逐跳对应 Corefile 的生效转发规则和故障时 A / AAAA 查询的目标服务器、响应码或超时记录。当前配置与之后的探测可作对照，历史归因还需当天日志或配置变更记录。只在实际转发目标和故障证据一致时判断两地共用同一上游。[Kubernetes DNS 排障](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/)
+
 #### DNS、ALB 固定响应与 WAF 的同窗核验
 
 **Why** 2026-12-01，京东 Worker 对 Athena、OSS、Redis 等域名的解析错误发生在 HTTP 请求之前。同期上海 ALB 上另一个 Host 的 403 多数未回源。用访问日志 `alb_rule_id` 查监听规则，确认相关 Host 的主规则和兜底规则都是 ALB 固定响应。Athena 共享 ALB 在实例详情的 WAF 安全防护状态为未开启，国内 WAF 防护对象列表也未列出该实例。WAF 安全报表有其他保护对象的扫描拦截。
