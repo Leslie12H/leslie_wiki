@@ -424,6 +424,12 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 **How to apply** 以一次 Worker 尝试的实际 Pod 和完整 Celery ID 联结接单、Athena 状态读取、状态写入、OSS 素材读取、产物上传、重投及另一 Pod 领取，保留异常栈中先后两个失败的实际域名。应用发布重试失败后，Worker 可能交给 Celery 拒绝并要求重新入队。最终去向需查同一 ID 的再次领取、Redis 恢复错误和 Athena 终态。按接单 Job 去重统计，分别报告查状态、报状态和素材 DNS 影响。按逻辑组与可见 Pod 覆盖核对多个域名，并把首见错误与真实 broker 样本对齐。精确诊断 DNS 取受影响集群 Pod 和节点的解析器、返回码与上游时延，上海 ACK、浏览器或工作站结果作为对照。
 
+#### CP16 分离式组的接单与产出核对
+
+**Why** 2026-12-01，京东 S5000 与 JKE 正常作业在 [Athena Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 分别落在 ZW 与 JKE 的 CP16 coordinator、publisher 及计算节点。常规 Celery 接单和 GPU 开跑文案查不到这条链路。两组没有新 Athena 开跑时，心跳仍可持续报同模型 Ready。
+
+**How to apply** 从 [02 任务运行](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks) 选各组最后成功及最后开跑的 Job，先按数字 Job ID 在 SLS 验证 `enqueued`、`RECV coord`、节点 `[disagg gaga4-monolithic/model] … start` 和 publisher 传输，以正向对照找到部署和阶段。以数字 Job ID 与完整 Celery ID 双查老单，再用 API 的状态读取和 PATCH 回报、推理会话产物及任务状态交叉核对。记录短窗口扫描完整性，先用已知正向对照验证索引能查到 Pod。按同 broker 的历史心跳确认是否换模型或离线，注意 Ready、调度器取单和节点执行各有信号。故障组没有状态落库时，不能用 `state.inference_group` 把未归组 Job 直接归到集群。
+
 #### 追溯 FIFO 最长等待告警
 
 **Why** 2026-11-26 北京时间 00:03 的 Magi-2 告警报 189.3 分钟。复核同一轮三张飞书卡片及北京 DB2 的原始时间序列，最长值每隔 30 分钟增长约 30 分钟。极低优先级队列重新出现在指标中的时点，模型最大值从很小的值跳回两个多小时。此类跳变要区分队列消息的年龄、一次连续排队时长和首次进入 running 前的实际等待。[原始飞书告警](https://applink.feishu.cn/client/chat/open?openChatId=oc_8baec17ece7a9ebceffa89517b3a5b25&position=57122)
