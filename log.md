@@ -3755,3 +3755,5 @@
 - 2026-12-01：补充[CP16 分离式组的接单与产出核对](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#cp16-分离式组的接单与产出核对)，记录京东分离式组的原始日志标记和 Ready 口径。
 
 - 2026-12-01：补充[CP16 分离式组的接单与产出核对](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#cp16-分离式组的接单与产出核对)中的 SIGTERM 节点去重、末次采样和 CP16 停流对时。
+
+- 2026-12-01：补充[CP16 分离式组的接单与产出核对](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#cp16-分离式组的接单与产出核对)中的已接单终态回查、同 Pod 正向对照与 Tair 分钟采样边界。

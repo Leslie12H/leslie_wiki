@@ -432,6 +432,8 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 2026-12-01 的同秒对账，以北京时间为准。先比对 SLS `__time__` 与消息正文的原始 `timestamp`，再按真实节点名去重。JKE 在 00:25:36–39 被索引的 SIGTERM 记录内嵌 2026-11-30 19:55:00 的时间戳，且同批源时间在多个时间桶重复出现，不能用索引时间确定当时收到了退出信号。CP16 coordinator 的消息正文和索引时间能对齐，最后接单在 00:25:47–49 左右。最早仍待推理的样本在 00:25:53 发布，同一秒也查到同逻辑队列的成功对照。用 Job ID 和完整 Celery ID 区分这两条路径，不将相邻日志时钟当成严格因果顺序。[队列监控](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=137) 的 Prometheus 求值时点会沿用末次真实样本，需用 `timestamp()` 区分最后采样时点和序列消失时点。该次末次有效样本早于 CP16 停流，缺序列无法证明该秒实际队列长度。
 
+停流前，按 coordinator 原始 `enqueued`、`report running` 和任务 ID 抠出短窗内的已接单 cohort，再回查任务终态。2026-12-01 京东两组样本有大量作业已经回报 `running`，停流后没有终态；同一时间开始出现生产端已经发布、没有 Worker 接单记录的另一批作业。追查发端时用同 Pod、同队列和相邻时刻的成功作业作对照。以同秒正常消费和其他 CP16 组的原始日志判断共享链路影响范围，再核对 [Tair 节点监控](https://kvstore.console.aliyun.com/Redis/instance/cn-beijing/r-2zetxnct3dc6y6dd8l/Normal/VPC/tair.rdb.with.proxy.4g/redisHistory) 和云侧事件。节点分钟采样可以检查重启、流量或连接骤降。具体 `LLEN`、消费确认和某条命令的归因需要当时的逐队列采样或命令审计。累计 `DEL` 或命令 QPS 不提供目标键。
+
 #### 追溯 FIFO 最长等待告警
 
 **Why** 2026-11-26 北京时间 00:03 的 Magi-2 告警报 189.3 分钟。复核同一轮三张飞书卡片及北京 DB2 的原始时间序列，最长值每隔 30 分钟增长约 30 分钟。极低优先级队列重新出现在指标中的时点，模型最大值从很小的值跳回两个多小时。此类跳变要区分队列消息的年龄、一次连续排队时长和首次进入 running 前的实际等待。[原始飞书告警](https://applink.feishu.cn/client/chat/open?openChatId=oc_8baec17ece7a9ebceffa89517b3a5b25&position=57122)
