@@ -430,6 +430,8 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 **How to apply** 从 [02 任务运行](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks) 选各组最后成功及最后开跑的 Job，先按数字 Job ID 在 SLS 验证 `enqueued`、`RECV coord`、节点 `[disagg gaga4-monolithic/model] … start` 和 publisher 传输，以正向对照找到部署和阶段。以数字 Job ID 与完整 Celery ID 双查老单，再用 API 的状态读取和 PATCH 回报、推理会话产物及任务状态交叉核对。记录短窗口扫描完整性，先用已知正向对照验证索引能查到 Pod。按同 broker 的历史心跳确认是否换模型或离线，注意 Ready、调度器取单和节点执行各有信号。故障组没有状态落库时，不能用 `state.inference_group` 把未归组 Job 直接归到集群。
 
+2026-12-01 的同秒对账，以北京时间为准。先比对 SLS `__time__` 与消息正文的原始 `timestamp`，再按真实节点名去重。JKE 在 00:25:36–39 被索引的 SIGTERM 记录内嵌 2026-11-30 19:55:00 的时间戳，且同批源时间在多个时间桶重复出现，不能用索引时间确定当时收到了退出信号。CP16 coordinator 的消息正文和索引时间能对齐，最后接单在 00:25:47–49 左右。最早仍待推理的样本在 00:25:53 发布，同一秒也查到同逻辑队列的成功对照。用 Job ID 和完整 Celery ID 区分这两条路径，不将相邻日志时钟当成严格因果顺序。[队列监控](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=137) 的 Prometheus 求值时点会沿用末次真实样本，需用 `timestamp()` 区分最后采样时点和序列消失时点。该次末次有效样本早于 CP16 停流，缺序列无法证明该秒实际队列长度。
+
 #### 追溯 FIFO 最长等待告警
 
 **Why** 2026-11-26 北京时间 00:03 的 Magi-2 告警报 189.3 分钟。复核同一轮三张飞书卡片及北京 DB2 的原始时间序列，最长值每隔 30 分钟增长约 30 分钟。极低优先级队列重新出现在指标中的时点，模型最大值从很小的值跳回两个多小时。此类跳变要区分队列消息的年龄、一次连续排队时长和首次进入 running 前的实际等待。[原始飞书告警](https://applink.feishu.cn/client/chat/open?openChatId=oc_8baec17ece7a9ebceffa89517b3a5b25&position=57122)

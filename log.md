@@ -3753,3 +3753,5 @@
 - 2026-12-01：补充[按域名和任务尝试追查 DNS 与重投](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#按域名和任务尝试追查-dns-与重投)，记录 Worker 接单后的 DNS 分段、任务重投和重新领取证据。
 
 - 2026-12-01：补充[CP16 分离式组的接单与产出核对](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#cp16-分离式组的接单与产出核对)，记录京东分离式组的原始日志标记和 Ready 口径。
+
+- 2026-12-01：补充[CP16 分离式组的接单与产出核对](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#cp16-分离式组的接单与产出核对)中的 SIGTERM 节点去重、末次采样和 CP16 停流对时。
