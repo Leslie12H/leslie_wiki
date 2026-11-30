@@ -2,7 +2,7 @@
 name: sandai-platform-content-review-unavailable
 type: pitfall
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-01
 tags: [sandai, openapi, athena, moderation, aliyun-green]
 links: [sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -21,3 +21,9 @@ Zeus 对外提示和失败码沿 [AthenaModerationProjection](https://github.com
 **Why** 2026-11-26 上海生产有三笔成片审核的 `final_video` 保留 `last_error=green_code_480`，最终审核记录为 `rejected`、`content_policy_violation`，原因是 `riskLevel=high`。项目的最近一次错误字段和最终决策可以同时存在。
 
 **How to apply** 用 `jobs.state` 的失败阶段和错误码对齐 `job_moderation.status`、`failure_code` 与失败项目的 `status`、`reason`。按决策归类，把 `last_error` 记为送审过程的错误。重试次数按同一 Job 的重试事件逐笔查，具体画面或语音的命中标签按[阿里云成片审核回执](../refs/aliyun-output-moderation-receipts.md)查。
+
+## 同窗核对创建错误和失败终态
+
+**Why** 2026-12-01 对照创建接口与 Athena 已建单失败。所查失败行缺 `completed_at`，只按该列取窗口会漏计。入口请求、对象操作、作业终态各有分母。
+
+**How to apply** 固定同窗，用 Zeus 请求 ID 统计入口错误并确认有无建单。Athena 优先用终态事件定时。缺事件且确认失败行没有 `completed_at` 时，使用 `updated_at` 作为近似，并与 Zeus 公开终态对账。沿 `failed_stage`、`failed_item`、审核项 `kind` 和 `inference_group` 核对阶段、触发素材、实际执行组。失败单携带素材不等于该素材触发失败。用同窗 OSS 访问日志的成功请求验证日志覆盖。

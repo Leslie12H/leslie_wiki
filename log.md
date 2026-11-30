@@ -3742,3 +3742,5 @@
 - 2026-12-01：在 Higgsfield SLA 查证页补充跨日水位、双区任务采集和美西汇总库的独立读权限。
 
 - 2026-12-01：补充[双区素材写入返回 403 时的创建 503](domains/sandai-platform/pitfalls/ark-reference-image-url-503.md#双区素材写入返回-403-时的创建-503)，记录按请求去重与 ALB 上游状态对账方法。
+
+- 2026-12-01：补充[同窗核对创建错误和失败终态](domains/sandai-platform/pitfalls/content-review-unavailable.md#同窗核对创建错误和失败终态)，记录失败时间字段和阶段归因。
