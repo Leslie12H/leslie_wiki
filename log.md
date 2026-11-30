@@ -3676,3 +3676,5 @@
 - 2026-11-30：补充[今日累计的字段索引验收](domains/sandai-platform/refs/higgsfield-sla-history.md#今日累计与告警状态的独立水位)，记录已有读取权限后仍须检查统计索引和新写入正控。
 
 - 2026-11-30：补充[今日与完整自然日的展示与验收](domains/sandai-platform/refs/higgsfield-sla-history.md#今日累计与告警状态的独立水位)，记录日期下拉和查询共同限制完整日。
+
+- 2026-11-30：记录国内 E2E 滑窗断崖、Worker ALB 503 和重复取单查证。

@@ -615,3 +615,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-11-30 回读 [06 的就绪 Worker](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=1) 和 [正在推理估算](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=135)，确认接入 [Athena 心跳落库](https://github.com/world-sim-dev/athena-admin/issues/887)。新快照直接记录在线、Ready 和 GPU 采样。执行进程的 busy/idle 状态另沿 [Athena #788](https://github.com/world-sim-dev/athena-admin/issues/788) 查证。
 
 **How to apply:** 用 Grafana 保存配置核对切换时间、历史回看和模型筛选。实时查 `telemetry.collector_lease` 两路最后写入水位，再在 `telemetry.worker_live` 核对在线与 Ready，跨 broker 按 Worker ID 去重。历史核对 `telemetry.worker_sample_bucket` 的采样时点和写入完整性。正在推理卡用同一心跳库作为在线 Worker 和 GPU 信号的来源，再配对 SLS 开跑、结束和 GPU 采样，因此仍标为估算。超售比与 Athena 在途倍率使用全池 Ready Worker 作为分母，核对面板的全局作用域。
+
+#### 国内 E2E P95 断崖与前序 Worker ALB 503
+
+**Why:** 2026-11-30 北京时间 [15:50 到 15:55 国内 E2E 趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?from=1796023860000&to=1796025720000&var-entry_region=cn&var-e2e_stat=p95&viewPanel=107) 出现跳降。固定两点重放后，移出 30 分钟窗口的五分钟完成批次贡献了主要超长任务，以 LibTV 的 `test-magi-2-latest-prod` 为主。同期国内 Zeus 待派发仍升高，分位数的断崖来自先前长尾退出样本。
+
+**How to apply:** 先用面板原始 SLS SQL 固定两个展示点，再分别统计移出、重叠和新增样本中超阈值任务。沿 Zeus 受理和派发以任务 ID 配对 Athena Job ID，再按同 Job、分 Pod、分尝试查切片就绪、Worker 接单、GPU 开跑和结束。切片就绪到成功尝试的时间可包含早期失败重试，不能直接等同首次取单前的 Redis 等待。此次 [Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 的 Job `7278852` 等记录可复核查状态、回报及登记产物期间的 ALB 503 或 HTTP 错误，再对齐后续成功。ALB 具体触发条件需查网关侧证据。脱敏复算入口见 API 工作区 `.local/e2e-cn-1550-20261130/`。
