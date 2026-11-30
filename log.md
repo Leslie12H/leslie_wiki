@@ -3764,3 +3764,5 @@
 - 2026-12-01：补充[DNS、ALB 固定响应与 WAF 的同窗核验](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#dnsalb-固定响应与-waf-的同窗核验)，记录标准版 ALB 固定响应、WAF 防护范围和读取口径。
 
 - 2026-12-01：补充[跨集群 DNS 复发的逐跳查证](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#跨集群-dns-复发的逐跳查证)，记录应用异常与主机 DNS 日志的取证边界。
+
+- 2026-12-01：补充 [02 创建窗口与 06 在途快照对账](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#对齐-02-的创建窗口与-06-的在途快照)，说明筛选条件复现、双区采样对时和窗口前积压的核对方法。

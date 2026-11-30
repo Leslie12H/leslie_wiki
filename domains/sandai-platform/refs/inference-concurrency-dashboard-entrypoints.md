@@ -707,3 +707,11 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-12-01 对照托管 Grafana 工作区和阿里云文档。文档描述 ARMS 服务关联角色接入 SLS，目标工作区的「云服务集成 → 新建 SLS 数据源」实际仍标记 AK/SK 必填。现成 Prometheus E2E 直方图有双区数据，分位数取决于桶边界，同窗与 SLS 逐任务分位可有明显偏差。
 
 **How to apply:** 精确窗口值直接在已授权的 SLS 源控制台跑 06 面板 SQL。应急趋势可从现有 Prometheus 用 `openapi_task_completion_seconds_bucket{result="success"}` 按线上区域和统计窗口计算，明确标成估算，核对桶宽、模型标签和分母；组织维度及精确最大值继续用 SLS。服务关联角色接入以工作区实测出数为准。双区复查见 API 工作区 `.local/grafana-sls-alternative-20261201/`。
+
+#### 对齐 02 的创建窗口与 06 的在途快照
+
+2026-12-01 核对了两张看板的分母。02 的面板 8 先按 Athena `jobs.created_at`、项目和模型筛选，再读取查询时仍为 `pending` 或 `running` 的任务。因此，若要算某一时点的全部积压，还要补上窗口开始前创建、当时仍在排队的任务。06 的 Zeus `executing` 统计区域快照中已进入该阶段的开放平台任务，可能仍在 Athena 等待开跑。[02 任务状态](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=8) · [06 并发资源](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) · [Zeus 阶段定义](https://github.com/world-sim-dev/zeus/blob/24cad01fb1bf0afa14aa514dc346775a497196cc/modules/domain/src/main/java/co/sandai/zeus/domain/task/metrics/TaskLifecycleStage.java#L33-L44)
+
+1. 固定截图的时区、窗口起止、项目及模型。筛选不可见时，用 02 总览的创建数、成功数、失败数及成功耗时分位交叉复现候选窗口和项目组合。多个组合仍相符时保留不确定性。[02 任务总览](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=4)
+2. 读 06 国内、美西各自健康 leader 的最近成功采样时间。把每个 Zeus 入口与其 Athena 项目对应，按各区实际水位回放已创建、尚未终态的任务，再按 02 的窗口起点拆成窗内创建和窗前已在途两组。对截图时点另算一次，量出采样时间差造成的变化。
+3. 对两组分别用推理入队、开跑、后处理及终态事件还原当时的阶段，缺少时间证据的任务单列。要判断已完成但 Zeus 未同步的数量，用同轮的 Zeus 任务与 Athena Job ID 逐单对齐。复算脚本和当次读数见 API 工作区 `.local/athena-inflight-20261201-0149/`。
