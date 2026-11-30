@@ -3690,3 +3690,5 @@
 - 2026-11-30：补充[成片帧长与中片汇总](domains/sandai-platform/refs/higgsfield-sla-history.md#成片帧长与中片汇总)的复核方法。
 
 - 2026-11-30：记录 Worker GPU 补计的采样时效与资源组覆盖核对。
+
+- 2026-11-30：更新[实时条款 B 的统计口径](domains/sandai-platform/refs/higgsfield-sla-history.md#成片帧长与中片汇总)，任何超过 15 秒的成功原片均计入当日与近期 B。
