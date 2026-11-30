@@ -434,6 +434,8 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 停流前，按 coordinator 原始 `enqueued`、`report running` 和任务 ID 抠出短窗内的已接单 cohort，再回查任务终态。2026-12-01 京东两组样本有大量作业已经回报 `running`，停流后没有终态；同一时间开始出现生产端已经发布、没有 Worker 接单记录的另一批作业。追查发端时用同 Pod、同队列和相邻时刻的成功作业作对照。以同秒正常消费和其他 CP16 组的原始日志判断共享链路影响范围，再核对 [Tair 节点监控](https://kvstore.console.aliyun.com/Redis/instance/cn-beijing/r-2zetxnct3dc6y6dd8l/Normal/VPC/tair.rdb.with.proxy.4g/redisHistory) 和云侧事件。节点分钟采样可以检查重启、流量或连接骤降。具体 `LLEN`、消费确认和某条命令的归因需要当时的逐队列采样或命令审计。累计 `DEL` 或命令 QPS 不提供目标键。
 
+云侧查证需要区分租户操作、控制器调谐和云厂商运维。2026-12-01 的 [上海 ACK Kubernetes 审计](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/audit-c9838d6fa878b43c59a6d37586f0c0747?slsRegion=cn-shanghai) 用 `requestObject`、userAgent 和子资源确认了故障前 `default-api-service` 从 ACK 控制台触发的 `restartedAt` PATCH，并通过 ReplicaSet、Pod 和 Endpoint 事件对齐滚动替换。节点 `/status` 回报、Endpoint 控制器更新和应用自己的重启告警分别解释，不能归为服务商操作。北京 Tair 查 [历史任务](https://kvstore.console.aliyun.com/Redis/jobCenter/cn-beijing)、[异常和维护事件](https://kvstore.console.aliyun.com/Redis/eventToDo/cn-beijing)、参数变更及运行日志，并用主节点和代理每分钟读数交叉验证。成功返回零条、物理节点日志读取失败、ActionTrail 无权是不同结果。ALB 操作日志与后端访问日志各证明不同事实。
+
 #### 追溯 FIFO 最长等待告警
 
 **Why** 2026-11-26 北京时间 00:03 的 Magi-2 告警报 189.3 分钟。复核同一轮三张飞书卡片及北京 DB2 的原始时间序列，最长值每隔 30 分钟增长约 30 分钟。极低优先级队列重新出现在指标中的时点，模型最大值从很小的值跳回两个多小时。此类跳变要区分队列消息的年龄、一次连续排队时长和首次进入 running 前的实际等待。[原始飞书告警](https://applink.feishu.cn/client/chat/open?openChatId=oc_8baec17ece7a9ebceffa89517b3a5b25&position=57122)

@@ -3758,3 +3758,5 @@
 
 - 2026-12-01：补充[CP16 分离式组的接单与产出核对](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#cp16-分离式组的接单与产出核对)中的已接单终态回查、同 Pod 正向对照与 Tair 分钟采样边界。
 - 2026-12-01：补充 [Higgsfield 同一受理批次的积压与分位判定](domains/sandai-platform/refs/higgsfield-sla-history.md#同一受理批次的积压与分位判定)，记录双截止时点追踪、Athena 阶段核对及未终态对 A/B/C 判定的边界。
+
+- 2026-12-01：补充[CP16 分离式组的接单与产出核对](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#cp16-分离式组的接单与产出核对)中的云侧事件、租户重启和 ACK 控制器调谐核对。
