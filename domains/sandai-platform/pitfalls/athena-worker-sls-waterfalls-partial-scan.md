@@ -16,3 +16,9 @@ links: [sandai-inference-concurrency-dashboard-entrypoints]
 #### 查证扫描上限和索引可用性
 
 2026-11-30 对固定复现窗的 Worker 搜索词做同条件计数。索引分析覆盖完整回看区间，命中 8,218,248 条，Scan 只返回最早 1,000,000 条，最大日志时间在北京时间 18:54:51。实际触发的分片或实例配额未单独确认。上海 `athena` 的 `job_id:` 字段搜索明确返回字段未配置索引，同一七分钟和同一批 24 个 Job，仅切换全文 ID 预筛后，模型执行合计有效样本从 16 个降至 0 个，验证不能用正文 ID 检索代替模型阶段关联。保留原任务队列和产物上报的执行逻辑，排查或修复对准 132-C 和 120-A 的 Worker 取数。Scan 模式下追加 `allow_incomplete=false` 的同窗结果仍有相同截断。[SQL 完全精确的适用范围](https://help.aliyun.com/zh/sls/sql-completely-accurate)。
+
+#### 06 分开取 Worker 生命周期和模型阶段
+
+2026-11-30 发布 v57 修复 [06](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency) 的 Worker 取数。132-C 改为单独查接单、开跑和上报，避免模型日志抢占扫描上限。132-D 和 120-A 将所选结束时刻前 16 分钟划成四段，合并日志后匹配 Job 和原有同次尝试条件。模型内部取数范围写在趋势标题和阶段统计范围，覆盖表显示 Worker 上报和完整模型样本。长窗口以趋势悬浮的 Worker 有效样本核对实际覆盖，六小时窗口前部仍需另行复核。
+
+在[原国内空白复现窗](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?from=1796038930533&to=1796042530533&var-entry_region=cn&var-org_id=all&viewPanel=117)按发布 SQL 回算同任务七段，并从阶段统计表核对 Worker 上报与完整模型样本。发布前复算 8,448 个七段齐全任务；发布后浏览器核对 117、121 已绘制，131 显示最近 500 个任务中 403 个 Worker 上报、400 个完整模型样本。模型子图按完整样本绘制；水印看独立采样覆盖。
