@@ -163,6 +163,12 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 
 自然日按北京日期匹配。完整日归档优先，盘中点取该日最近有效受理水位并标注待结算。上一个自然日最后一次盘中观测仍属于未结算数据。日级中片占比分子用成功原片大于 15 秒的任务数，历史明细可由原中片数与超过 30 秒的成片数相加，分母为当日总受理。维护入口见 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/selected_range.py` 和 `calendar_trends.py`。
 
+### 所选完整自然日明细返回空表
+
+**Why**　2026-11-30 在 Grafana v12 复现了同一面板返回不同结果的条件。打开 2026-11-29 的 Higgsfield 归档能看到六项 SLA 和样本汇总。若旧链接把 `var-contract_day` 指向仍未归档的 2026-11-30，日期可以从 URL 传入，但两张表的查询只接受已经核验的完整日期。小时趋势使用另一个时间范围，此时仍能有点。仅有空表截图时，仍需查看实际选中的日期和查询回包。
+
+**How to apply**　先保留原链接中的组织、历史日期和时间范围。在查询检查器核对实际传入的日期、响应状态与行数。用默认日期和另一已归档日期验证两张表分别有六行和一行，再测试一个未归档日期。若展示最近已核验日，两张表都应写明实际日期及回退原因，当天进度请看「今日累计 SLA」。切换 Higgsfield 和全平台后分别对账同一天的受理数，检验归档日更后日期列表和实际可查数据仍一致。入口为[已核验的 SLA 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)，维护位置为 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/` 下的 `dashboard_layout.py` 与 `publish-archive.ego.js`。
+
 ### 在途回落时核验积压与稳态 SLA
 
 **Why**　2026-11-30 核对事故后在途回落经过目标并发时的 SLA。相同的在途数可以出现在积压增长、积压消化和流量稳定三个阶段。公开终态会滞后于开跑，恢复后受理的新任务也可能排在旧任务后面。
