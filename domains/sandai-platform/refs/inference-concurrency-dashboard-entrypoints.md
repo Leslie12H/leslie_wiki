@@ -418,6 +418,12 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 **How to apply** 用 [Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 的原始事件时间核对规模与起止。2026-11-25 北京时间 23:05:58 左右首见解析失败，23:22 单分钟涉及 102 个 Pod。2026-11-26 00:17:27 任务库重新出现 i35 成功完成，最后一条同类 DNS 错误为 00:17:31。故障前后均观察到同一批 115 个 Pod 有真实开跑。按回滚和现网修复证据检查 CoreDNS 副本的实际生效规则、集群服务和 OSS 解析，以及同一批 i35 的产物登记与完成回报。默认转发出口的根因需查 i35 侧解析器日志与 DNS 网络路径，公网域名操作日志是判断公开记录是否改过的独立证据。
 
+#### 按域名和任务尝试追查 DNS 与重投
+
+**Why** 2026-12-01 [Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 见京东大同 Pod 对 Athena 生产 API、上海 OSS 和其他外部域名出现解析错误。有些任务在接单后读取状态或参考素材时失败，尝试重投时又无法解析北京 Redis broker。部分同任务随即由另一 Pod 领取并开跑。并行存在发布有记录、集中 Worker 日志无领取、且实测未在 Redis 待取或未确认消息命中的旧任务。这两类现象需要逐任务对账。
+
+**How to apply** 以一次 Worker 尝试的实际 Pod 和完整 Celery ID 联结接单、Athena 状态读取、状态写入、OSS 素材读取、产物上传、重投及另一 Pod 领取，保留异常栈中先后两个失败的实际域名。应用发布重试失败后，Worker 可能交给 Celery 拒绝并要求重新入队。最终去向需查同一 ID 的再次领取、Redis 恢复错误和 Athena 终态。按接单 Job 去重统计，分别报告查状态、报状态和素材 DNS 影响。按逻辑组与可见 Pod 覆盖核对多个域名，并把首见错误与真实 broker 样本对齐。精确诊断 DNS 取受影响集群 Pod 和节点的解析器、返回码与上游时延，上海 ACK、浏览器或工作站结果作为对照。
+
 #### 追溯 FIFO 最长等待告警
 
 **Why** 2026-11-26 北京时间 00:03 的 Magi-2 告警报 189.3 分钟。复核同一轮三张飞书卡片及北京 DB2 的原始时间序列，最长值每隔 30 分钟增长约 30 分钟。极低优先级队列重新出现在指标中的时点，模型最大值从很小的值跳回两个多小时。此类跳变要区分队列消息的年龄、一次连续排队时长和首次进入 running 前的实际等待。[原始飞书告警](https://applink.feishu.cn/client/chat/open?openChatId=oc_8baec17ece7a9ebceffa89517b3a5b25&position=57122)
