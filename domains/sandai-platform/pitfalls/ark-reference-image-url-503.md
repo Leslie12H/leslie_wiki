@@ -2,7 +2,7 @@
 name: sandai-ark-reference-image-url-503
 type: pitfall
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-30
 tags: [sandai-platform, openapi, ark, reference-media, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-openapi-task-config-dashboard]
 ---
@@ -20,3 +20,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-openapi-task-config-
 2026-11-27 从双区生产镜像对应的 [下载实现](https://github.com/world-sim-dev/zeus/blob/0e755146c0d2bfc23e7e54a461c15682266d5007/modules/infra/src/main/java/co/sandai/zeus/infra/http/PublicMediaDownloader.java#L30-L46) 核验连接和读取等待。区分逐次读取的等待阈值与完整图片下载耗时。带 `ImageTransferBudget` 的 Ark URL 下载沿共享的剩余预算设置总时限，下载器的无预算默认分支不适用于该路由。受理日志的 `elapsedMs` 包括其他请求开销，`SocketTimeoutException` 单独不足以区分连接和读取。素材准备预算看 [GenerationMedia](https://github.com/world-sim-dev/zeus/blob/0e755146c0d2bfc23e7e54a461c15682266d5007/modules/domain/src/main/java/co/sandai/zeus/domain/platform/generation/GenerationMedia.java#L37-L60)，注册及 PUT 看 [ArtifactClient](https://github.com/world-sim-dev/zeus/blob/0e755146c0d2bfc23e7e54a461c15682266d5007/modules/infra/src/main/java/co/sandai/zeus/infra/infer/ArtifactClient.java#L48-L67)。确定实时值前须查运行中 Pod 的属性覆盖。2026-11-14 上海压测期间实配覆盖证据见工作区 `.local/cn-cpu-after-stop-20261114/deployed-timeout-settings.txt`。
 
 外链临时超时可做有界重试。明确收到字段级 503 时可重提，收到任务 ID 后查该 ID，客户端自身超时则先核对是否已受理。`trycloudflare.com` Quick Tunnel 依赖源端进程存活，地址生命周期和鉴权按 [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) 核对。可长期复用的图片优先使用可稳定直接读取的 HTTPS 地址，或上传后引用当前组织的 `asset://<id>`。 [Ark 素材用法](https://github.com/world-sim-dev/zeus/blob/0e755146c0d2bfc23e7e54a461c15682266d5007/docs/openapi-ark.md#L51-L53)
+
+## 原生 v2 参考视频的 aws-chunked 响应头
+
+**Why:** 2026-11-30 国内 `/v2/generations` 对同一 UFile 参考视频返回 `422 media_unavailable`，字段为 `parts[1].video.url`。按 [Zeus 下载器](https://github.com/world-sim-dev/zeus/blob/8279527645ceca1a94a13abcbe9714fd0e5b1ab1/modules/infra/src/main/java/co/sandai/zeus/infra/http/PublicMediaDownloader.java#L169-L205) 的原始 GET 请求头核验，源站返回 HTTP 200 和可解析的 MP4，但仍声明 `Content-Encoding: aws-chunked`。Zeus 下载器按响应编码判定，生产日志给出 `UNSUPPORTED_CONTENT_ENCODING`。仅有签名 URL 的 HEAD 结果不能代表 GET，现场 HEAD 失败而 GET 可完整读回。
+
+**How to apply:** 在 [国内 Zeus SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/co_sandai_zeus_prod?slsRegion=cn-shanghai) 用请求 ID 或脱敏对象路径核对 `sourceHost`、`sourcePath`、`downloadReason` 与错误字段。以 `Accept-Encoding: identity` 发完整 GET，保留状态、响应头和必要的媒体元数据。源站重新上传或修正对象元数据后，用新签名复核完整 GET 的 `Content-Encoding`。也可走当前组织的 `POST /v1/assets`，在视频 part 引用返回的 `assetId`。案例请求 ID `a9125c5c4ffa4aa7b3a50c9f2188574b`，脱敏证据在 API 工作区 `.local/ufile-reference-422-20261130/`。完整签名链接不留档。

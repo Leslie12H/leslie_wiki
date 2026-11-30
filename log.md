@@ -3705,3 +3705,5 @@
 
 - 2026-11-30：记录[按筛选时间查询 SLA 与补齐自然日趋势](domains/sandai-platform/refs/higgsfield-sla-history.md#按筛选时间查询-sla-与补齐自然日趋势)，包括双区分片完整性校验、选定结束水位、日归档优先及盘中数据展示。
 - 2026-11-30：补充[在途回落时核验积压与稳态 SLA](domains/sandai-platform/refs/higgsfield-sla-history.md#在途回落时核验积压与稳态-sla)，记录旧批次终态、生产推理队列及目标负载受理任务的核对方法。
+
+- 2026-11-30：记录 UFile 参考视频 aws-chunked 响应头和 422 排查。
