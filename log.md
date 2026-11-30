@@ -3680,3 +3680,5 @@
 - 2026-11-30：记录国内 E2E 滑窗断崖、Worker ALB 503 和重复取单查证。
 
 - 2026-11-30：补充[生产长提示词的分段回执](domains/sandai-platform/refs/green-text-direct-review.md#生产长提示词的分段回执)，记录平台决策、审核分段和 Green 历史结果的哈希关联。
+
+- 2026-11-30：补充[Grafana 数据源来源地址与白名单核验](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#grafana-数据源来源地址与白名单核验)，记录以目标端审计、现有白名单和数据库现行域名交叉核实。

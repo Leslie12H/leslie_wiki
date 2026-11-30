@@ -621,3 +621,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-11-30 北京时间 [15:50 到 15:55 国内 E2E 趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?from=1796023860000&to=1796025720000&var-entry_region=cn&var-e2e_stat=p95&viewPanel=107) 出现跳降。固定两点重放后，移出 30 分钟窗口的五分钟完成批次贡献了主要超长任务，以 LibTV 的 `test-magi-2-latest-prod` 为主。同期国内 Zeus 待派发仍升高，分位数的断崖来自先前长尾退出样本。
 
 **How to apply:** 先用面板原始 SLS SQL 固定两个展示点，再分别统计移出、重叠和新增样本中超阈值任务。沿 Zeus 受理和派发以任务 ID 配对 Athena Job ID，再按同 Job、分 Pod、分尝试查切片就绪、Worker 接单、GPU 开跑和结束。切片就绪到成功尝试的时间可包含早期失败重试，不能直接等同首次取单前的 Redis 等待。此次 [Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 的 Job `7278852` 等记录可复核查状态、回报及登记产物期间的 ALB 503 或 HTTP 错误，再对齐后续成功。ALB 具体触发条件需查网关侧证据。脱敏复算入口见 API 工作区 `.local/e2e-cn-1550-20261130/`。
+
+### Grafana 数据源来源地址与白名单核验
+
+2026-11-30 排查托管 Grafana 数据源时，按已发布面板逐个读取数据源的接入模式和目的域名，再从同一工作区的基础信息回读公网出口。Grafana 工作区访问白名单控制使用者进站，外部数据库白名单控制数据源接收连接。云日志可用唯一的只读查询标记，在集中详细日志中核对对应的来源地址；带数据库代理的路径以目标端实际连接或审计为准。
+
+数据库的网络故障先对照实例控制台登记的内外网域名、端口和现有白名单。Grafana 仍指向旧域名时，出口已经获准也会连接失败。用 DNS 状态、Grafana 的简单查询和正式连接信息一起验证。按路由用单个核实的出口地址，实际地址以当时的控制台为准。阿里云操作入口见[工作区出口查看方法](https://help.aliyun.com/zh/grafana/support/data-integration-related)。
