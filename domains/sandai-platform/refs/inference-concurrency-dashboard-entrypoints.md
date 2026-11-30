@@ -651,3 +651,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 06 的趋势面板 107 和顶部汇总卡 2 共用趋势查询。「暂无数据（范围上限 12 小时）」是固定空态文案，SLS 鉴权失败时也会出现。在途面板走 Prometheus，仍有曲线不能证明用于 E2E 的 SLS 数据源可读。
 
 **How to apply:** 固定截图时间窗，分别跑趋势原 SQL 和简单计数，读取 Grafana 返回体中的上游 SLS 状态、错误码和 Request ID。若返回 `401 Unauthorized / AccessKeyId not found`，用 SLS 原生控制台对同项目、Logstore 和时间窗复跑成功计数及 E2E SQL，再按区域检查 Grafana 数据源的只读访问凭据。恢复后用原窗验收趋势和复用面板，避免将鉴权故障改写为缩小展示窗口。2026-11-30 的脱敏证据见 API 工作区 `.local/e2e-no-data-20261130/`。
+
+#### 06 E2E 读失败追到 RAM 用户回收
+
+**Why:** 2026-11-30 北京时间 23:39，Grafana 用于上海和美西 E2E 的两把 AccessKey 在同一 RAM 用户进入回收站时一起失效。上海 SLS 审计在此之前仍记录该主体成功读日志。Grafana 返回 `AccessKeyId not found` 只能定位拒绝的 Key，是否删除、是否属于一次正式轮换，分别以 RAM 回收站和有权限的操作审计确认。
+
+**How to apply:** 对原数据源做轻量计数，从错误中脱敏比较 AccessKey；按尾号和 RAM 用户 UID 检查回收站。已回收用户应按授权决定恢复身份或启用专用只读主体，按原数据源 UID 更新 AK/SK，并分别验证两区成功日志、06 E2E 趋势和汇总卡。其他故障数据源若用不同 Key，独立核对归属后再恢复。生产凭据直接录入官方配置页。脱敏回执见 API 工作区 `.local/grafana-sls-credential-20261130/`。
