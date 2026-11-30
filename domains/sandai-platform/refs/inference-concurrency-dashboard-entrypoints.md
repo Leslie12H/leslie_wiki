@@ -627,3 +627,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 2026-11-30 排查托管 Grafana 数据源时，按已发布面板逐个读取数据源的接入模式和目的域名，再从同一工作区的基础信息回读公网出口。Grafana 工作区访问白名单控制使用者进站，外部数据库白名单控制数据源接收连接。云日志可用唯一的只读查询标记，在集中详细日志中核对对应的来源地址；带数据库代理的路径以目标端实际连接或审计为准。
 
 数据库的网络故障先对照实例控制台登记的内外网域名、端口和现有白名单。Grafana 仍指向旧域名时，出口已经获准也会连接失败。用 DNS 状态、Grafana 的简单查询和正式连接信息一起验证。按路由用单个核实的出口地址，实际地址以当时的控制台为准。阿里云操作入口见[工作区出口查看方法](https://help.aliyun.com/zh/grafana/support/data-integration-related)。
+
+#### Worker GPU 补计的采样时效与资源组覆盖
+
+**Why:** 2026-11-30 [06 正在推理 Worker 估算](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=135) 出现在线数与忙碌数差额。S5000 资源组的生产快照有在线心跳，但在该点未命中面板执行日志或 GPU 遥测。另一些组存在 GPU 样本，其源采样时间可能超过面板补计门槛，即使心跳写入器仍在正常续租。缺信号不能解释为空闲。
+
+**How to apply:** 固定截止时点，分别回读 06 面板的 SLS Worker 状态、GPU 采样及在线清单，核对已配对、仅由 GPU 增加、两者均缺的数据覆盖。沿 `telemetry.worker_latest` 按资源组对照 `gpu_available`、设备、`gpu_sampled_at` 与 `last_seen_at`，分开查看源采样龄和 `telemetry.collector_lease` 写入水位。查看面板过滤的 GPU 新鲜度、利用率条件及最近结束事件。用同一时点比较规则，说明各组缺失的覆盖，并沿 [执行进程状态上报](https://github.com/world-sim-dev/athena-admin/issues/788) 查真实忙闲。

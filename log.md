@@ -3688,3 +3688,5 @@
 - 2026-11-30：补充[全部终态样本差额与故障短窗](domains/sandai-platform/refs/higgsfield-sla-history.md#全部终态样本差额与故障短窗)的核验口径。
 
 - 2026-11-30：补充[成片帧长与中片汇总](domains/sandai-platform/refs/higgsfield-sla-history.md#成片帧长与中片汇总)的复核方法。
+
+- 2026-11-30：记录 Worker GPU 补计的采样时效与资源组覆盖核对。
