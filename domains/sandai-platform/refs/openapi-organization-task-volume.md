@@ -2,7 +2,7 @@
 name: openapi-organization-task-volume
 type: reference
 created: 2026-11-25
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [sandai-platform, grafana, sls, openapi, organization]
 links: [inference-concurrency-dashboard-entrypoints, development-entrypoints]
 ---
@@ -137,3 +137,9 @@ Zeus 的 [Job 回调 DTO](https://github.com/world-sim-dev/zeus/blob/dev/modules
 **Why**　2026-11-29 按截图排查 PE 关闭集中在哪些组织。任务参数统计面板使用 Athena Job 的 `created_at` 和 `options.promptEnhancement`，包括采用模型默认值的任务。仅依据截图计数无法确定筛选的绝对窗口。
 
 **How to apply**　先回读面板 13 的 SQL、任务类型及地区筛选，固定绝对起止时间。以 Athena `project_name` 和 `request_id` 对应 Zeus 生产入口与受理任务 ID，通过受理日志的 `orgId` 归属。对 Athena Job 与 Zeus 任务 ID 核对重复和冲突，账对不上时保留未归属行。按组织汇总开、关和未记录，和同范围的原面板 SQL 对账。展示名从组织任务量看板的 `org_names` 或 Zeus Admin 取得，缺失时显示原始组织 ID。此次查询与结果在 `Apipltform/.local/pe-org-off-20261129/`。 [任务参数统计](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-task-params-stats?viewPanel=13)
+
+## 按组织对账生成失败和退款
+
+**Why**　2026-11-30 的只读调查中，Athena 已失败、Zeus 已向调用方报告失败及退款完成分别有独立的时间点。Worker 有时只在 `jobs.state.error` 写入终止类型。标准退款延迟事件也可能已被后续事务处理，只靠日志无法得出未退金额。
+
+**How to apply**　冻结成功受理窗口与公开终态截止时刻，以 Zeus 生产入口、任务 ID 和受理组织去重。首次公开失败可包含无 Athena Job 的提交失败。关联 Athena 后按审核、预处理和执行原因归类，缺少结构化失败码时检查 `state.error` 中的原始终止类型。记录 Athena 状态观察时点。查询金额时，在 [DMS 美西入口](https://dms-us-west-1.aliyun.com/) 等已授权账务源核对实际区域和库，使用已确认的失败任务主键关联 `task_credit_settlement` 的扣费和退款交易。逐组织分别核对有效 OUT、IN、结算状态、缺失关联和币种。用有效流水的扣退差值描述账面净额，收入损失还需实际收入或合同证据。日志的延迟标签可定位复核对象，余额是否入账以账本为准。
