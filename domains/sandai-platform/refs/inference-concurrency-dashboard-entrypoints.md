@@ -639,3 +639,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why** 2026-11-30 国内入口的 [Zeus 待派发及 Athena 在途](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=7&from=1796031000000&to=1796034000000) 呈现待派发上升、同一大组织已派发未终态持续下降，随后在较低水位随终态补位。对照当时镜像的 [TaskDispatchWorker](https://github.com/world-sim-dev/zeus/blob/8279527645ceca1a94a13abcbe9714fd0e5b1ab1/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchWorker.java)，降低组织并发额度后，旧任务仍占用已获得的槽。当持槽数达到或超过新额度时，Dispatcher 暂缓领取该组织的新任务，已派发任务继续自然完成。
 
 **How to apply** 用任务快照底层采样时刻作切点，按任务 ID 关联组织受理、成功派发与第一次公开终态。验证积压主要归属、连续无派发时的终态数、补位水位与随后恢复速度。同时检查 Dispatcher 正常及各错误计数，排除把全局异常混入单组织归因。已派发未终态是日志复算的占用近似，历史额度和 Redis 实际槽位需当时的审计或快照。Admin 配额读最新持久配置，派发进程有独立缓存，活跃组织预计配额按独立周期生成。比对三者时间与实现，避免把当前配置或卡片总配额回填成故障时的组织有效额度。证据复算入口见 API 工作区 `.local/cn-zeus-queue-20261130/`。
+
+#### 02 创建趋势右端低点同时检查时间桶和批次成熟度
+
+**Why:** [02 任务创建趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=7) 既按所选区间内的创建时间分桶，也在查询时回读每批当前状态。最后一桶可能还没收齐，已收到的任务也可能多数仍在处理，两者都会压低右端的「已成功」计数。
+
+**How to apply:** 把悬浮的互斥状态求和，先对照末桶的实际覆盖时长和创建速率。固定同一批已创建的任务回读成功数，再用 Athena `completed_at` 对比相邻完整的五分钟成功桶。历史面板会按查询时的状态重算，排查截图时保留当时的悬浮计数和固定范围。2026-11-30 的查证回执见 API 工作区 `.local/task-trend-last-bucket-20261130/`。
