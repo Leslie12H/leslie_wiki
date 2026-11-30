@@ -3670,3 +3670,5 @@
 - 2026-11-30：补充[按组织对账生成失败和退款](domains/sandai-platform/refs/openapi-organization-task-volume.md#按组织对账生成失败和退款)，记录公开失败、Worker 终止原因和已入账扣退的关联。
 
 - 2026-11-30：补充[今日累计与告警状态的独立水位](domains/sandai-platform/refs/higgsfield-sla-history.md#今日累计与告警状态的独立水位)，记录调度、日志入库与页面各自的验证路径。
+
+- 2026-11-30：补充[Green 独立文本送审与回执核对](domains/sandai-platform/refs/green-text-direct-review.md)，记录逐条文本送审及 `dataId` 关联方法。
