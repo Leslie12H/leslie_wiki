@@ -380,6 +380,8 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 **How to apply** 固定时点和模型，在 [Athena 发布代码](https://github.com/world-sim-dev/athena-admin/blob/main/ApiService/services/reference.py) 核实 `_inference_queued_at` 和 `reference_preparation.inference_task_id` 的保存时机，再取 Job 的 broker、版本和实际路由，与 Worker 订阅对齐。用 [Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 抽查积压不同批次以及成功对照的接单、GPU 开跑和状态回报。逐 broker 检查 `athena_queue_collection_last_success_timestamp_seconds` 及目标队列的原始采样。目标序列缺失时，需从有权限的生产只读入口按实际 Redis List 和 Celery 未确认消息对账，区分尚未取走、已预留和回报缺失。GPU 样本与日志均缺失的资源组，忙闲保持未知。
 
+2026-12-01 在上海 ACK 生产集群未开放公网访问时，使用既有 [容器组 Workbench 入口](https://cs.console.aliyun.com/#/next/clusters/c9838d6fa878b43c59a6d37586f0c0747/pod?clusterType=ManagedKubernetes&profile=Default&state=running&ns=inference-prod&region=cn-shanghai)，分别在 API 和前处理容器内比较生效的 broker 主机端口摘要及 Redis DB。读取目标 List 和 `.quick_recover`，包括 Kombu priority 0、3、6、9 后缀。先用 `HLEN`、`ZCOUNT` 确认 `unacked` 规模，再按有界的 `ZRANGE` 和 `HMGET` 从消息头提取任务 ID，与真实生产日志的 Celery ID 比对。回显只留计数及必要的任务标识。新任务走同名队列并立即被接收时，再用旧任务是否在 List 或 `unacked` 的实测，区分真实 FIFO 等待和跨系统状态差额。该次两处生效连接一致，抽查的长等待任务未在目标待取队列或完整的未确认索引命中。消息离队时的具体操作仍需历史证据。
+
 #### i35 提交 GPU 前与执行器内部耗时对账
 
 **Why** 2026-11-25 北京时间 22:20–22:35 完成的 1,435 条 i35 同模型成功 Job，从首次派到推理队列到记录 GPU 开跑的 P50 / P95 为 232.9 / 418.3 秒。1,300 条 Job 的 API `running` 与 GPU 开跑相差不超过 1 秒，同 Job 跨组重试时旧 `running` 可能属于其他尝试。以这 1,300 条计时可对齐的 Job 估算，1,299 条在提交 GPU 执行器前已累计超过 2 分钟，该段耗时下界中位数为 204.4 秒。提交后到 GPU 开跑的耗时上界中位数为 6.1 秒，下界超过 60 秒的有 138 条。长尾仍可包含执行器内部等待。Job 完成样本不能逐台对应 GPU 低读数的 Worker。
