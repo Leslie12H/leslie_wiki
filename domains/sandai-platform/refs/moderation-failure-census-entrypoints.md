@@ -2,7 +2,7 @@
 name: sandai-api-platform-moderation-failure-census-entrypoints
 type: reference
 created: 2026-11-20
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [sandai, api-platform, zeus, athena, moderation, aliyun, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-output-moderation-receipts]
 ---
@@ -65,3 +65,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** Zeus 管理台会话过期时，仍可通过既有的 Athena 只读数据源核对已建单任务的审核决定。一次单任务排查中，SLS 全文同时加 Job ID 和事件名返回空，改按结构化字段匹配后找到了拒绝事件。应用记录能确认标签，具体命中词需要原始回执的证据。
 
 **How to apply:** 在 [Athena 单任务看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail) 的既有只读数据源按 `jobs.request_id` 精确查平台任务，并按 `job_id` 关联 `job_moderation`。核对项目、失败阶段、失败项及 `input_review.items` 的结果。在上海 `inference-prod` 的短窗口先按 `moderation stage decided` 检索，再用 SQL 精确匹配 `content` 的 `job_id`。同步文本送审使用审核项的 `review_id` 作为供应商 `dataId`，对应 [Athena 送审代码](https://github.com/world-sim-dev/athena-admin/blob/main/ApiService/services/moderation.py)。在 [Green 文本审核结果](https://yundun.console.aliyun.com/?p=cts#/textReview/resultQuery/cn-shanghai) 选择搜索类型 `DataId`，确认唯一结果的请求时间、服务和 DataId，再点「详情」读取「文本内容」与「返回结果」。回执的 `data.reason` 可能是 JSON 字符串，解析后核对 `riskTips`、`riskWords` 和 `customizedWords`。只有风险子类时，可以确认被标记的整段送审文本，段内具体触发点仍未知。
+
+## 2026-11-30 Green 命中词跨语义边界
+
+**Why:** 同一批国内开放平台任务均在生成前被拦截，重复送审的同一文本段触发成人内容标签，另一段触发地区争议标签。逐条读取原始回执后，`riskWords` 返回的命中字符串在上下文里分别是特效声描述和角色名与神情描述的交界。高风险标签可以确认供应商的审核决定；误判判断需要保留语境，并与供应商结论分开表述。
+
+**How to apply:** 按任务 ID 查询 Athena，记录 `failed_item`（`prompt:<offset>` 的偏移从 0 开始）与对应的 Green DataId。用 SLS 校验拒绝阶段，再以每条 DataId 读取唯一原回执，对照 `data.reason` 中的 `riskTips`、`riskWords` 和同一送审段中的前后文字。即使多个任务的偏移和标签相同，也要用回执核对是否送审了相同文本。需要复核误判时，以 DataId、供应商 RequestId 和必要语境定位原件。
