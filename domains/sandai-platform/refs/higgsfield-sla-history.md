@@ -112,3 +112,9 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 2026-11-30 在美西日报任务验收时，Grafana 返回 HTTP 200，阿里云 SLS 插件的结果体仍带 `status: 500`。同一小时的分片总数、解包逐笔数、独立 COUNT 和此前冻结的受理数相符；故意引用不存在字段的负控返回 HTTP 错误、显式 `error` 且缺少结果列。
 
 维护采集器时，分别核对 HTTP、目标数据源、错误字段、结果列和分片完整性。遇到同类响应，只有已验证的 SLS 插件、预期结构和独立总数都匹配，才继续计算。其余数据源沿用自己的错误处理。核查入口为 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/collect_cloud.py`、`.local/higgs-daily-hosting-evidence-20261130/verified-sls-plugin-status.json` 和同目录 `check-sls-status.ego.js`。
+
+### 盘中 SLA 越线告警
+
+2026-11-30 增加按受理队列轮询的分位数告警。短片和中片以成功取得的原片时长分档。直接用当前已完成样本的分位判断，可能漏掉尚未完成的长尾。维护者需根据未知样本计算分位上下界，并用下界确认超线、上界确认恢复。样本不足、数据未闭合或漏评估时中断连续计数，同时保留活动状态。只在状态切换时投递。涉及整日负载构成的条款继续用完整自然日数据判定。
+
+阈值、样本门槛、观察窗口和维护入口见 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/daily-report.md`。验收分别回读生产源的有效观测水位、隔离群的模拟消息、定时任务实际评估，以及正式群的发送与恢复回执。消息中的诊断链接绑定受理窗口。模拟越线只用于验收格式和投递链路。
