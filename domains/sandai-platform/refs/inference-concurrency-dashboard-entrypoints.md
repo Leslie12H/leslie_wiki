@@ -645,3 +645,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** [02 任务创建趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=7) 既按所选区间内的创建时间分桶，也在查询时回读每批当前状态。最后一桶可能还没收齐，已收到的任务也可能多数仍在处理，两者都会压低右端的「已成功」计数。
 
 **How to apply:** 把悬浮的互斥状态求和，先对照末桶的实际覆盖时长和创建速率。固定同一批已创建的任务回读成功数，再用 Athena `completed_at` 对比相邻完整的五分钟成功桶。历史面板会按查询时的状态重算，排查截图时保留当时的悬浮计数和固定范围。2026-11-30 的查证回执见 API 工作区 `.local/task-trend-last-bucket-20261130/`。
+
+#### 06 E2E 空态先看 SLS 鉴权响应
+
+**Why:** 06 的趋势面板 107 和顶部汇总卡 2 共用趋势查询。「暂无数据（范围上限 12 小时）」是固定空态文案，SLS 鉴权失败时也会出现。在途面板走 Prometheus，仍有曲线不能证明用于 E2E 的 SLS 数据源可读。
+
+**How to apply:** 固定截图时间窗，分别跑趋势原 SQL 和简单计数，读取 Grafana 返回体中的上游 SLS 状态、错误码和 Request ID。若返回 `401 Unauthorized / AccessKeyId not found`，用 SLS 原生控制台对同项目、Logstore 和时间窗复跑成功计数及 E2E SQL，再按区域检查 Grafana 数据源的只读访问凭据。恢复后用原窗验收趋势和复用面板，避免将鉴权故障改写为缩小展示窗口。2026-11-30 的脱敏证据见 API 工作区 `.local/e2e-no-data-20261130/`。
