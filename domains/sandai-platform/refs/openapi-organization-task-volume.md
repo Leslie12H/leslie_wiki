@@ -143,3 +143,9 @@ Zeus 的 [Job 回调 DTO](https://github.com/world-sim-dev/zeus/blob/dev/modules
 **Why**　2026-11-30 的只读调查中，Athena 已失败、Zeus 已向调用方报告失败及退款完成分别有独立的时间点。Worker 有时只在 `jobs.state.error` 写入终止类型。标准退款延迟事件也可能已被后续事务处理，只靠日志无法得出未退金额。
 
 **How to apply**　冻结成功受理窗口与公开终态截止时刻，以 Zeus 生产入口、任务 ID 和受理组织去重。首次公开失败可包含无 Athena Job 的提交失败。关联 Athena 后按审核、预处理和执行原因归类，缺少结构化失败码时检查 `state.error` 中的原始终止类型。记录 Athena 状态观察时点。查询金额时，在 [DMS 美西入口](https://dms-us-west-1.aliyun.com/) 等已授权账务源核对实际区域和库，使用已确认的失败任务主键关联 `task_credit_settlement` 的扣费和退款交易。逐组织分别核对有效 OUT、IN、结算状态、缺失关联和币种。用有效流水的扣退差值描述账面净额，收入损失还需实际收入或合同证据。日志的延迟标签可定位复核对象，余额是否入账以账本为准。
+
+#### 云监控创建响应 QPS 的方舟兼容路由覆盖
+
+**Why:** 2026-11-30 固定 15:33:30（北京时间）回查 [生产压测云监控主看板](https://cms.console.aliyun.com/hybrid-monitor/dashboard2/custom/bqr0ki00956g4iku1pfwlcu059)。创建合计的面板查询可复现美西截图量级。该版本只匹配方舟公开路径，漏选生产计数器上带 `/compatible/ark` 前缀的实际路由标签。同期 Zeus SLS 也可取到该兼容路径的请求响应日志。
+
+**How to apply:** 从现行面板回读选区、服务标签及创建路由。对 `http_server_requests_seconds_count` 按生产区、POST、`service`、`uri` 和 `status` 展开实际序列，再核对方舟分线和合计是否同时覆盖真实路由。固定截图结束时间，用同一滚动五分钟对照 SLS 响应，并注明 Prometheus 外推和日志覆盖差异。排查时所用查询和脱敏汇总见 API 工作区 `.local/create-qps-153330-20261130/`。
