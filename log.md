@@ -3682,3 +3682,5 @@
 - 2026-11-30：补充[生产长提示词的分段回执](domains/sandai-platform/refs/green-text-direct-review.md#生产长提示词的分段回执)，记录平台决策、审核分段和 Green 历史结果的哈希关联。
 
 - 2026-11-30：补充[Grafana 数据源来源地址与白名单核验](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#grafana-数据源来源地址与白名单核验)，记录以目标端审计、现有白名单和数据库现行域名交叉核实。
+
+- 2026-11-30：补充[今日累计水位停滞与恢复核验](domains/sandai-platform/refs/higgsfield-sla-history.md#今日累计与告警状态的独立水位)，记录一次补跑和例行执行的不同验收点。
