@@ -149,3 +149,9 @@ Zeus 的 [Job 回调 DTO](https://github.com/world-sim-dev/zeus/blob/dev/modules
 **Why:** 2026-11-30 固定 15:33:30（北京时间）回查 [生产压测云监控主看板](https://cms.console.aliyun.com/hybrid-monitor/dashboard2/custom/bqr0ki00956g4iku1pfwlcu059)。创建合计的面板查询可复现美西截图量级。该版本只匹配方舟公开路径，漏选生产计数器上带 `/compatible/ark` 前缀的实际路由标签。同期 Zeus SLS 也可取到该兼容路径的请求响应日志。
 
 **How to apply:** 从现行面板回读选区、服务标签及创建路由。对 `http_server_requests_seconds_count` 按生产区、POST、`service`、`uri` 和 `status` 展开实际序列，再核对方舟分线和合计是否同时覆盖真实路由。固定截图结束时间，用同一滚动五分钟对照 SLS 响应，并注明 Prometheus 外推和日志覆盖差异。排查时所用查询和脱敏汇总见 API 工作区 `.local/create-qps-153330-20261130/`。
+
+#### 创建看板修正后的跨面板验收
+
+**Why:** 2026-11-30 用户要求补齐 [云监控主视图](https://cms.console.aliyun.com/hybrid-monitor/dashboard2/custom/bqr0ki00956g4iku1pfwlcu059) 与 [双区对照](https://cms.console.aliyun.com/hybrid-monitor/dashboard2/custom/5dt4f1qdcp013goi13jdw9t9uc) 的方舟创建路由。创建 QPS 合计、HTTP 状态分线、错误率和延迟依赖同一组创建路由，改动时需核对彼此分母。
+
+**How to apply:** 用精确的 POST `uri` 匹配覆盖公开路径与实际兼容路径，保留原生 v2 和在线体验的服务归属。发布前后分别回读主视图和双区对照，检查创建状态分线、错误率分子与分母、成功延迟与对应样本数均匹配同组路由。用已知有方舟流量的固定五分钟窗口复算两区合计与方舟 HTTP 200，并对照已保存的原生看板备份和构建器测试。
