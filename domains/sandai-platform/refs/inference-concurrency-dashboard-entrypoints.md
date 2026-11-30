@@ -424,6 +424,12 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 **How to apply** 以一次 Worker 尝试的实际 Pod 和完整 Celery ID 联结接单、Athena 状态读取、状态写入、OSS 素材读取、产物上传、重投及另一 Pod 领取，保留异常栈中先后两个失败的实际域名。应用发布重试失败后，Worker 可能交给 Celery 拒绝并要求重新入队。最终去向需查同一 ID 的再次领取、Redis 恢复错误和 Athena 终态。按接单 Job 去重统计，分别报告查状态、报状态和素材 DNS 影响。按逻辑组与可见 Pod 覆盖核对多个域名，并把首见错误与真实 broker 样本对齐。精确诊断 DNS 取受影响集群 Pod 和节点的解析器、返回码与上游时延，上海 ACK、浏览器或工作站结果作为对照。
 
+#### DNS、ALB 固定响应与 WAF 的同窗核验
+
+**Why** 2026-12-01，京东 Worker 对 Athena、OSS、Redis 等域名的解析错误发生在 HTTP 请求之前。同期上海 ALB 上另一个 Host 的 403 多数未回源。用访问日志 `alb_rule_id` 查监听规则，确认相关 Host 的主规则和兜底规则都是 ALB 固定响应。Athena 共享 ALB 在实例详情的 WAF 安全防护状态为未开启，国内 WAF 防护对象列表也未列出该实例。WAF 安全报表有其他保护对象的扫描拦截。
+
+**How to apply** 从 Worker 原始时间统计实际失败域名、任务阶段、组和最近一次错误，同时确认之后仍有接单。用公网 DNS 和 `/health` 作对照，京东节点使用的解析器和转发日志用于定位内部故障。先解析域名找到实际 ALB 实例，再用 [ALB 访问日志字段](https://help.aliyun.com/zh/slb/application-load-balancer/access-logs) 按 `http_host`、`status`、`upstream_status`、`alb_rule_id` 分组。对未回源的状态转到 443 监听详情的转发规则页，按 ID 核实动作。用 [ALB WAF 防护状态](https://help.aliyun.com/zh/waf/web-application-firewall-3-0/access-overview)、[WAF 防护对象与报表](https://yundunnext.console.aliyun.com/?p=wafnew) 确认相关实例或域名实际接入与拦截范围，独立核对云侧操作审计权限。ALB 403 没有回源及 WAF 安全报表中存在记录，本身均不能完成跨 Host 的拦截归因。
+
 #### CP16 分离式组的接单与产出核对
 
 **Why** 2026-12-01，京东 S5000 与 JKE 正常作业在 [Athena Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 分别落在 ZW 与 JKE 的 CP16 coordinator、publisher 及计算节点。常规 Celery 接单和 GPU 开跑文案查不到这条链路。两组没有新 Athena 开跑时，心跳仍可持续报同模型 Ready。

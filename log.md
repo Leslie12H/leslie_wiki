@@ -3760,3 +3760,5 @@
 - 2026-12-01：补充 [Higgsfield 同一受理批次的积压与分位判定](domains/sandai-platform/refs/higgsfield-sla-history.md#同一受理批次的积压与分位判定)，记录双截止时点追踪、Athena 阶段核对及未终态对 A/B/C 判定的边界。
 
 - 2026-12-01：补充[CP16 分离式组的接单与产出核对](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#cp16-分离式组的接单与产出核对)中的云侧事件、租户重启和 ACK 控制器调谐核对。
+
+- 2026-12-01：补充[DNS、ALB 固定响应与 WAF 的同窗核验](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#dnsalb-固定响应与-waf-的同窗核验)，记录标准版 ALB 固定响应、WAF 防护范围和读取口径。
