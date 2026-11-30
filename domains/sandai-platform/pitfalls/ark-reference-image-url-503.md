@@ -26,3 +26,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-openapi-task-config-
 **Why:** 2026-11-30 国内 `/v2/generations` 对同一 UFile 参考视频返回 `422 media_unavailable`，字段为 `parts[1].video.url`。按 [Zeus 下载器](https://github.com/world-sim-dev/zeus/blob/8279527645ceca1a94a13abcbe9714fd0e5b1ab1/modules/infra/src/main/java/co/sandai/zeus/infra/http/PublicMediaDownloader.java#L169-L205) 的原始 GET 请求头核验，源站返回 HTTP 200 和可解析的 MP4，但仍声明 `Content-Encoding: aws-chunked`。Zeus 下载器按响应编码判定，生产日志给出 `UNSUPPORTED_CONTENT_ENCODING`。仅有签名 URL 的 HEAD 结果不能代表 GET，现场 HEAD 失败而 GET 可完整读回。
 
 **How to apply:** 在 [国内 Zeus SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/co_sandai_zeus_prod?slsRegion=cn-shanghai) 用请求 ID 或脱敏对象路径核对 `sourceHost`、`sourcePath`、`downloadReason` 与错误字段。以 `Accept-Encoding: identity` 发完整 GET，保留状态、响应头和必要的媒体元数据。源站重新上传或修正对象元数据后，用新签名复核完整 GET 的 `Content-Encoding`。也可走当前组织的 `POST /v1/assets`，在视频 part 引用返回的 `assetId`。案例请求 ID `a9125c5c4ffa4aa7b3a50c9f2188574b`，脱敏证据在 API 工作区 `.local/ufile-reference-422-20261130/`。完整签名链接不留档。
+
+### 外链素材新增严格头识别时覆盖既有格式
+
+**Why:** 修复对象存储误标 `aws-chunked` 时，如果按文件内容识别格式，`ftyp` 主品牌只能作为线索。既有 HEIF 检查器可从 `mif1` 下的兼容品牌识别 HEIC，DASH 封装的 H.264 MP4 也可由兼容品牌声明 `mp41`。只按主品牌进入兼容品牌分支，会让可解码素材走到编码不支持错误。
+
+**How to apply:** 验收用同一素材对比 `identity` 与误标 `aws-chunked` 的路径，覆盖通用主品牌 HEIC、带兼容品牌的分片 MP4 及普通 MP4，并保留实际分块帧与组合编码的拒绝用例。兼容品牌按声明类型解释，结合既有 HEIF 识别逻辑保留 AVIF 等格式边界。2026-11-30 的检查入口见 [Zeus PR #550](https://github.com/world-sim-dev/zeus/pull/550/changes)。
