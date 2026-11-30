@@ -2,7 +2,7 @@
 name: sandai-inference-concurrency-dashboard-entrypoints
 type: reference
 created: 2026-11-23
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [sandai, inference, grafana, concurrency, prometheus]
 links: [sandai-api-platform-openapi-quota-entrypoints]
 ---
@@ -663,3 +663,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 数据源默认 Logstore 和面板在查询里指定的 Logstore 可以不同。同一个上海数据源为多个面板服务，`Save & test` 通过后仍要按面板实际查询的各日志库验证权限。同一个服务账号也可以为多个数据源提供同一套成对凭据。
 
 **How to apply:** 按原数据源 UID 回读 Endpoint、Project、默认库和面板查询指定的库，再按授权范围交给 RAM 管理员绑定只读策略。Grafana 管理员在原配置页通过 `Reset` 更新 AK/SK，用轻量计数和固定回归窗验证。操作单与可复制的策略模板见 API 工作区 `outputs/grafana-sls-recovery-20261130/Grafana-SLS-恢复操作单.md`，执行前回读当前数据源。
+
+#### 06 E2E 的 SLS 数据和 Prometheus 备用读数
+
+**Why:** 2026-12-01 对照托管 Grafana 工作区和阿里云文档。文档描述 ARMS 服务关联角色接入 SLS，目标工作区的「云服务集成 → 新建 SLS 数据源」实际仍标记 AK/SK 必填。现成 Prometheus E2E 直方图有双区数据，分位数取决于桶边界，同窗与 SLS 逐任务分位可有明显偏差。
+
+**How to apply:** 精确窗口值直接在已授权的 SLS 源控制台跑 06 面板 SQL。应急趋势可从现有 Prometheus 用 `openapi_task_completion_seconds_bucket{result="success"}` 按线上区域和统计窗口计算，明确标成估算，核对桶宽、模型标签和分母；组织维度及精确最大值继续用 SLS。服务关联角色接入以工作区实测出数为准。双区复查见 API 工作区 `.local/grafana-sls-alternative-20261201/`。
