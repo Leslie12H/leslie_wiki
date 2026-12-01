@@ -41,6 +41,6 @@ links: [sandai-api-platform-development-entrypoints, sandai-openapi-task-config-
 
 ## CDN 命中正常、未命中时响应体截断
 
-**Why:** 2026-12-01 上海 Ark 请求在读取外链图片时记录 `stage=DOWNLOAD`、`downloadReason=ProtocolException`，同时带有 `artifactStage=OSS_PUT`。生产代码把外链字节流传给 OSS PUT，读取异常会随同一个流传到写入阶段。原对象 URL 的完整 GET 在三个 CDN 地址命中缓存，PNG 校验通过。同一地址上两个新缓存键返回 HTTP 200 和 `MISS`，但两次都在 1 MiB 时提前关连接，少于声明的长度。另一 CDN 地址的 `MISS` 完整返回可解码 PNG，编码字节数与缓存副本不同。对照将故障缩小到部分 CDN 未命中的访问链路。历史请求的接入节点、响应长度和关闭方需要故障时的供应商边缘及回源日志确认。
+**Why:** 2026-12-01 上海 Ark 请求在读取外链图片时记录 `stage=DOWNLOAD`、`downloadReason=ProtocolException`，同时带有 `artifactStage=OSS_PUT`。生产代码把外链字节流传给 OSS PUT，读取异常会随同一个流传到写入阶段。原对象 URL 的完整 GET 在三个 CDN 地址命中缓存，PNG 校验通过。同一地址上两个新缓存键返回 HTTP 200 和 `MISS`，但两次都在 1 MiB 时提前关连接，少于声明的长度。另一 CDN 地址的 `MISS` 有一次完整返回可解码 PNG，编码字节数与缓存副本不同。随后将同一个曾截断的 URL 在两个地址重取，分别观察到缓存命中后仍在 1 MiB 截断，以及缓存未命中在 2 MiB 截断。普通 URL 的缓存命中完整，曾截断的缓存键也可能命中后继续短读。历史请求的接入节点、响应长度和关闭方需要故障时的供应商边缘及回源日志确认。
 
 **How to apply:** 先用请求 ID 在 Zeus 日志确认 `sourceHost` 和 `sourcePath`。这些字段不保存完整请求 URL，原始 query 要从请求方记录查证。用 HTTP/1.1 和 `Accept-Encoding: identity` 做完整 GET，记录节点 IP、`X-Cache-Status`、`X-Reqid`、ETag、声明和实收字节数，校验媒体能完整解码。DNS 返回多个节点时，可以保留原 TLS 域名并用 `curl --resolve` 对照。按 [七牛回源说明](https://developer.qiniu.com/fusion/kb/6390/prefetch-cache-refresh-resources-faq) 加一次性随机 query 后，先确认 CDN 返回 `MISS`。缓存规则可能忽略参数，`MISS` 也只说明所见节点的缓存状态。历史案例及证据见 API 工作区 `.local/ark-503-20261201-1133/`。若需要确定哪一跳关闭连接，用故障时间、对象路径及可用的供应商请求 ID 对照[七牛 CDN 访问日志](https://developer.qiniu.com/fusion/3847/cdn-log-fusion)和回源侧日志。

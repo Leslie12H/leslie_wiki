@@ -3779,3 +3779,5 @@
 - 2026-12-01：记录 LibTV 集中失败的 Athena PE 上游 RBAC 403、双区任务对账及恢复查证入口。
 
 - 2026-12-01：补充 [Ark 参考图 CDN 响应体截断](domains/sandai-platform/pitfalls/ark-reference-image-url-503.md#cdn-命中正常未命中时响应体截断) 的完整 GET 和跨边缘节点对照，以及历史断流归因所需的日志。
+
+- 2026-12-01：补充同一个参考图探测 URL 的跨节点复测，缓存命中也出现响应体截断。
