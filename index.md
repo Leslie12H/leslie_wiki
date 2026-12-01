@@ -1,3 +1,5 @@
+- 2026-12-01：[Monitoring Agent 模型目录不可用](domains/vidmuse/admin/pitfalls/monitoring-model-catalog-unavailable.md) — 飞书通用错误码、原 Run 重试耗尽与 Maxwell Worker 日志回查。
+
 - 2026-12-01：[Athena 提示词增强上游 RBAC 403](domains/sandai-platform/pitfalls/athena-reference-pe-rbac-denial.md) — 用 Zeus 组织归属、Athena 前处理与上游拒绝回执确认集中失败，并按同一增强类型复核恢复。
 
 - 2026-11-30：[Zeus 限流告警与仅含摘要的镜像溯源](domains/vidmuse/admin/pitfalls/monitoring-digest-only-zeus-revision.md) — 按 OCI 摘要类型绑定部署提交，沿 Trace 核对限流与去重影响，保留正式报告验收边界。

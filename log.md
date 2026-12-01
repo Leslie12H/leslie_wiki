@@ -3793,3 +3793,5 @@
 - 2026-12-01：补充[美国 Dispatcher 回查槽位任务异常](domains/sandai-platform/refs/production-error-alerts-entrypoints.md#2026-12-01-美国-dispatcher-回查槽位任务异常)的主从 SQL 审计和空读分支证据。
 
 - 2026-12-01：补充 [六笔参考图 503 的对象归并与独立 GET](domains/sandai-platform/pitfalls/ark-reference-image-url-503.md#同一批字段级-503-按图片对象归并) 查证记录。
+
+- 2026-12-01：记录 Monitoring Agent 模型目录不可用、首个推理节点重试耗尽及跨环境日志回查。
