@@ -3831,3 +3831,4 @@
 - 2026-12-01：补充[生产闲时窗口的筛选口径](domains/sandai-platform/refs/openapi-video-scheduling-tiers.md#用生产观测筛选闲时窗口)，核对上游积压、目标池就绪和 GPU 覆盖。
 - 2026-12-01：补充[创建批次滞留与 Worker 回报失败](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#创建批次滞留与-worker-回报失败)的逐任务查证与恢复复核入口。
 - 2026-12-01：补充组织配额、Redis 终态残留与同一 GPU 节点接续执行的逐任务核验入口。
+- 2026-12-01：补充已派发任务沿 Athena 同会话原片、失败终态与 Zeus 释放和退款收尾的生产版本入口。

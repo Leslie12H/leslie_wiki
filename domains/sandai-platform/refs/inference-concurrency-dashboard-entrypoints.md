@@ -749,3 +749,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-12-01 晚间回报故障后，同一批老任务可在 Athena 和 Zeus 同时保持非终态，执行过它们的模型节点后来仍能发送其他 Job 的产物。确认组织配额、Redis 残留、物理计算槽这三个问题需要不同证据。
 
 **How to apply:** 固定 Athena Job ID，用 request_id 关联对应地区的 Zeus 提交、公开终态和 orgId。按[组织并发槽协议](https://github.com/world-sim-dev/zeus/blob/8279527645ceca1a94a13abcbe9714fd0e5b1ab1/docs/openapi-task-dispatch.md)查终态提交与释放顺序。对已终态或无业务记录的候选，用同一区域实际集合做成员只读核验；对刚终态的任务稍后再读，排除瞬时差异。释放失败计数为零只说明没有记录该类异常。核对 GPU 时，沿同一节点的结果发送事件查后续不同 Job ID。复核入口为工作区 `.local/athena-cohort-21h-20261201/zeus-members.json` 和 `.local/slot-audit-evening-20261201/`。
+
+### 已派发老任务如何收尾并释放组织槽位
+
+**Why:** 2026-12-01 核对生产镜像对应的 [Athena 任务接口](https://github.com/world-sim-dev/athena-admin/blob/713aefcd4abb79fef77fafe0f9214ceb5b63628b/ApiService/controllers/job.py#L322-L392) 和 [Zeus 派发终态](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchStateService.java#L122-L214)。有 publisher 收片日志的任务可能尚未登记原片或执行成片审核。单独移除仍处于 SUBMITTED 的 Redis 成员会与 Zeus 审计补槽相冲突。
+
+**How to apply:** 按固定的项目、Job ID 和 request ID 刷新，剔除自然恢复的记录。对配置后处理且已登记同 Job、同 session 原片的任务，按 [inference-completed 校验](https://github.com/world-sim-dev/athena-admin/blob/713aefcd4abb79fef77fafe0f9214ceb5b63628b/ApiService/services/postprocess.py#L65-L130) 接回原后处理和审核。无法交付并已确认没有在途尝试的技术故障，通过 Athena 私有状态接口报 failed；expired 需符合实际过期条件。核对 Zeus FINISHED、按组织实际持槽成员和已扣费失败任务的退款流水。核对指定部署的 [refresh-status 分支](https://github.com/world-sim-dev/athena-admin/blob/713aefcd4abb79fef77fafe0f9214ceb5b63628b/ApiService/services/job.py#L1656-L1753)，带 force_rerun 可能重新派发实际推理。Zeus Admin 的[退款预览与补偿](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/admin/src/main/java/co/sandai/zeus/admin/task/AdminTaskController.java#L45-L75)处理已登记的退款。
