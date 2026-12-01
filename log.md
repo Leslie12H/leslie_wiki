@@ -3829,3 +3829,4 @@
 
 - 2026-12-01：补充按站点和组织查询并发额度变更、核对合并保存字段和历史继承值的方法。
 - 2026-12-01：补充[生产闲时窗口的筛选口径](domains/sandai-platform/refs/openapi-video-scheduling-tiers.md#用生产观测筛选闲时窗口)，核对上游积压、目标池就绪和 GPU 覆盖。
+- 2026-12-01：补充[创建批次滞留与 Worker 回报失败](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#创建批次滞留与-worker-回报失败)的逐任务查证与恢复复核入口。

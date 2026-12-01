@@ -737,3 +737,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-12-01 北京时间 17:36–18:36，06 国内 P90 趋势与汇总卡显示空态，红色状态提示 `Datasource was not found`。同窗直连原上海 SLS UID 返回 14,831 个成功样本。上海数据源改了显示名称，原 `phase_sls` 正则仍匹配旧名称，Grafana 前端选不到数据源。
 
 **How to apply:** 查看面板实际错误提示，对照 `phase_sls` 和数据源列表的显示名称、类型及 UID。06 v58 复用已有 Prometheus 变量模式，将入口地区映射到固定 SLS UID。变更后以浏览器实际请求确认国内、海外解析到各自 UID，同时对账国内 P90、最大值和趋势点。保留原 SLS 样本、统计 SQL 和窗口，以日期固定链接复核。回执在工作区 `.local/grafana-cn-e2e-display-20261201/`。
+
+### 创建批次滞留与 Worker 回报失败
+
+**Why:** 2026-12-01 北京时间 21 点创建的任务长时间显示待推理。按 Job ID 对账发现，中卫 cp16 已经运行任务且多笔结果到达发布服务，但回报 running、failed 时连接超时。22:16 后多个生产资源组又在状态回报、产物登记收到 HTTP 403。两个时段都可能形成数据库阶段滞留，必须分别核实。业务开始与成功恢复写入后，旧批次仍可滞留。
+
+**How to apply:** 从 [02 创建趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=7) 固定创建窗口，以同一批未终态 Job ID 对齐 [Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 的 GPU 开跑、发布服务收到结果、状态回报及重试错误，再核 Athena 的开始和完成时间。另取同模型同优先级的 Redis List 和 [06 忙碌估算](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=135)，用有执行或近期 GPU 信号的资源组解释覆盖。核恢复时分别报首个新成功和原批次仍待处理数。定位 403 的责任层需查产生响应的入口或应用日志。工作区复核指针为 `.local/athena-cohort-21h-20261201/`、`.local/athena-evening-queues-20261201/` 和 `.local/worker-2230-20261201/`。
