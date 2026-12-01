@@ -3835,4 +3835,4 @@
 - 2026-12-01：补充固定批次中公开失败、输出拒绝和发布失败的逐任务同快照取证方法。
 - 2026-12-01：补充 06 在途骤降与集中取消的分区采样窗口、事件净流量及 02 创建窗口对账方法。
 - 2026-12-01 补充 [Magi-2 故障起点的分钟回放](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#按分钟确定故障起点)，沿同一任务区分早期可恢复超时、发布失败和全局在途变化。
-- 2026-12-01 登记 [生产集群一分钟零成功报警](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#生产集群一分钟零成功报警) 的 Grafana 规则、通知分组与资源组维护入口。
+- 2026-12-01 登记 [生产集群一分钟零成功报警](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#生产集群一分钟零成功报警) 的 Grafana 规则、通知分组与资源组维护入口，并核验带两组名称的正式飞书回执。
