@@ -746,6 +746,10 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 
 **How to apply:** 从 [02 创建趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=7) 固定创建窗口，以同一批未终态 Job ID 对齐 [Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 的 GPU 开跑、发布服务收到结果、状态回报及重试错误，再核 Athena 的开始和完成时间。另取同模型同优先级的 Redis List 和 [06 忙碌估算](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=135)，用有执行或近期 GPU 信号的资源组解释覆盖。核恢复时分别报首个新成功和原批次仍待处理数。定位 403 的责任层需查产生响应的入口或应用日志。工作区复核指针为 `.local/athena-cohort-21h-20261201/`、`.local/athena-evening-queues-20261201/` 和 `.local/worker-2230-20261201/`。
 
+#### 按分钟确定故障起点
+
+2026-12-01 回放晚间 Magi-2 时，创建时间、Worker 首次查状态超时、产物发布失败和全局在途抬升发生在不同分钟。早期出现超时的任务也可能随后成功。沿同一个 Job ID 对齐 Worker 事件和 Athena 终态，再分别按事件发生分钟统计发布失败、当时成功写入的任务量，按创建分钟统计后来滞留的任务量。用[双区在途趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=136)核对同窗在途变化。报告每一种错误签名的查询窗口和覆盖集群。分钟查询和固定回放结果在工作区 `.local/onset-evening-2110-20261201/`。
+
 ### 验证老任务是否仍占组织并发或 GPU
 
 **Why:** 2026-12-01 晚间回报故障后，同一批老任务可在 Athena 和 Zeus 同时保持非终态，执行过它们的模型节点后来仍能发送其他 Job 的产物。确认组织配额、Redis 残留、物理计算槽这三个问题需要不同证据。
