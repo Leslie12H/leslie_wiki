@@ -3799,3 +3799,4 @@
 - 2026-12-01：补充[美国 Dispatcher 回查槽位任务异常](domains/sandai-platform/refs/production-error-alerts-entrypoints.md#2026-12-01-美国-dispatcher-回查槽位任务异常)复发时 Incident ID 复用与逐任务 SQL 对账。
 
 - 2026-12-01：补充 Green 成片语音切片的细分标签、命中关键词及转写上下文查看入口。
+- 2026-12-01：记录[日报与看板的中片分档对齐](domains/sandai-platform/refs/higgsfield-sla-history.md#只向群发送每日早报)，复核 B 档逐单合并、C 的分母及云端渲染成品。
