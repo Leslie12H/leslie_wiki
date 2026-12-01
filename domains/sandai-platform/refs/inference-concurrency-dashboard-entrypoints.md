@@ -755,3 +755,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-12-01 核对生产镜像对应的 [Athena 任务接口](https://github.com/world-sim-dev/athena-admin/blob/713aefcd4abb79fef77fafe0f9214ceb5b63628b/ApiService/controllers/job.py#L322-L392) 和 [Zeus 派发终态](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchStateService.java#L122-L214)。有 publisher 收片日志的任务可能尚未登记原片或执行成片审核。单独移除仍处于 SUBMITTED 的 Redis 成员会与 Zeus 审计补槽相冲突。
 
 **How to apply:** 按固定的项目、Job ID 和 request ID 刷新，剔除自然恢复的记录。对配置后处理且已登记同 Job、同 session 原片的任务，按 [inference-completed 校验](https://github.com/world-sim-dev/athena-admin/blob/713aefcd4abb79fef77fafe0f9214ceb5b63628b/ApiService/services/postprocess.py#L65-L130) 接回原后处理和审核。无法交付并已确认没有在途尝试的技术故障，通过 Athena 私有状态接口报 failed；expired 需符合实际过期条件。核对 Zeus FINISHED、按组织实际持槽成员和已扣费失败任务的退款流水。核对指定部署的 [refresh-status 分支](https://github.com/world-sim-dev/athena-admin/blob/713aefcd4abb79fef77fafe0f9214ceb5b63628b/ApiService/services/job.py#L1656-L1753)，带 force_rerun 可能重新派发实际推理。Zeus Admin 的[退款预览与补偿](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/admin/src/main/java/co/sandai/zeus/admin/task/AdminTaskController.java#L45-L75)处理已登记的退款。
+
+### 确认已失败且无法向客户交付的任务数
+
+**Why:** 2026-12-01 的固定批次在跨表分批读取期间出现状态集中变化。发布尝试已退出、原片暂缺、审核终态和客户收到失败是不同的证据。协调器清理临时目录可发生在原片已交接之后。
+
+**How to apply:** 冻结任务 ID，在一条 SQL 快照中同时读取 Athena Job 状态、当前 session 的原片登记和输出审核结论。再按请求 ID 对照相同时间附近的双区 Zeus 公开终态并比较实际成员。审核拒绝、审核服务错误均可能结束原任务；按错误码分别计数。核无原片时检查活跃及删除登记，并将引用视频排除。若缺少对象或发布节点保留证据，只报告当前原片登记缺口及失败尝试数量。工作区证据指针为 `.local/athena-artifact-2014-20261201/`、`.local/publisher-old-20261201/` 和 `.local/undeliverable-21h-20261201/`。
