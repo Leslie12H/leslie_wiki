@@ -3789,3 +3789,5 @@
 - 2026-12-01：补充以图片 DataId 和视频 TaskId 逐条对齐审核回执、截帧和语音的查证方法。
 
 - 2026-12-01：补充[美国 Dispatcher 回查槽位任务异常](domains/sandai-platform/refs/production-error-alerts-entrypoints.md#2026-12-01-美国-dispatcher-回查槽位任务异常)的告警状态、双文件去重和任务终态核对。
+
+- 2026-12-01：补充[美国 Dispatcher 回查槽位任务异常](domains/sandai-platform/refs/production-error-alerts-entrypoints.md#2026-12-01-美国-dispatcher-回查槽位任务异常)的主从 SQL 审计和空读分支证据。
