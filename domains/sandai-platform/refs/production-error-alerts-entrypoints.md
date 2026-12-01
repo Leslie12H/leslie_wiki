@@ -2,7 +2,7 @@
 name: sandai-platform-production-error-alerts-entrypoints
 type: reference
 created: 2026-11-16
-updated: 2026-11-26
+updated: 2026-12-01
 tags: [sandai, api-platform, sls, observability, alerting]
 links: [sandai-api-platform-development-entrypoints]
 ---
@@ -123,3 +123,10 @@ links: [sandai-api-platform-development-entrypoints]
 2026-11-26 美西 OpenAPI 的 503 对齐到同一个 Redis 实例的规格变更。按 ACK 中生产 Deployment 引用的 ConfigMap，只提取 `zeus.redis.host` 以确定实例 ID。Redisson 和 Jedis 共享该地址。告警同窗的 4 个 OpenAPI Pod 均未重启。美西实例 `r-rj9efh6zjg351l6148` 的 [Tair 任务中心](https://kvstore.console.aliyun.com/Redis/jobCenter/us-west-1) 记录 `t-0mqdm8hph3avt3h6pq` 为 `ModifyInsSpec`，规格从 `redis.shard.4xlarge.ce` 升为 `redis.shard.8xlarge.ce`。任务覆盖北京时间 11:42:24–11:48:25，包含准备目标环境、切换服务、清理旧环境。任务显示 `CallerSource=System`，原因字段为空，发起方式仍待明确。
 
 定位切换期间的实际影响时，先用 [实例任务 API](https://www.alibabacloud.com/help/en/redis/developer-reference/api-r-kvstore-2015-01-01-describehistorytasks-redis) 核对规格和步骤，再对齐实例性能监控、DB 运行日志与请求回执。此次 11:44:50 起出现应用错误，11:45:25 连接数采样到 0，旧主进程在 11:45:30.717 记下退出，最后一条 503 在 11:46:02。以运行日志正文时间核对退出时点，采集时间略晚。该窗口的 Tair 事件中心未返回记录，规格变更证据来自任务中心。应用的安全日志只保留异常类型和栈帧，Redis 原始错误正文需从实例日志查证。脱敏证据存 `.local/us-openapi-1145-20261126/`。[实例运行日志查询](https://www.alibabacloud.com/help/en/redis/developer-reference/api-r-kvstore-2015-01-01-describerunninglogrecords-redis)
+
+
+## 2026-12-01 美国 Dispatcher 回查槽位任务异常
+
+**Why** [这次 SLS Incident](https://sls.console.aliyun.com/logmobile/project/k8s-log-c7c0ede6c71484f8da34a829954c50cd9/incident/d8c267160bcacf6f70f2eb86fee0f97886da6a2c5c6b88c90f4212e372534858) 由 `task_dispatch_invalid_slot` 触发。流水有同一事件的普通日志和错误文件两份，错误文件 SLS `__time__` 和应用原始时间不同。Dispatcher 在取得或确认并发槽位后回查任务，找不到记录或读取到 `dispatch_status=NONE` 会记录相同 ERROR，当前日志无法区分分支。单任务随后提交并成功终态。
+
+**How to apply** 在 [SLS 执行历史](https://sls.console.aliyun.com/lognext/project/k8s-log-c7c0ede6c71484f8da34a829954c50cd9/logsearch/internal-alert-history?slsRegion=us-west-1)读 `AlertStatus`、`Fired`、窗口与命中结果。飞书恢复卡可沿用触发标题和缓存的 `n`，以新一轮评估为准。同一日志按正文时间、Pod、任务和 Trace 去重，同时保留规则匹配用的错误文件 `__time__`。沿任务查 `task_submitted`、Athena Job、`task_finished`，用同窗派发和美国入口响应作对照。推断读可见性或槽位遗留需要当次 SQL 路由、任务状态记录或 Redis 成员证据。[回查分支](https://github.com/world-sim-dev/zeus/blob/8279527645ceca1a94a13abcbe9714fd0e5b1ab1/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchWorker.java#L196-L208)
