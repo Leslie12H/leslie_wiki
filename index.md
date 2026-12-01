@@ -141,6 +141,8 @@
 
 - 2026-11-17：[Reference PE 的结构化输出与本地值校验](domains/sandai-platform/pitfalls/reference-pe-structured-output-pattern.md) — 精确匹配压测台账，核对模型输出 Schema、实体 ID 正则，以及 Beta CN 的 `scene_ref`、素材占位符和 Athena 预处理终态（更新至 2026-11-19）。
 
+- 2026-12-01：[Seedance 视频任务取消查证入口](domains/sandai-platform/refs/seedance-task-cancellation.md) — 按状态核对火山方舟取消、删除及 Sand.ai 兼容方法。
+
 - 2026-11-17：[火山方舟 Seedance 2.5 提示词改写查证入口](domains/sandai-platform/refs/seedance-25-pe-entrypoints.md) — 视频生成 API 参数与 `sd25-pe` 调优技能的官方查证入口。
 
 - 2026-11-17：[Magi-2 单次请求控制 PE](domains/sandai-platform/refs/magi2-request-pe-control.md) — 严格请求解析、任务快照覆盖、参考增强类型、素材校验及实际推理派发的查证入口。 补 PE 关闭却保留参考增强类型导致的请求体 422。 补 staging 三点边界实测、Athena 类型日志和管理台写入的查证入口。 补 Qwen3-8B token 路由迁移与 Worker 类型日志关联。
