@@ -731,3 +731,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-12-01 查国内 Ark 兼容入口的单任务时，受理日志确认路由与任务 ID，Zeus Admin 的任务内容可回读原始提示词、参数与登记输入，服务端留存视图不能用于还原客户端 HTTP JSON 的原字段结构或其最初的外链。
 
 **How to apply:** 先按 Zeus Task ID 匹配 Athena 的 `jobs.request_id`。将 Zeus `prompt`、`enhancedPrompt` 与 Athena `prompt`、`steps[].enhanced_prompt` 逐字核对，再沿 `state.reference_preparation.pe_result_urn` 查 `artifacts` 的 PE 产物，按 `prompt_sha256` 验证全文。参考素材用 Zeus 输入顺序及 Athena `inputs[].patch.meta.reference.original_input_position`、`source_urn` 对齐。原始素材看 `inputs[].url`，实际推理素材优先看存在的 `patch.url`，同一 URN 表示复用对象。区分短时 Admin 签名、Athena 对象链接及成片和缩略图，用小范围 GET 验证可读性，知识库只保留查询入口和口径。
+
+#### 06 SLS 数据源改名后的变量解析
+
+**Why:** 2026-12-01 北京时间 17:36–18:36，06 国内 P90 趋势与汇总卡显示空态，红色状态提示 `Datasource was not found`。同窗直连原上海 SLS UID 返回 14,831 个成功样本。上海数据源改了显示名称，原 `phase_sls` 正则仍匹配旧名称，Grafana 前端选不到数据源。
+
+**How to apply:** 查看面板实际错误提示，对照 `phase_sls` 和数据源列表的显示名称、类型及 UID。06 v58 复用已有 Prometheus 变量模式，将入口地区映射到固定 SLS UID。变更后以浏览器实际请求确认国内、海外解析到各自 UID，同时对账国内 P90、最大值和趋势点。保留原 SLS 样本、统计 SQL 和窗口，以日期固定链接复核。回执在工作区 `.local/grafana-cn-e2e-display-20261201/`。
