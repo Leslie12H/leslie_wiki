@@ -3805,3 +3805,5 @@
 - 2026-12-01：新增[批量抽样导出视频案例到 Excel](domains/sandai-platform/pitfalls/openapi-video-case-xlsx-export.md)，记录组织归属回查、取样和 JSON 分段回读方法。
 - 2026-12-01：补充[飞书消息中的 HTML 日报入口](domains/sandai-platform/refs/higgsfield-sla-history.md#飞书消息中的-html-日报入口)，核对图、链接和登录后报告口径。
 - 2026-12-01：补充[机器人改名后的回读](domains/sandai-platform/refs/higgsfield-sla-history.md#机器人改名后的回读)，按 App ID 比对版本、群成员和原消息的显示名。
+
+- 2026-12-01：记录开放平台参考图数量面板长窗口的查询优化与分桶回读。
