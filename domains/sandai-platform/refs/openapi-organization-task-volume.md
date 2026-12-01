@@ -2,7 +2,7 @@
 name: openapi-organization-task-volume
 type: reference
 created: 2026-11-25
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [sandai-platform, grafana, sls, openapi, organization]
 links: [inference-concurrency-dashboard-entrypoints, development-entrypoints]
 ---
@@ -161,3 +161,9 @@ Zeus 的 [Job 回调 DTO](https://github.com/world-sim-dev/zeus/blob/dev/modules
 **Why:** 2026-11-30 用户指定 [云监控主视图](https://cms.console.aliyun.com/hybrid-monitor/dashboard2/custom/bqr0ki00956g4iku1pfwlcu059) 的任务查询 QPS 也要包含方舟兼容接口。生产指标的任务查询模板是 `GET /compatible/ark/api/v3/contents/generations/tasks/{id}`，与创建 POST 分开计量，客户端状态轮询会产生多次 GET 请求。
 
 **How to apply:** 按 Method 和 Micrometer URI 模板核对两个方舟路径的 GET 计数，匹配带 `/{id}` 的详情模板。确认查询合计及方舟状态分线、错误率、成功延迟和样本数使用同组路由。分别回读主视图和 [双区对照](https://cms.console.aliyun.com/hybrid-monitor/dashboard2/custom/5dt4f1qdcp013goi13jdw9t9uc)，固定已知有流量的时间用实际序列复算；回查工作区 `.local/ark-query-qps-fix-20261130/` 的脱敏核对。
+
+## 组织任务量看板的地区数据源按 UID 解析
+
+**Why:** 2026-12-01，组织任务量看板中组织、对比日期和国内卡片、趋势一起报错。面板提示 `Datasource was not found`。同一上海 SLS UID 仍存在，显示名称已经变化。共用的 `task_log` 正则持续按旧名称解析，连带使依赖该变量的查询无法启动。
+
+**How to apply:** 先读取面板错误提示和看板当前定义，核对地区变量、日志库及实际数据源 UID。沿 [06 的 SLS 改名恢复](inference-concurrency-dashboard-entrypoints.md#06-sls-数据源改名后的变量解析) 的变量方式，将国内和海外映射到已验证的 SLS UID。2026-12-01 在 07 v23 回读固定 1 小时的双区浏览器请求，核对六个计数卡、四张趋势和 2026-11-27 对比日期。后续验证组织筛选时，对照同一窗口筛选前后的计数及查询使用的 UID。线上链接和可复核回执沿 API 工作区 `.local/grafana-org-source-20261201/`。
