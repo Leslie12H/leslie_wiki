@@ -242,3 +242,7 @@ A/B 当前分位超线时，可以先算固定批次还有多少任务来得及�
 ### 机器人改名后的回读
 
 2026-12-01 核对机器人更名与头像时，固定同一个 App ID 和原消息 ID，在飞书开发者后台比对版本通过时间和当前头像，再独立读取测试群成员及原消息的发送者显示名。两处服务端回读都显示新名称时，可重新打开原消息确认客户端展示。历史截图只能代表截取时可见的资料，头像以已发布应用的预览为准。 [飞书应用发布说明](https://open.feishu.cn/document/best-practices/intro-to-custom-app-review?lang=zh-CN)
+
+### 新增资源组纳入等效 5090
+
+2026-12-01 在 [Higgsfield SLA 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor) 核对京东 JKE 新资源组。Ready 计数按心跳去重，机型与等效值由完整的资源组名称映射。在心跳出现新的名称时，用实际机型或资源归属核对后，在工作区 `monitoring/aliyun/higgsfield-sla-dashboard/worker_telemetry.py` 更新映射。核验当前明细、总卡及历史趋势使用同一规则，并按同一采样检查 Ready 不因映射变化，等效值只增加该组的 Ready 数乘系数。
