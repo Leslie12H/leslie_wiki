@@ -49,6 +49,10 @@ links: [sandai-api-platform-openapi-quota-entrypoints, sandai-inference-concurre
 - [Google Batch inference with Gemini](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference)对照低价异步档、24 小时计时起点和 SLA 边界；[火山闲时转码](https://docs.volcengine.com/docs/video-on-demand/media-processing-features?lang=zh)是视频处理的空闲资源案例，不能用来填本产品的折扣或交付时限。
 - 影子回放按地区、模型、分辨率及长度对比标准档开跑与成片 P95/P99、满载切换、连续无余量、批次时点、长任务及依赖降速；容量与 SLO 证据回查 [多阶段队列](inference-concurrency-dashboard-entrypoints.md)及 [Higgsfield SLA 复算](higgsfield-sla-history.md)。闲时观测按受理时钟统计到期交付、超时、拒单，另看真实资源增量和从标准档迁移后的净边际贡献。没有足以支撑窗口承诺的容量时，按规则停止接单并执行到期补偿。
 
+### 用生产观测筛选闲时窗口
+
+2026-12-01 用北京时间整日数据对齐 [BatchAPI 需求](https://j0yswlgboxz.feishu.cn/wiki/Z5elwDvBWiNxADkhZpBcl4RAnOg) 的闲时队列。GPU 低利用率可与上游大量待派发并存。先用同时间网格核对公开在途、Zeus 待派发、目标模型 Redis 待取、正常任务进度和采集有效性。按地区、模型、资源组核对 Ready、实际空闲槽位和采样覆盖，再保留正常档余量，按可用 Worker 秒发令牌。健康信号缺失、任一关键信号越线或首阶段等待增长时停止发放。历史窗口只作排班候选，具体阈值须回放或灰度确认。
+
 ## Sand.ai 落地查证
 
 - 先看 [Zeus 派发约定](https://github.com/world-sim-dev/zeus/blob/dev/docs/openapi-task-dispatch.md)、[方舟兼容请求解析](https://github.com/world-sim-dev/zeus/blob/dev/modules/openapi/src/main/java/co/sandai/zeus/openapi/compatible/ark/ArkGenerationRequest.java)与 [WAITING 候选顺序](https://github.com/world-sim-dev/zeus/blob/dev/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchMapper.java)，核对目标地区部署版本、已有字段、幂等边界和组织轮转。
