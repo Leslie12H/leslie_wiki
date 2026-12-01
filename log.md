@@ -3785,3 +3785,5 @@
 - 2026-12-01：补充 [Ark 参考图七牛日志对账](domains/sandai-platform/pitfalls/ark-reference-image-url-503.md#cdn-命中正常未命中时响应体截断) 的请求 ID 复用、边缘日志字段和回源证据边界。
 
 - 2026-12-01：记录 Ark 单任务原始提示词、Athena PE 产物哈希和原始及推理素材的核对入口。
+
+- 2026-12-01：补充以图片 DataId 和视频 TaskId 逐条对齐审核回执、截帧和语音的查证方法。

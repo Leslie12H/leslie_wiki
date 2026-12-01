@@ -2,7 +2,7 @@
 name: sandai-api-platform-moderation-failure-census-entrypoints
 type: reference
 created: 2026-11-20
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [sandai, api-platform, zeus, athena, moderation, aliyun, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-output-moderation-receipts]
 ---
@@ -71,3 +71,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** 同一批国内开放平台任务均在生成前被拦截，重复送审的同一文本段触发成人内容标签，另一段触发地区争议标签。逐条读取原始回执后，`riskWords` 返回的命中字符串在上下文里分别是特效声描述和角色名与神情描述的交界。高风险标签可以确认供应商的审核决定；误判判断需要保留语境，并与供应商结论分开表述。
 
 **How to apply:** 按任务 ID 查询 Athena，记录 `failed_item`（`prompt:<offset>` 的偏移从 0 开始）与对应的 Green DataId。用 SLS 校验拒绝阶段，再以每条 DataId 读取唯一原回执，对照 `data.reason` 中的 `riskTips`、`riskWords` 和同一送审段中的前后文字。即使多个任务的偏移和标签相同，也要用回执核对是否送审了相同文本。需要复核误判时，以 DataId、供应商 RequestId 和必要语境定位原件。
+
+## 2026-12-01 参考图与成片的回执关联
+
+**Why:** 同一风险标签可以来自参考图或生成后的视频截帧，平台终态可能只显示中高风险等级。批量排查按拒绝阶段和审核项关联供应商回执，确认画面或语音归属。
+
+**How to apply:** 从 `job_moderation` 的失败项取审核记录的 `review_id`，同步图片送审使用它作为 DataId。在 [Green 图片审核结果](https://yundun.console.aliyun.com/?p=cts#/pictureReview/resultQuery/cn-shanghai) 选择 DataId，逐个核对记录唯一性、风险等级、标签和回执置信度。核对 `inputs[n]` 的顺序时按该 Job 的媒体审核项及类型解释，索引从 0 开始。成片优先按 `final_video` 的供应商 `task_id` 精确查 [Green 视频审核结果](https://yundun.console.aliyun.com/?p=cts#/videoReview/resultQuery/cn-shanghai)，再从「音画结果」核对命中截帧时间及语音状态。相同标签和分数不足以确认素材复用，具体素材身份以原对象或内容指纹为准。
