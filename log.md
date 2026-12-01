@@ -3777,3 +3777,5 @@
 - 2026-12-01：补充[七个完整自然日与飞书日报的核验](domains/sandai-platform/refs/higgsfield-sla-history.md#七个完整自然日与飞书日报的核验)，按北京日界核对双范围日归档、盘中受理水位及单客户日报的独立回执。
 
 - 2026-12-01：记录 LibTV 集中失败的 Athena PE 上游 RBAC 403、双区任务对账及恢复查证入口。
+
+- 2026-12-01：补充 [Ark 参考图 CDN 响应体截断](domains/sandai-platform/pitfalls/ark-reference-image-url-503.md#cdn-命中正常未命中时响应体截断) 的完整 GET 和跨边缘节点对照，以及历史断流归因所需的日志。
