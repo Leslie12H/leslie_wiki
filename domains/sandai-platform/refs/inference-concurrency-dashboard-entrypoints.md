@@ -750,6 +750,12 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 
 2026-12-01 回放晚间 Magi-2 时，创建时间、Worker 首次查状态超时、产物发布失败和全局在途抬升发生在不同分钟。早期出现超时的任务也可能随后成功。沿同一个 Job ID 对齐 Worker 事件和 Athena 终态，再分别按事件发生分钟统计发布失败、当时成功写入的任务量，按创建分钟统计后来滞留的任务量。用[双区在途趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=136)核对同窗在途变化。报告每一种错误签名的查询窗口和覆盖集群。分钟查询和固定回放结果在工作区 `.local/onset-evening-2110-20261201/`。
 
+#### 生产集群一分钟零成功报警
+
+**Why** 2026-12-01 中卫资源组停止产出时，其他资源组继续交付。汇总全平台成功数会掩盖单组故障。单从当分钟的成功记录分组，完全没有成功记录的集群会缺行。
+
+**How to apply** 查看 [Grafana 生产集群零成功 P0](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/alerting/grafana/prod-inference-cluster-zero-1m/view)。规则按集群清单逐组匹配最近 60 秒 Athena 记录的成功终态，使用完成时间和最终登记的推理组，缺少可归属成功时填零。每分钟评估，通知以集群名分组，复用现有推理值班通道。成功记录缺组时无法归属；低流量组正常运行也可能一分钟零成功。以 [02 任务运行](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks) 和 Worker 日志区分原因。预期清单的上线基线和按生产 Worker 记录补充组名的条件见工作区 `monitoring/aliyun/inference-cluster-zero-success.sql`；扩容、退役或生产模型命名改变时核对清单与线上规则，确保应值守的集群仍有独立告警实例。按 `.local/cluster-zero-alert-20261201/` 的历史单组与全组样本复核。
+
 ### 验证老任务是否仍占组织并发或 GPU
 
 **Why:** 2026-12-01 晚间回报故障后，同一批老任务可在 Athena 和 Zeus 同时保持非终态，执行过它们的模型节点后来仍能发送其他 Job 的产物。确认组织配额、Redis 残留、物理计算槽这三个问题需要不同证据。
