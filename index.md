@@ -373,7 +373,7 @@
 
 # leslie_wiki 目录
 
-- 2026-12-01：[创建批次滞留与 Worker 回报失败](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#创建批次滞留与-worker-回报失败)，用同一批 Job 核对实际执行、结果发布和状态回报。 含组织持槽与同一 GPU 节点接续产出的核对，以及原片接回后处理、失败终态释放和退款回读。 含同一快照核对公开失败、成片审核和原片登记。 含集中取消时的分区在途增减对账。 含按事件发生分钟核对局部错误与全局积压起点。 含生产推理集群一分钟零成功 P0 与值守清单维护。
+- 2026-12-01：[创建批次滞留与 Worker 回报失败](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#创建批次滞留与-worker-回报失败)，用同一批 Job 核对实际执行、结果发布和状态回报。 含组织持槽与同一 GPU 节点接续产出的核对，以及原片接回后处理、失败终态释放和退款回读。 含同一快照核对公开失败、成片审核和原片登记。 含集中取消时的分区在途增减对账。 含按事件发生分钟核对局部错误与全局积压起点。 含生产推理集群一分钟零成功 P0、值守清单维护及 2026-12-02 低并发下的临时暂停记录。
 
 - 2026-11-27：[告警调查 SLS 重读与 Runtime 预算](domains/vidmuse/admin/pitfalls/monitoring-sls-pagination-budget.md) — 精确错误取证、工具内归组、覆盖验收、历史日志回执、原文回读和上下文成本。
 
