@@ -3781,3 +3781,5 @@
 - 2026-12-01：补充 [Ark 参考图 CDN 响应体截断](domains/sandai-platform/pitfalls/ark-reference-image-url-503.md#cdn-命中正常未命中时响应体截断) 的完整 GET 和跨边缘节点对照，以及历史断流归因所需的日志。
 
 - 2026-12-01：补充同一个参考图探测 URL 的跨节点复测，缓存命中也出现响应体截断。
+
+- 2026-12-01：补充 [Ark 参考图七牛日志对账](domains/sandai-platform/pitfalls/ark-reference-image-url-503.md#cdn-命中正常未命中时响应体截断) 的请求 ID 复用、边缘日志字段和回源证据边界。
