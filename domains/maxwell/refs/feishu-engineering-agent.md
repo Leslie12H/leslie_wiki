@@ -2,7 +2,7 @@
 name: feishu-engineering-agent
 type: reference
 created: 2026-11-10
-updated: 2026-11-11
+updated: 2026-12-01
 tags: [maxwell, feishu, github, codex, agent, context]
 links: [maxwell, sandai-api-platform-development-entrypoints]
 ---
@@ -95,3 +95,11 @@ links: [maxwell, sandai-api-platform-development-entrypoints]
 **How to apply**
 
 确认运行中的服务输出权限模式和飞书就绪状态，再用合成数据对照验证。2026-11-11 真实 Codex 适配器成功读写初始仓库外的临时文件，访问本机 HTTP 端点，并回读原合成试点会话的两轮记录。日后用同样方法复查，不从历史记录推断当前开关状态。
+
+## 2026-12-01 个人被提及后的云端日志排查
+
+现有 Mac 试点的首次触发匹配机器人或应用 ID。接到“群里有人 @我”的需求时，先选定消息入口，再用两条真实测试消息核对谁被提及、机器人能读到什么、结果应回哪个话题。
+
+- 需要识别个人 @ 时，可用本人授权的 `lark-cli im +messages-search --as user --is-at-me` 周期查询，按允许的群、时间窗和消息 ID 分页去重。需要指定群的实时触发时，核对机器人入群及应用的 `im:message.group_msg` 权限，订阅 `im.message.receive_v1`，按结构化 mentions 中该应用下的个人 open_id 过滤。[飞书个人消息搜索](https://github.com/larksuite/cli/blob/main/skills/lark-im/references/lark-im-messages-search.md) · [接收消息事件与权限](https://open.feishu.cn/document/server-docs/im-v1/message/events/receive)
+- 上云方案可保留飞书话题和工作项绑定，交由常驻接入服务收件，把脱敏日志查询作为只读工具接给托管 Agent。旧试点只向子进程传入少量环境变量，单独注入容器的 `OPENAI_API_KEY` 无法传到该子进程。部署前复查 `src/adapters.mjs` 的 `Codex.run` 和实际执行适配器。OpenAI Agents API 的会话、工具与执行环境从官方入口复核。此条记录方案，云端链路仍待联调。[Agents API](https://developers.openai.com/api/docs/guides/agents-api/overview)
+- 估算账单时按工作项汇总每轮未缓存输入、缓存输入和输出用量，另查所用工具与沙箱价格。符合资格的 ChatGPT Pro 或 Business 订阅可绑定 API 组织后领取额度。该权益覆盖 Agents API，使用 API Key 运行 Codex CLI 的费用排除在该权益之外。日后按组织账单核验资格、适用范围和余额。[订阅 API 额度](https://developers.openai.com/api/docs/guides/chatgpt-api-credits) · [API 价格](https://developers.openai.com/api/docs/pricing)
