@@ -234,3 +234,7 @@ A/B 当前分位超线时，可以先算固定批次还有多少任务来得及�
 **Why**　2026-12-01 在同一看板核对了三种日期。Grafana 历史选择器可以保留链接中的日期，今日累计显示受理水位，七日判定则读取已发布的完整日数据。飞书日报有单独的制作和发布流程。日报成功生成只证明对应组织的成品已发布，无法证明 Grafana 已收录同日双范围数据。
 
 **How to apply**　从北京时间今日 00:00 向前数七天，逐日检查 Higgsfield 和全平台的受理起止、终态追踪水位与归档记录。若某日暂缺，保留实际日期并标记待归档。盘中最后一条若早于次日 00:00，仍有受理时段未覆盖。核对日报时，在美西 ACK 的制作任务日志检查业务日期和成品哈希，再核对妙搭对应页面；对比其指标前先对照条款 B 对长于 30 秒任务的处理。查询入口见[Grafana SLA 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)和[公司日报](https://j0yswlgboxz.feishuapp.com/app/app_17k1kvec5gy)。代码入口为 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/` 下的 `dashboard_layout.py`、`refresh_archive.py` 和 `daily-report.md`。
+
+### 飞书消息中的 HTML 日报入口
+
+群消息的摘要图用于速览，首段放同日期同口径的妙搭 HTML 链接。从群成员身份回读富文本的链接地址和图，再登录打开页面核对报告内容和成品哈希。2026-12-01 为历史日报的新版口径验收增加了登录保护的单独入口，继续使用应用原有访问范围，旧归档路径仍按发布时的口径展示。避免把 Grafana 明细链接标成 HTML 日报，也不要把验收路径用于正式调度。

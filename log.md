@@ -3803,3 +3803,4 @@
 - 2026-12-01：补充[日报机器人更换验收](domains/sandai-platform/refs/higgsfield-sla-history.md#只向群发送每日早报)，核对应用身份、测试群资格与图文回执。
 
 - 2026-12-01：新增[批量抽样导出视频案例到 Excel](domains/sandai-platform/pitfalls/openapi-video-case-xlsx-export.md)，记录组织归属回查、取样和 JSON 分段回读方法。
+- 2026-12-01：补充[飞书消息中的 HTML 日报入口](domains/sandai-platform/refs/higgsfield-sla-history.md#飞书消息中的-html-日报入口)，核对图、链接和登录后报告口径。
