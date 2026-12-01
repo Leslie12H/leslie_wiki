@@ -3807,3 +3807,5 @@
 - 2026-12-01：补充[机器人改名后的回读](domains/sandai-platform/refs/higgsfield-sla-history.md#机器人改名后的回读)，按 App ID 比对版本、群成员和原消息的显示名。
 
 - 2026-12-01：记录开放平台参考图数量面板长窗口的查询优化与分桶回读。
+
+## [2026-12-01] ingest | 记录开放平台与 Inference 盘点时按 Grafana 实例、数据源、事件时间和告警组回查的方法。
