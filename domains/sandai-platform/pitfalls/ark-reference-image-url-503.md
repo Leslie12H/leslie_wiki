@@ -46,3 +46,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-openapi-task-config-
 **How to apply:** 先用请求 ID 在 Zeus 日志确认 `sourceHost` 和 `sourcePath`。这些字段不保存完整请求 URL，原始 query 要从请求方记录查证。用 HTTP/1.1 和 `Accept-Encoding: identity` 做完整 GET，记录节点 IP、`X-Cache-Status`、`X-Reqid`、ETag、声明和实收字节数，校验媒体能完整解码。DNS 返回多个节点时，可以保留原 TLS 域名并用 `curl --resolve` 对照。按 [七牛回源说明](https://developer.qiniu.com/fusion/kb/6390/prefetch-cache-refresh-resources-faq) 加一次性随机 query 后，先确认 CDN 返回 `MISS`。缓存规则可能忽略参数，`MISS` 也只说明所见节点的缓存状态。历史案例及证据见 API 工作区 `.local/ark-503-20261201-1133/`。若需要确定哪一跳关闭连接，用故障时间、对象路径及可用的供应商请求 ID 对照[七牛 CDN 访问日志](https://developer.qiniu.com/fusion/3847/cdn-log-fusion)和回源侧日志。
 
 七牛返回的 `X-Reqid` 可能随缓存响应复用。2026-12-01 同一探测 URL 首次 `MISS` 和后续 `HIT` 带相同 ID，供应商对账应同时提交北京时间、完整探测 URL、节点 IP、缓存状态和 curl 的声明/实收字节数。标准 CDN 日志导出的 `TrafficSize(Byte)` 是响应大小，字段表未列回源实收字节数或 `X-Reqid`，日志生成约延迟六小时。通过域名有权账号取得边缘日志，再请源站或七牛技术支持核对回源请求、实收字节数和断流原因。 [七牛 CDN 日志字段](https://developer.qiniu.com/fusion/3847/cdn-log-fusion) · [响应头和 X-Reqid 取证](https://developer.qiniu.com/fusion/1435/file-x-ray-reqid-and-response-header-access)
+
+### 同一批字段级 503 按图片对象归并
+
+**Why:** 2026-12-01 10:30–14:06（北京时间）六笔上海 Ark 创建请求，相同组织的三个 `res.bm.city` PNG 分别失败两次。六笔生产记录一致为 `stage=DOWNLOAD`、`downloadReason=ProtocolException`，并带 `artifactStage=OSS_PUT`。独立完整 GET 对此前未复测的两张图直接请求原路径即可收到 HTTP 200 后短读，另用随机缓存键仍可复现，固定另一 DNS 已验证节点的原路径 GET 也均在 1 MiB 时截断。已知三张图均出现过截断，可定位到参考图的外链传输。七牛边缘到客户端、回源到边缘之间的首个断点仍需供应商日志确认。
+
+**How to apply:** 按请求 ID 核对错误字段和来源对象，按 `sourceHost + sourcePath` 去重图片并保留每笔时间和 Trace。不同请求的字段序号或总耗时不足以分辨是否是不同对象或不同故障。用原路径的完整 GET 做首选对照，再按需比较新缓存键。六笔脱敏日志、运行镜像及三个图片对象的探测见 API 工作区 `.local/ark-six-image-download-503-20261201/`。
