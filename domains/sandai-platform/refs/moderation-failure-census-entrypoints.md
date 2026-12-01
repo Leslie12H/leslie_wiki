@@ -77,3 +77,5 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** 同一风险标签可以来自参考图或生成后的视频截帧，平台终态可能只显示中高风险等级。批量排查按拒绝阶段和审核项关联供应商回执，确认画面或语音归属。
 
 **How to apply:** 从 `job_moderation` 的失败项取审核记录的 `review_id`，同步图片送审使用它作为 DataId。在 [Green 图片审核结果](https://yundun.console.aliyun.com/?p=cts#/pictureReview/resultQuery/cn-shanghai) 选择 DataId，逐个核对记录唯一性、风险等级、标签和回执置信度。核对 `inputs[n]` 的顺序时按该 Job 的媒体审核项及类型解释，索引从 0 开始。成片优先按 `final_video` 的供应商 `task_id` 精确查 [Green 视频审核结果](https://yundun.console.aliyun.com/?p=cts#/videoReview/resultQuery/cn-shanghai)，再从「音画结果」核对命中截帧时间及语音状态。相同标签和分数不足以确认素材复用，具体素材身份以原对象或内容指纹为准。
+
+成片的总览若显示语音风险，进入「音画结果 → 语音审核结果 → 查看」，核对时间戳、转写、细分标签及「命中关键词」。列表可能截断转写，点「展开更多」核对上下文。回执明确列出的关键词可以逐字归因，其他同时出现的词保留为上下文。
