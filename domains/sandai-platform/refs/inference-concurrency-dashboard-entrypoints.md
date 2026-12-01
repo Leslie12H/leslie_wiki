@@ -725,3 +725,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 1. 固定截图的时区、窗口起止、项目及模型。筛选不可见时，用 02 总览的创建数、成功数、失败数及成功耗时分位交叉复现候选窗口和项目组合。多个组合仍相符时保留不确定性。[02 任务总览](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=4)
 2. 读 06 国内、美西各自健康 leader 的最近成功采样时间。把每个 Zeus 入口与其 Athena 项目对应，按各区实际水位回放已创建、尚未终态的任务，再按 02 的窗口起点拆成窗内创建和窗前已在途两组。对截图时点另算一次，量出采样时间差造成的变化。
 3. 对两组分别用推理入队、开跑、后处理及终态事件还原当时的阶段，缺少时间证据的任务单列。要判断已完成但 Zeus 未同步的数量，用同轮的 Zeus 任务与 Athena Job ID 逐单对齐。复算脚本和当次读数见 API 工作区 `.local/athena-inflight-20261201-0149/`。
+
+#### 单任务原始提示词、增强文本与素材的逐项对账
+
+**Why:** 2026-12-01 查国内 Ark 兼容入口的单任务时，受理日志确认路由与任务 ID，Zeus Admin 的任务内容可回读原始提示词、参数与登记输入，服务端留存视图不能用于还原客户端 HTTP JSON 的原字段结构或其最初的外链。
+
+**How to apply:** 先按 Zeus Task ID 匹配 Athena 的 `jobs.request_id`。将 Zeus `prompt`、`enhancedPrompt` 与 Athena `prompt`、`steps[].enhanced_prompt` 逐字核对，再沿 `state.reference_preparation.pe_result_urn` 查 `artifacts` 的 PE 产物，按 `prompt_sha256` 验证全文。参考素材用 Zeus 输入顺序及 Athena `inputs[].patch.meta.reference.original_input_position`、`source_urn` 对齐。原始素材看 `inputs[].url`，实际推理素材优先看存在的 `patch.url`，同一 URN 表示复用对象。区分短时 Admin 签名、Athena 对象链接及成片和缩略图，用小范围 GET 验证可读性，知识库只保留查询入口和口径。
