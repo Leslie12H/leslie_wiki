@@ -3810,3 +3810,5 @@
 
 ## [2026-12-01] ingest | 记录开放平台与 Inference 盘点时按 Grafana 实例、数据源、事件时间和告警组回查的方法。
 - 2026-12-01：补充[新增资源组纳入等效 5090](domains/sandai-platform/refs/higgsfield-sla-history.md#新增资源组纳入等效-5090)，按同一个采样核对明细、总值和趋势。
+
+## [2026-12-01] ingest | 补充开放平台与 Inference 四视角预览入口及固定时间窗的逐面板查证方法。

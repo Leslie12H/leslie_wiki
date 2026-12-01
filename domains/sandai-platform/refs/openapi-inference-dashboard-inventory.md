@@ -19,3 +19,9 @@ links: [openapi-organization-task-volume, sandai-inference-concurrency-dashboard
 4. 规划故障检测前，先检查主 Grafana 的[告警规则](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/alerting/list)。按文件夹和 `Inference-V2-5m` 组回读终态成功率、E2E P95、积压零完成、PE 和前处理／待推理耗时等规则，单独核对阈值、评估、静默与通知送达。回读能证明规则配置，历史触发和投递需另查记录。
 
 2026-12-01 的主／美西实例目录和抽查回执在开放平台工作区 `.local/dashboard-review-20261201/{cn,us,probes}.json`。当日评审稿见 `docs/openapi-inference-dashboard-proposal-20261201.md`。重新盘点时用在线定义刷新数量、版本和告警状态。
+
+## 2026-12-01 四视角预览入口与复核
+
+**Why**　[开放平台与 Inference · 业务与技术总览](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-inference-four-views/6742a7b)已在主 Grafana 的「Sand.ai 开放平台」文件夹新增。按开放平台业务、平台技术、Inference 业务、Inference 技术四行查看客户使用、接入派发、推理交付、队列和算力。旧业务／服务看板与专题通过链接下钻。
+
+**How to apply**　读取 UID `openapi-inference-four-views` 的线上定义，对照本地 `.local/dashboard-review-20261201/four-receipt.json` 的版本、UID、所在文件夹、行序和数据面板总数。固定同一绝对时间段和数据源，按面板 ID、ref 重放各查询，对照 `four-check.json` 的起止时间、有效点、空结果和错误。面板数取发布回执，查询数取该次完整回放，当前值以在线定义为准。北京时间范围选择器控制趋势窗口。标题标有「近 24 小时」的组织和资金卡读取截至观察点的滚动快照，积分扣退各取对应结算或退款时间。Inference 的成功视频请求分钟与同批成功数结合判读，GPU 采样覆盖与同点 Ready 对照。切换范围时复核完整桶和快照新鲜度。 打开线上看板滚动到各行，对照同目录的 `four-ui.json` 与 `four-render.json`，分别检查标题是否挂载和每张数据面板是否绘出曲线或数值。

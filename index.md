@@ -1,4 +1,4 @@
-- 2026-12-01：[开放平台与 Inference 看板盘点入口](domains/sandai-platform/refs/openapi-inference-dashboard-inventory.md) — 双实例同 UID、逐面板数据源、任务时间桶、请求视频秒数和现有告警组的查证方法。
+- 2026-12-01：[开放平台与 Inference 看板盘点入口](domains/sandai-platform/refs/openapi-inference-dashboard-inventory.md) — 双实例同 UID、逐面板数据源、任务时间桶、请求视频秒数和现有告警组的查证方法。 含四视角预览正式入口、时间窗和逐查询回读。
 
 - 2026-12-01：[开放平台参考图数量面板长窗口查询](domains/sandai-platform/pitfalls/openapi-reference-image-count-slow-query.md) — 用相同绝对时间对账 Athena JSON 参考素材分桶，并验证地区筛选。
 
