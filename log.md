@@ -3801,3 +3801,5 @@
 - 2026-12-01：补充 Green 成片语音切片的细分标签、命中关键词及转写上下文查看入口。
 - 2026-12-01：记录[日报与看板的中片分档对齐](domains/sandai-platform/refs/higgsfield-sla-history.md#只向群发送每日早报)，复核 B 档逐单合并、C 的分母及云端渲染成品。
 - 2026-12-01：补充[日报机器人更换验收](domains/sandai-platform/refs/higgsfield-sla-history.md#只向群发送每日早报)，核对应用身份、测试群资格与图文回执。
+
+- 2026-12-01：新增[批量抽样导出视频案例到 Excel](domains/sandai-platform/pitfalls/openapi-video-case-xlsx-export.md)，记录组织归属回查、取样和 JSON 分段回读方法。
