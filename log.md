@@ -3775,3 +3775,5 @@
 
 - 2026-12-01：补充[区域快照过期时的逐秒回放](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#区域任务快照过期时复查全局曲线)，区分有效执行阶段计数下降、区域任务快照过期和预计并发的独立水位。
 - 2026-12-01：补充[七个完整自然日与飞书日报的核验](domains/sandai-platform/refs/higgsfield-sla-history.md#七个完整自然日与飞书日报的核验)，按北京日界核对双范围日归档、盘中受理水位及单客户日报的独立回执。
+
+- 2026-12-01：记录 LibTV 集中失败的 Athena PE 上游 RBAC 403、双区任务对账及恢复查证入口。

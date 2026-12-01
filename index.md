@@ -1,3 +1,5 @@
+- 2026-12-01：[Athena 提示词增强上游 RBAC 403](domains/sandai-platform/pitfalls/athena-reference-pe-rbac-denial.md) — 用 Zeus 组织归属、Athena 前处理与上游拒绝回执确认集中失败，并按同一增强类型复核恢复。
+
 - 2026-11-30：[Zeus 限流告警与仅含摘要的镜像溯源](domains/vidmuse/admin/pitfalls/monitoring-digest-only-zeus-revision.md) — 按 OCI 摘要类型绑定部署提交，沿 Trace 核对限流与去重影响，保留正式报告验收边界。
 
 - 2026-11-30：[Green 独立文本送审与回执核对](domains/sandai-platform/refs/green-text-direct-review.md) — 逐条审核原文、按数据 ID 核对同步回执，以及与平台生成审核的范围区别。 含生产长提示词的分段哈希关联与命中词回查。
