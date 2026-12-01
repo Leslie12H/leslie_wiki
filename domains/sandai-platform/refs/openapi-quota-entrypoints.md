@@ -2,7 +2,7 @@
 name: sandai-api-platform-openapi-quota-entrypoints
 type: reference
 created: 2026-10-26
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [sandai, openapi, quota, concurrency, testing]
 links: [sandai-api-platform-development-entrypoints, sandai-api-platform-global-acceptance-20261026]
 ---
@@ -82,3 +82,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-global-
 **Why:** 同一组织的请求限流豁免需要按生产区域读取。管理台检查的是 Redis 成员状态，OpenAPI 的 `RedisGateway.whitelistCache` 在各实例缓存名单 1 分钟。事后名单只证明读回时的成员状态。
 
 **How to apply:** 对照中央管理台 [操作审计](https://zeus-admin.sandaii.cn/audit-logs) 的站点、组织 ID 和变更时间，需 `audit.read` 权限。把变更时间与调用方的日志时区、请求主机、请求方组织和 Zeus 响应 Request ID 对齐。若调用落在写入后一分钟内，继续核对实例缓存传播。没有审计或同期回执时，结论注明最早可证实的名单快照。
+
+## 2026-12-01 组织并发额度变更历史
+
+**Why:** 组织配额一次保存同时提交 RPM 和并发覆盖值。一次成功保存可能只调整 RPM。组织并发覆盖值为 `null` 时继承站点默认，事后查询只能得到当前有效值。
+
+**How to apply:** 在[中央管理台操作审计](https://zeus-admin.sandaii.cn/audit-logs)按生产站点、组织 ID 和配额保存动作查全可见分页。仅纳入成功保存且并发字段前后确有变化的记录，按时间列出操作人和旧值、新值。核对 `expected.maxConcurrentTasks` 与 `maxConcurrentTasks`，若日志缺少字段，保留为未知。显式 `null` 标为继承；要写出当时的有效额度，需补查当时的默认值或同期回执。当前值可从组织配额详情的 `effectiveMaxConcurrentTasks` 回读。字段见 [Zeus 组织配额更新接口](https://github.com/world-sim-dev/zeus/blob/8279527645ceca1a94a13abcbe9714fd0e5b1ab1/modules/admin/src/main/java/co/sandai/zeus/admin/organization/AdminOrganizationController.java#L65-L80)。
