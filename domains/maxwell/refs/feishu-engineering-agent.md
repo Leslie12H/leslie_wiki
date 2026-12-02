@@ -146,3 +146,16 @@ links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-c
 
 - 试点项目 `~/Downloads/sandai-code/feishu-codex-agent` 由 `src/index.mjs` 启动一次 `Lark.watch`，按飞书事件的 `chat_id` 分发到该群自己的状态库和人员名单。无任务号的“为什么这么久”等追问先沿根消息、引用或话题找到原工作项，再由 `src/store.mjs` 的 `previousRequests` 限定同一工作项、同一发起人、发生于追问之前的消息。先找最近一条含任务标识的已授权请求，能唯一确定时才沿用。用跨群同号、跨话题、不同发言人和多个候选作回归。查 `src/local-tools.mjs` 与 `src/task-ledger.mjs` 的查询范围，并分别复核测试、飞书读侧、原群原话题的真实回帖。
 - 先从 Athena 任务账本匹配开放平台任务号与 Job ID，取建单、前处理、推理入队、最终开跑与完成时间。再以同一 Job 和 Celery 任务标识，在建单到完成的固定时窗内，查上海 `inference-prod` 的提示词增强、发布，以及 `athena` 的 Worker 接单、GPU 开跑、重试和完成。按 Pod 和实际尝试顺序排列。从同一次尝试的错误链区分参考素材下载 DNS 错误、产物登记 HTTP 拒绝与状态上报失败。明确哪次重试后重新计算。没有调度证据时只报两次接单之间的时间。最后核对所在入口地区 Zeus 的公开终态。保留完整扫描状态和缺失字段。飞书回复只列阶段、用时、已证实的故障类别与证据入口。[推理阶段及地区数据源](../../sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#athena-接单前与-worker-内排队) · [Grafana 任务运行看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks)
+
+## 2026-12-02 飞书富文本图片的获取与识读
+
+**Why**
+
+群消息的阅读命令会把富文本渲染成可读文本。机器人收到含图的提问、下载到附件、执行模型实际看到图片，是三个独立的事实。2026-12-02 回读一条真实 `post` 消息，原生接口返回的 `body.content` 是 JSON 字符串，`content` 与 `content_v2` 含同一个 `tag=img` 的 `image_key`。专用机器人用原消息 ID 和该 key 下载到了 JPEG，并验证了文件签名。[消息读取接口](https://open.feishu.cn/document/server-docs/im-v1/message/get) · [CLI 的渲染输出说明](https://github.com/larksuite/cli/blob/main/skills/lark-im/references/lark-im-messages-mget.md)
+
+**How to apply**
+
+- 先用获授权机器人的身份读原消息，核对消息 ID、群、撤回状态。追问所指的原图只从同话题直接回复的父消息取证。父消息早于当前历史页时，以原消息的 `parent_id` 精确补读，再核对父子关联与话题。解析原生消息结构，只认图片消息或富文本图片节点的资源 key，对 `content` 与 `content_v2` 重复出现的图片去重。以同一个消息 ID 和资源 key 下载原始字节，检查文件签名及大小。诊断只留获取结果和格式，避免在群答复、日志和知识库中复制原图、原 key 或私人链接。[飞书消息和资源接口](https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM/reference/im-v1) · [获取消息内资源](https://github.com/larksuite/cli/blob/main/skills/lark-im/references/lark-im-messages-resources-download.md)
+- 查试点 `src/adapters.mjs`、`src/message-images.mjs` 的来源校验与下载，再到商务群隔离执行器 `src/topic-codex.mjs` 核对该轮 `codex exec --image` 原生附件。若改为续跑，再单独验证 `codex exec resume --image`。用正文没有提供的可辨认图像细节复验。记录获准的回放结果和临时文件清理情况。模型识别、完成回复和原话题送达分别留证。
+
+2026-12-02 将原消息通过商务群正式入口在内存中重放，隔离模型从图片中识别出正文没有提供的接口用量与费用问题。Node 回归包含直接回复的图片已超出最近一页历史的情形。当次回放核实了原图获取和模型识读，真实群回复仍需用原话题回执核对。
