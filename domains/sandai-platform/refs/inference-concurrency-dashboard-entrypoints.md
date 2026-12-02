@@ -70,6 +70,12 @@ Worker 接单到 GPU 开跑止于 `GPU worker started inference at`。Worker 接
 
 **Why**　模型完成渲染、publisher 取得封装文件和最终发布可交付产物是三个可分别核验的事件。**How to apply**　以同一 Job ID 对齐模型完成、复用成片、缩略图登记异常栈、publisher 终态及数据库输出。此例的异常栈只定位到缩略图登记连接超时，主视频发布只有通用错误码。判断主视频在哪一跳失败，以及 GA 或 OSS 是否有故障，还需对应请求的访问记录。脱敏复核数据在 API 工作区 `.local/task-876527749168389/`。
 
+#### 产物发布与失败状态回报均被拒绝
+
+**Why:** 2026-12-01 北京时间，国内方舟兼容任务 `876536279657797` 已通过输入审核与参考素材校验。22:34:22，publisher 读到已封装 MP4。22:34:24，缩略图登记调用 Athena artifact API 返回 `403 Forbidden`。22:34:26，publisher 记录 `PUBLISH_FAILED`，回报 `failed` 状态也返回 `403 Forbidden`。Athena 任务未登记输出，Zeus 于 23:00:14 记录 `result=canceled stage=EXECUTION`。取消发起方及 403 的具体权限判定仍未核实。[Athena Job 8105526](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8105526)
+
+**How to apply:** 以 Athena Job ID 对齐本地 MP4、`create_artifact` 异常、publisher 的 `PUBLISH_FAILED` 和状态回报结果，再用 Zeus 任务 ID 回读公开终态及同秒请求 Trace。成片和后处理失败都可出现在最终被取消的任务上。失败回报被拒绝时，不用数据库的空 `failed_reason` 推断无发布错误。Zeus 取消 Trace `3fd26e1fa8d58b7e8559a41522d85970` 只有终态和请求完成日志，识别调用方需同请求的入口路由或审计记录。
+
 #### Athena 接单前与 Worker 内排队
 
 2026-11-23 查证 [06 的两层排队](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency/06-e5b9b6-e58f91-e8b584-e6ba90-e7aea1-e79086)。Athena 队列从切片就绪到 Worker 接单。Worker 内排队从同一 Job 的 `task started, running tasks` 到 GPU 实际开跑。对长等待从 [Athena Worker 日志](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 回查同 Pod 的前单 GPU 开始和 `Step5: Post Process Done`，用前单模型结束而非前单上报给交接对时。在 S5000 和 5090 的同次长尾抽查均出现接单时 `running tasks: 2`、前单覆盖几乎全部等待的情形。用同 Pod 的忙碌区间解释接单后长尾。判断派发是否有空闲目标还需要当时的可调度槽位和路由记录。
