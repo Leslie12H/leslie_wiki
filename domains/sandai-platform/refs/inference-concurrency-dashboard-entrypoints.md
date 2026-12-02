@@ -72,7 +72,7 @@ Worker 接单到 GPU 开跑止于 `GPU worker started inference at`。Worker 接
 
 #### 核对主视频发布 DNS 失败是否告警
 
-**Why**　2026-12-02 北京时间，京东大同的 [Job 8347295](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8347295) 与京东怀来的 [Job 8357423](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8357423) 在 GPU 完成后发布主视频时解析 Athena 域名失败。两单约 64 秒后换 Worker 接单，最终都成功。11:59:14 送达的[推理运维 P1](https://applink.feishu.cn/client/chat/open?openChatId=oc_8baec17ece7a9ebceffa89517b3a5b25&position=57323) 按上一完整分钟全局成功产量触发，早于第二单 11:59:22 的报错。时间邻近本身无法证明告警捕获了该次发布失败。
+**Why**　2026-12-02 北京时间，京东大同的 [Job 8347295](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8347295) 与京东怀来的 [Job 8357423](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8357423) 首轮 GPU 已完成，随后出现两次不同的登记异常。大同首见缩略图报错于 11:41:53，主视频发布失败于 11:42:55.847，新 Worker 于 11:42:58.382 实际开跑 GPU。怀来的三个对应时点分别为 11:59:22、12:00:25.381、12:00:27.399。两单的主视频登记均因解析 Athena 域名失败，随后在新 Worker 重算并成功。11:59:14 送达的[推理运维 P1](https://applink.feishu.cn/client/chat/open?openChatId=oc_8baec17ece7a9ebceffa89517b3a5b25&position=57323) 按上一完整分钟全局成功产量触发，早于第二单的缩略图与主视频报错。时间邻近本身无法证明告警捕获了该次发布失败。
 
 **How to apply**　在 [Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 按 Job、尝试时刻与 Worker 对齐主视频发布栈、DNS 异常和下一次 GPU 开跑，单列仅缩略图报错。用 Job 详情回读最终交付。在 [Grafana 规则](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/alerting/list) 查数据源、聚合键和状态历史，在 [SLS 原生告警中心](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/alertcenter?tab=alert_center&slsRegion=cn-shanghai) 核对规则实际读取的 logstore，再以运维群收到的卡片确认通知内容与送达时间。
 

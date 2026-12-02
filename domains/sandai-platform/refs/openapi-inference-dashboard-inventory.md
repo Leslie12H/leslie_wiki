@@ -56,3 +56,9 @@ links: [openapi-organization-task-volume, sandai-inference-concurrency-dashboard
 1. 在 Inference 业务板选择双区开放平台项目，以北京时间取左闭右开区间 `[22:22, 22:27)`。在 Athena PostgreSQL 的 `public.jobs` 按 Job 主键计数，项目取 `magi-prod-cn`、`magi-prod-global`，模型沿用回放中的非空、非 CI 筛选。受理按 `created_at`，成功交付按 `status=succeeded` 的 `completed_at`，各自落入五个自然分钟。国内、海外按项目拆分。逐分钟值、原查窗和筛选条件见开放平台工作区 `.local/dashboard-actionable-20261202/minute-cohort.json`。
 2. 严格成功率的分子为成功数，分母为有 `completed_at` 的成功与失败数，取消和过期另计。分母为零显示「无可确认终态样本」。回放另列缺失 `completed_at` 的失败 Job，按 `updated_at` 估算归桶，建单回看上限见回执，加入这些失败后的分母须标「估算」。缺失完成时间的成功 Job 也单查，在回执中保留为独立字段。
 3. 平台业务板的 `rate(counter[5m]) × 60` 表示过去五分钟平均每分钟速率。逐桶回放应使用事件时间与完整自然分钟边界。查询成功、桶已结束、源数据已覆盖该分钟时才可补零，将源数据确认完整的最后一分钟标为水位，迟到或缺采集时留空。水位展示的设计与现网可见字段在评审稿中分开核对。
+
+## 每周线上问题与分钟级观测
+
+**Why**　2026-11-26 至 2026-12-02 的生产复盘显示，任务最终成功时可能已重跑整段 GPU；审核系统也可能在没有给出任何内容判定时使任务失败。只看业务终态会遗漏前者，按审核阶段统一豁免会遗漏后者。
+
+**How to apply**　按[当周复盘与观测清单](https://j0yswlgboxz.feishu.cn/docx/HXrSdNmgjobcBExy2dLceZhAnRg)回查有证据的事件窗口、原因和对应看板。需要归因发布失败时，从[主视频发布失败 Job](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inf-stages-preview-v1/64c4928?viewPanel=28)到[换 Worker 后实际重跑 GPU](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inf-stages-preview-v1/64c4928?viewPanel=29)，按首轮执行组查看[逐 Job 明细与原始异常](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inf-stages-preview-v1/64c4928?viewPanel=31)。审核按已取得明确的策略拒绝、服务技术错误和原因未明拆分，对照 Zeus 的首次公开终态与 Athena 的供应商决策，再判断系统指标是否豁免。
