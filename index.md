@@ -1,3 +1,5 @@
+- 2026-12-02：[协调器接收循环刷屏与任务影响](domains/sandai-platform/pitfalls/inference-recv-loop-log-volume.md) — 按 Pod 和日志签名核对重复打印，关联 Job 终态和跨 Worker 重跑证据。
+
 - 2026-12-02：[推理中台 Agent 数据网关 CLI 接入](domains/sandai-platform/refs/inference-data-gateway-cli.md) — 安装、一次性令牌恢复、上海网关身份与目标数据源权限核对。
 
 - 2026-12-02：[参考 WAV 的接近 2 GiB 长度占位](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#参考-wav-的接近-2-gib-长度占位) — 对照实际块长度与 FFmpeg 严格解码，覆盖接近 2 GiB 的占位值。
