@@ -267,6 +267,12 @@ A/B 当前分位超线时，可以先算固定批次还有多少任务来得及�
 
 比较保留或剔除 LibTV 的情景时，先按地区核实组织别名。逐分钟以双区全平台在途为起点，保留情景取原值，剔除情景只减去当分钟 LibTV 在途，两者均保留 Higgsfield 自身在途。逐分钟计算余量和客户可达上限，再取最低值，以保留各客户峰值错开的影响。组织 Top 排名缺失的分钟须用受理和首次公开终态回补，无法核实则标为缺测。组织配额须另查有效配置，实际占槽以调度 Redis 的组织集合大小为准，并注明时刻。[组织任务量看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-org-task-volume) · [双区在途与组织排名](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency)
 
+### 按完整跨夜时段规划 Higgsfield 并发
+
+**Why**　2026-12-02 核对轮班放量时，晚间高在途可能包括故障期间积压的旧单。将不同夜晚的前后半段拼接，会掩盖同一夜里的负载变化。
+
+**How to apply**　以北京时间班次起止建立左闭右开的区间，跨零点的班次保留完整日期。逐分钟对齐连续多天同一班次的等效机器和其他客户在途，单列故障积压窗口，正在进行的班次标明截止时刻。每分钟从同刻全池规划容量扣除其他客户在途，取班内最低余量作为该班 Higgsfield 总目标的容量约束，再按实测 SLA 核验。换班时若 Higgsfield 已有在途高于新目标，暂停补单，让存量任务自然完成，低于目标后再补单。[共享池等效容量](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor?viewPanel=62) · [双区公开在途与排队](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency)
+
 ### 按客户受理时的在途并发复核 SLA
 
 **Why**　2026-12-02 复核高并发记录时，客户的公开在途量同时包含新受理和事故积压。受理时面对的负载、成功成片所属时长档和端到端耗时需要逐笔对应，才能判断高负载时段有哪些分位超线。

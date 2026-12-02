@@ -3916,3 +3916,4 @@
 - 2026-12-02 ingest: higgsfield-sla-history（补充固定峰值供给与分时实际就绪两种情景的分母口径）。
 - 2026-12-02 ingest: higgsfield-sla-history（补充逐分钟保留或剔除 LibTV 的两种情景、组织排名缺测与实际持槽核验）。
 - 2026-12-02 ingest: higgsfield-sla-history（补充按客户受理时的并发档核验时延、比较两种长片分档及区分事故样本和自然日判定）。
+- 2026-12-02 ingest: higgsfield-sla-history（补充完整跨夜班次回放、故障积压和换班时已有在途超目标的处理）。
