@@ -42,3 +42,9 @@ links: [sandai-api-platform-v2-input-validation-entrypoints, sandai-playground-a
 **Why**　Zeus 的组织模型覆盖和 Athena 的参考 PE 准入是两层控制。Athena 的数量校验只在命中参考 PE 路由且开启增强时执行。2026-12-02 的 20 图出片用例关闭了 PE，因此不能证明参考 PE 的上限。
 
 **How to apply**　用上海生产 `inference-prod` 的 API 和前处理镜像核对源码版本，再在 [ACK 配置项详情](https://cs.console.aliyun.com/#/next/clusters/c9838d6fa878b43c59a6d37586f0c0747/configmaps/inference-prod/inference-api-service-config-v2?region=cn-shanghai&ns=inference-prod) 查 `REFERENCE_*_COUNT_LIMIT`。2026-12-02 查询到的镜像仍是 `prod-all-20261130-150241`，配置项未发现这四个字段的覆盖，按[生产版本默认值](https://github.com/world-sim-dev/athena-admin/blob/713aefcd4abb79fef77fafe0f9214ceb5b63628b/ApiService/config.py#L97-L101)及[参考 PE 校验入口](https://github.com/world-sim-dev/athena-admin/blob/713aefcd4abb79fef77fafe0f9214ceb5b63628b/ApiService/validators/reference.py#L60-L93)判断。新版默认值及版本变化回查 [Athena PR #894](https://github.com/world-sim-dev/athena-admin/pull/894)，合入并不等于现网生效。
+
+## 用默认 PE 请求验证组织提额
+
+**Why**　在线推理执行器的容量和参考 PE 的创建校验分别生效。只观察推理完成的参考数无法判断是否经过参考 PE。
+
+**How to apply**　核对 [生产模型目录](https://platform.sandai.cn/api/v1/platform/models)的 `enhancePrompt.default`，并按任务读 `jobs.options.promptEnhancement`、增强类型和参考准备状态。2026-12-02 模型目录显示 `magi-2` 默认启用 PE，已知 20 图成功样本实际是 `promptEnhancement=false`。如果承诺组织额度适用于默认调用，需覆盖开启且命中参考 PE 路由的端到端样本；该层变动从 [#894](https://github.com/world-sim-dev/athena-admin/pull/894) 回查 ConfigMap 支持与发布方式。
