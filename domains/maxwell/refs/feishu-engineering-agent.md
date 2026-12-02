@@ -121,3 +121,9 @@ links: [maxwell, sandai-api-platform-development-entrypoints]
 2026-12-02 本地验收使用模拟飞书输入，真实 Codex 首轮和同会话追问均完成。11 个 Node 测试和 6 个 Python 测试通过。诊断包的合成任务 `task-example-001` 对应 `job-example-001`，端到端 20 秒。飞书真实收件需在指定群用真实提及核对，生产 SLS 需按授权数据源回查。机器重启和图形会话重登后，按 README 的 `local:status` 与本机日志检查实际监听状态。
 
 2026-12-02 的启动核验中，launchd 登记后以 78 退出，原因待查。随后使用当前登录用户的后台进程，启动命令退出后独立复查，进程仍在且飞书长连接已报告就绪。启动、查状态、停止分别用 `pnpm run local:up`、`pnpm run local:status` 和 `pnpm run local:down`。本次启动验收覆盖事件连接，真人在群里只提及本人和生产 SLS 查询仍待分别复核。
+
+## 2026-12-02 本机构型与额度的核验
+
+从试点 `src/adapters.mjs` 的 `codexOptions` 和 `Codex.run` 查实际启动参数。只读预览传入 `--ignore-user-config`，未传 `--model`。子进程环境白名单未透传 API Key。要确认某轮实际使用的模型，按试点工作目录（cwd）、Thread 和对应轮次定位本机 Codex 记录，读取该轮 `turn_context.model`。要辨别额度归属，核对同一轮用量事件的 `rate_limits.plan_type` 与 `limit_id`，区分登录账号权益与 API 项目计费。若事件缺少这些字段，保留未知。[Codex 登录方式](https://developers.openai.com/codex/auth)
+
+核算前先查 `src/agent.mjs` 的执行顺序。明确的单任务日志请求由 `localTools.diagnose` 优先处理，返回确定性结果后本轮直接结束。这条路径无需模型调用。普通问答走 `codex.run`，再按对应轮次查用量。
