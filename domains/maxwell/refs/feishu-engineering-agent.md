@@ -189,3 +189,9 @@ links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-c
 2026-12-02，真实请求以数字任务号开头并问“审核失败是什么”。原输入识别要求任务号旁边出现特定词序，消息因而走到了话题问答。查 `src/request-identifiers.mjs` 的完整编号提取。在同一类任务问题中覆盖任务号在句首、句尾和括号内，复验金额、手机号、时间以及多个候选的处理。
 
 把平台 Task ID 与 Athena Job 关联后，用 Job 主键查 `job_moderation`。根据失败阶段选择 `input_review` 或 `output_review`，以失败项索引核对素材类型、决策和风险等级，区分策略拒绝和审核服务错误。任务失败时 Athena 可能只写更新时间，需要从该时间附近用任务 ID 复核 Zeus 的实际终态。原审核问题与此前成功重试任务均已重放查证，群答复使用固定摘要字段。[审核来源与证据边界](../../sandai-platform/refs/moderation-failure-census-entrypoints.md)
+
+### 内部群由模型选择生产查单工具
+
+2026-12-02，内部群有明确的生产查询授权后，由模型读当前消息、直接回复、同话题历史和图片，自行决定是否调用查询。重复扩充问法清单曾漏掉无编号的引用追问和编号后紧跟审核问题。服务端按群决定是否给模型提供查单工具，工具只收完整数字 Task ID，并返回固定只读诊断的摘要。
+
+查本地试点的 `src/index.mjs`、`src/topic-codex.mjs` 和 `src/task-lookup-mcp.mjs`。验证要看到真实模型调用和查询结果。仅成功列出工具不足以证明能执行。该版 Codex 的工具路由依赖默认开启的 Code Mode host，关闭通用 Code Mode 以及文件、Shell 和其他 MCP 能力。只对已授权的单个只读查询工具配置自动批准。实测重放审核问题、原话题无编号追问、附图商务问答。分别核对数据库摘要和图片可见问题的来源。[OpenAI 工具配置源码](https://github.com/openai/codex/blob/main/codex-rs/codex-mcp/src/server.rs)
