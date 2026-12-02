@@ -201,3 +201,9 @@ links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-c
 2026-12-02，内部群的截图问答能读出视频链接有效期争议，但工具列表当时只有按任务号查生产，未能核对接口实现。给模型追加只读源码工具后，用原图重放，模型自主查到 Zeus 查询实现、有效期和代码行链接。原有生产任务查单同时复验。
 
 从 `src/platform-source.mjs` 查授权范围和版本。工具只读本机 Zeus 检出已拉取的 `origin/dev`，一轮使用同一提交。核对生成结果时沿原生 `GenerationQueryService` 查签发请求和返回的实际到期字段，再看 Ark Controller 是否复用，最后比对公开文档。CDN 地址格式本身无法确认具体签发入口。知识库和回复只保留出处，去掉截图里的签名参数。[原生 API 参考](https://platform.sandai.cn/docs/api-reference/) · [方舟兼容](https://platform.sandai.cn/docs/ark-generations/)
+
+### 话题追问保留原图与核对工具回执
+
+2026-12-02，同话题的追问收到并回帖，但只看到原图占位符。实时事件有根消息与父消息 ID，批量读消息的渲染结果可能省略这两项。沿 `src/adapters.mjs` 核对同群、同话题、时间和发言人，再从话题列表恢复原图及字节。不依赖模型从占位符推断图片内容。
+
+同日复盘了素材写法和计费问题。读到截图或一次代码检索返回并不代表答完。内部群可以由模型组合源码、任务账本与已发布官方文档；还有可查来源或准备向用户索要信息时，核对并补做一次。每条模型处理通过消息 ID 记录所调用工具及结果状态。复验包含真实无图追问获取原图、代码确认有效期，以及 code/公开价格/用量入口联合回答计费问题。原始附件、签名和模型对话无需写入本记录。[公开 API 文档](https://platform.sandai.cn/docs/)
