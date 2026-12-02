@@ -36,3 +36,13 @@ links: [openapi-organization-task-volume, sandai-inference-concurrency-dashboard
 2. 在 `Inference-V2-1m` 核对复合成功产出规则和独立零成功规则的启停及适用范围，在 `Inference-V2-5m` 核对端到端耗时、PE、预处理与待推理阶段耗时。以各规则的表达式和评估周期为准。通知送达和恢复要查对应触发记录。本次核对位置为开放平台工作区 `.local/inference-production-plan-20261202/grafana.json`、`alert-rule-details.json`。
 3. 从历史故障报告的项目范围开始，分别验证推理任务终态、人工恢复结果和上游回调。本轮运行方案保存在开放平台工作区 `docs/production-inference-change-alert-plan-20261202.md`，为待评审草案，所提流程与规则调整尚未实施。[推理中台故障报告](https://j0yswlgboxz.feishu.cn/wiki/TuOvwpAgSikPBLkWllAcAfCpnsf)
 4. 跨团队评审时，用总表核对 15 个链路模块的上下游和交接点，逐项认领主备负责人，再评审相关变更步骤、告警条件与升级路径。人员与决定以评审稿的最新记录为准。[线上推理链路、变更 SOP 与告警方案｜跨团队评审稿](https://j0yswlgboxz.feishu.cn/docx/QxxidkGy9oeacOxFvBrc21CqnBd)
+
+## 2026-12-02 五张独立预览看板
+
+**Why**　同一批任务可先在 Athena 结束，稍后才由 Zeus 对客户公开终态。分别核对客户交付、推理执行和现金充值时，从对应入口开始。[开放平台业务](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-business-preview-v1/001bcc8) · [开放平台技术](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-stages-preview-v1/6f7cf16) · [Inference 业务](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inf-business-preview-v1/53eeac2) · [Inference 技术](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inf-stages-preview-v1/64c4928) · [营收](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-revenue-preview-v1/123ec49)
+
+**How to apply**
+
+1. 平台成功率按首次公开终态计，分母含成功、失败、取消。Inference 成功率取成功 Job ÷（成功＋失败），分母排除取消、过期和在途。按创建批次比较时对齐任务年龄。Athena 在途卡和技术板首行都只统计近 24 小时建单且仍 pending/running 的 Job，七个阶段互斥，证据不足单列。全历史非终态曾超过保护性查询上限，更早未决另查。Job 更新时间只说明记录写入。
+2. 外部供应商图只覆盖留有供应商 Job ID、尝试历史或尝试计数的记录，空窗要复核识别范围。营收板按原币显示充值入账毛额，任务积分扣退另计。净收入仍待对齐现金退款与履约确认。
+3. 在开放平台工作区 `.local/dashboard-split-20261202/`，按板名匹配 `receipt-*.json` 和 `checks-*.json`，核对 UID、文件夹、回读版本、固定时间窗、错误及空结果，再对照 `ui-state.json` 和截图检查页面。逐区切换时确认数据源与图例，保留没有供应商样本的窗口。
