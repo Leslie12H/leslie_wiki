@@ -8,9 +8,9 @@
 
 - 2026-12-01：[Monitoring Agent 模型目录不可用](domains/vidmuse/admin/pitfalls/monitoring-model-catalog-unavailable.md) — 飞书通用错误码、原 Run 重试耗尽与 Maxwell Worker 日志回查。
 
-- 2026-12-02：[参考 WAV 长度占位导致严格解码失败](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#参考-wav-长度占位导致严格解码失败) — 以文件头修正前后同一份 PCM 的严格解码结果核对原因。
+- 2026-12-02：[参考 WAV 长度占位导致严格解码失败](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#参考-wav-长度占位导致严格解码失败) — 以文件头修正前后同一份 PCM 的严格解码结果核对原因。 附入站字节与上游产物归属的核验。
 
-- 2026-12-02：[Athena 参考提示词增强的空文本与纯标点输出](domains/sandai-platform/pitfalls/athena-reference-pe-empty-output.md) — 关联上游返回、渲染摘要与实际派发片段，区分前处理失败和生成偏题。
+- 2026-12-02：[Athena 参考提示词增强的空文本与纯标点输出](domains/sandai-platform/pitfalls/athena-reference-pe-empty-output.md) — 关联上游返回、渲染摘要与实际派发片段，区分前处理失败和生成偏题。 附模型请求与响应 ID 的来源。
 
 - 2026-12-01：[Athena 提示词增强上游 RBAC 403](domains/sandai-platform/pitfalls/athena-reference-pe-rbac-denial.md) — 用 Zeus 组织归属、Athena 前处理与上游拒绝回执确认集中失败，并按同一增强类型复核恢复。
 

@@ -250,6 +250,8 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 **How to apply**　先按任务 ID 核对原始错误，再比对两次提交的素材哈希、RIFF 与 data 实际边界。在副本上仅回填这两个长度，并校验 PCM 字节逐一相同。此例修正后通过相同的严格解码，343296 个采样点除以 44100 Hz 得到 7.78449 秒，确认故障来自容器头。可请调用方先将 WAV 写到可回填头信息的文件，写完关闭，再上传最终文件。
 
+追溯异常头的来源时，先以美西 ACK 的容器镜像指标核对事发时实际镜像。2026-12-02 北京时间 10:13:30–10:17:30 的 15 秒采样指向 Zeus `b3f8cd35`。沿[方舟素材入站](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/openapi/src/main/java/co/sandai/zeus/openapi/compatible/ark/ArkGenerationRequest.java)区分 Base64 解包装与 HTTPS 取件，再看[原字节写出](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/infra/src/main/java/co/sandai/zeus/infra/infer/ArtifactClient.java#L149-L179)和 [WAV 元数据检查](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/domain/src/main/java/co/sandai/zeus/domain/asset/service/ReferenceMetadata.java#L134-L165)。存储原件的哈希和文件头可证明入库内容。判断是哪个编码器写出占位值，需与上游导出文件或入站原文比对。
+
 #### E2E 趋势切换时间范围后的样本截断
 
 2026-11-25 在 [06 的成功任务 E2E 趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107) 复现同一时间点缩短所选范围后 P95 偏低。面板 107 的描述按公开成功时间做固定 30 分钟滚动统计，但 SQL 先将 `created_at` 限制在看板选择区间，且 SLS 查询外层范围随时间选择器缩短。短窗会过滤区间前建单但区间内完成的任务，慢任务优先被排除。
