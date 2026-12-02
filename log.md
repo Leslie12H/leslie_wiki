@@ -3837,3 +3837,5 @@
 - 2026-12-01 补充 [Magi-2 故障起点的分钟回放](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#按分钟确定故障起点)，沿同一任务区分早期可恢复超时、发布失败和全局在途变化。
 - 2026-12-01 登记 [生产集群一分钟零成功报警](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#生产集群一分钟零成功报警) 的 Grafana 规则、通知分组与资源组维护入口，并核验带两组名称的正式飞书回执。
 - 2026-12-02 00:13（北京时间）按用户要求临时暂停[生产集群一分钟零成功 P0](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#生产集群一分钟零成功报警)，记录低并发下的触发原因和规则暂停状态回读。
+
+- 2026-12-02：记录参考提示词增强返回空文本被拒和纯标点通过校验的两个案例及判别方法。
