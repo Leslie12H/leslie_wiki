@@ -48,3 +48,11 @@ links: [sandai-api-platform-v2-input-validation-entrypoints, sandai-playground-a
 **Why**　在线推理执行器的容量和参考 PE 的创建校验分别生效。只观察推理完成的参考数无法判断是否经过参考 PE。
 
 **How to apply**　核对 [生产模型目录](https://platform.sandai.cn/api/v1/platform/models)的 `enhancePrompt.default`，并按任务读 `jobs.options.promptEnhancement`、增强类型和参考准备状态。2026-12-02 模型目录显示 `magi-2` 默认启用 PE，已知 20 图成功样本实际是 `promptEnhancement=false`。如果承诺组织额度适用于默认调用，需覆盖开启且命中参考 PE 路由的端到端样本；该层变动从 [#894](https://github.com/world-sim-dev/athena-admin/pull/894) 回查 ConfigMap 支持与发布方式。
+
+## 上海生产 20 参考图开启 PE 与批量保存复测
+
+**Why**　组织提额是否能到达最终产物，需要验证参考 PE、推理、审核和交付。管理端多字段保存曾在操作审计阶段返回 HTTP 503，需要用同组字段复测写入与模型目录传播。
+
+**How to apply**　在指定测试组织读取完整基线，带 `expected` 写入覆盖。提交 `enhancePrompt=true` 的 20 个不同参考图，按 Job 核对参考准备状态、推理结果和审核终态，完整解码交付 MP4。批量保存分别用全部 13 项、视频 5 项、音频 5 项单次提交，每组独立核对后台 GET、账号模型目录、恢复后的两个读回。当前 PE 上限以 ACK ConfigMap 的 `REFERENCE_*_COUNT_LIMIT` 和实际边界测试为准。 [ACK 配置项详情](https://cs.console.aliyun.com/#/next/clusters/c9838d6fa878b43c59a6d37586f0c0747/configmaps/inference-prod/inference-api-service-config-v2?region=cn-shanghai&ns=inference-prod)
+
+2026-12-02 上海生产，任务 `876824865377541` 的 20 张参考图完成 PE、推理、审核及 MP4 解码。三组批量保存均 HTTP 200，管理端与账号模型目录逐项一致，测试覆盖恢复。执行和恢复回执位于 API 工作区 `.local/api-reference-image-pe-retest-20261202/`。 [Athena Job 8517581](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8517581)
