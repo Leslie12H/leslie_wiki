@@ -14,3 +14,11 @@ links: [sandai-api-platform-v2-input-validation-entrypoints, sandai-playground-a
 **How to apply**　沿 [Zeus PR #544](https://github.com/world-sim-dev/zeus/pull/544) 核对管理端的默认、覆盖和生效值，重点查看 `reference.image.maxCount`。按同一区域的登录 profile 确认组织，读取模型目录的对应素材计数，再用同组织 API Key 发送已知有效的合成素材边界请求。先测旧上限加一，一旦受理就按 Task ID 对齐 Athena Job 和原始参考图数量，再查终态。后台无权读取时，将线上生效值与配置是否已保存分别说明。用完临时 Key 后核对停用状态。
 
 2026-12-02 的国内生产例证在 API 工作区 `.local/api-reference-image-policy-20261202/`，包含账号模型目录和原生创建接口的脱敏回执。
+
+## 数量、单文件大小与成片分别验收
+
+**Why**　同一模型的素材数量和单文件字节数是独立字段。模型感知的上传、通用上传、客户端前置校验及 Athena 审核有各自的输入条件。配置回读或建单成功只证明相应阶段可用。
+
+**How to apply**　在有授权的测试组织读取完整 `overrides`，带 `expected` 更新单项，等待配置传播后以同一素材比较前后结果。大小验证选择位于旧、新上限之间的单张图，并并列验证带模型的上传和后续生成。在恢复点比对管理端覆盖和账号模型目录。输入审核失败时用 Athena 的失败素材位置与审核供应商回执核对。[图片审核接口文档](https://www.alibabacloud.com/help/zh/content-moderation/latest/image-review-enhanced-api)
+
+- 2026-12-02 国内生产的数量边界、同一 PNG 的上传对照、两笔任务终态及回滚回执保存在 API 工作区 `.local/api-reference-image-policy-override-20261202/`。数量样本成功出片，数量与大小组合样本已入 Athena，超出原上限的参考图在输入审核阶段报错。
