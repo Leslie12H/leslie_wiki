@@ -119,3 +119,5 @@ links: [maxwell, sandai-api-platform-development-entrypoints]
 从项目 README 和 `package.json` 查 `pnpm run demo:local`、`pnpm run start:local --check` 和 `pnpm run start:local`。预览强制只读，独立保存话题状态，结果留在本机。明确的单个 Task ID 或 Trace ID 走 `src/local-tools.mjs`。该工具可查询服务端指定的脱敏导出，也可配置限定日志范围的 SLS 工具用数字 Task ID 核对 Zeus 派发记录及关联 Athena Job。具体启用的数据源从本机私有配置核验。查询和交付只使用所需的结构化证据。
 
 2026-12-02 本地验收使用模拟飞书输入，真实 Codex 首轮和同会话追问均完成。11 个 Node 测试和 6 个 Python 测试通过。诊断包的合成任务 `task-example-001` 对应 `job-example-001`，端到端 20 秒。飞书真实收件需在指定群用真实提及核对，生产 SLS 需按授权数据源回查。机器重启和图形会话重登后，按 README 的 `local:status` 与本机日志检查实际监听状态。
+
+2026-12-02 的启动核验中，launchd 登记后以 78 退出，原因待查。随后使用当前登录用户的后台进程，启动命令退出后独立复查，进程仍在且飞书长连接已报告就绪。启动、查状态、停止分别用 `pnpm run local:up`、`pnpm run local:status` 和 `pnpm run local:down`。本次启动验收覆盖事件连接，真人在群里只提及本人和生产 SLS 查询仍待分别复核。
