@@ -264,3 +264,5 @@ A/B 当前分位超线时，可以先算固定批次还有多少任务来得及�
 同刻核对应使用每 15 分钟的完整心跳与当分钟双区在途。若按分钟回放，中间分钟沿用最近一次完整心跳，并标明持前假设。核算物理 GPU 利用率时按上报设备数加权，披露 Ready 中的遥测覆盖；单列尚无折算系数的资源组与 Ready 数。等效容量占用率可另以双区公开在途除以全池规划并发计算。[推理并发看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency)
 
 若用户指定峰值供给，另按该固定供给逐分钟测算。2026-12-02 的情景取 2,679 套等效 5090，分母固定为该数乘以 1.4，每分钟仅更新双区在途与其他客户占用。报告中注明峰值供给能维持时的客户上限；若要回答当时就绪资源能承载多少，分母改用同刻心跳的等效数量。物理 GPU 利用率始终查设备遥测。[共享池历史等效 5090](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor?viewPanel=62)
+
+比较保留或剔除 LibTV 的情景时，先按地区核实组织别名。逐分钟以双区全平台在途为起点，保留情景取原值，剔除情景只减去当分钟 LibTV 在途，两者均保留 Higgsfield 自身在途。逐分钟计算余量和客户可达上限，再取最低值，以保留各客户峰值错开的影响。组织 Top 排名缺失的分钟须用受理和首次公开终态回补，无法核实则标为缺测。组织配额须另查有效配置，实际占槽以调度 Redis 的组织集合大小为准，并注明时刻。[组织任务量看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-org-task-volume) · [双区在途与组织排名](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency)

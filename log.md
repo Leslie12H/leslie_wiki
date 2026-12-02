@@ -3914,3 +3914,4 @@
 - 2026-12-02 ingest: inference-recv-loop-log-volume（补充生产协调器文件描述符耗尽的日志指针、任务归因和分钟速率判断）。
 - 2026-12-02 ingest: higgsfield-sla-history（补充等效 5090 规划系数、双区同时在途与单客户放量余量的复算口径）。
 - 2026-12-02 ingest: higgsfield-sla-history（补充固定峰值供给与分时实际就绪两种情景的分母口径）。
+- 2026-12-02 ingest: higgsfield-sla-history（补充逐分钟保留或剔除 LibTV 的两种情景、组织排名缺测与实际持槽核验）。
