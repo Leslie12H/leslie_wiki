@@ -2,7 +2,7 @@
 name: vidmuse-playground-oss-entrypoints
 type: reference
 created: 2026-11-18
-updated: 2026-11-18
+updated: 2026-12-02
 tags: [sisyphus, vidmuse, oss, deployment]
 links: [sisyphus, vidmuse-admin]
 ---
@@ -24,3 +24,11 @@ links: [sisyphus, vidmuse-admin]
 更新 Sisyphus 时应核对 `.github/workflows/release.yml` 和 `.github/workflows/deploy-existing.yml` 中引用的 GitHub Actions Secrets，并确认 repo 与 environment 的实际存放层级。发布脚本会重新写入集群 Secret，因此凭证同步同时覆盖 GitHub 来源与上线配置。2026-11-18 的更新使用已经校验过的候选，更新 GitHub 仓库级 Secrets 和集群 OSS Secret，回读后使用 Sisyphus 自身的 OSS 前缀验证。
 
 API 和 Worker 将 Secret 注入进程环境，变更后需替换两者 Pod。API 可滚动更新，单副本 Worker 使用 Recreate 策略。更新后核对新 Pod 的就绪状态、进程实际使用的凭证以及 OSS 请求结果。本次 API 两个副本和 Worker 一个副本均就绪，进程内凭证与更新后的 Secret 一致，按 Sisyphus 前缀进行只读访问均返回 `200`。已经启动且以环境变量注入凭证的 Runner 不会自动刷新凭证。
+
+## 2026-12-02 pytest 全通过后产物上传被拒绝
+
+**Why：** `online / ui-full` 的告警显示失败且用例计数为零。Runner 已完成 44 条用例并生成 JUnit 和 HTML。第一次 OSS `PutObject` 返回 `403 InvalidAccessKeyId`，响应明确指向 AccessKey 停用，RAM 控制台也确认该 Key 已禁用。容器因上传异常退出，平台没有拿到可导入的结果。
+
+**How to apply：** 先把 Sisyphus 的日志尾部与 ACK Pod 的容器原始日志对齐，核对 pytest 汇总、报告生成、首个上传请求和 OSS 错误码。只按脱敏标识核对 RAM 主体与 Key 状态。轮换应同步发布工作流实际读取的 GitHub Actions 密钥层级和集群 Secret。确认新 Pod 使用新配置后，重试同一 Run，验收 JUnit 入库、用例计数、产物读取和最终状态。权限范围对照现行 bucket 前缀及生产消费者的读、写、删除和元数据调用。
+
+证据入口：[Run 原始 Attempt](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261202-0004?attempt=1&section=logs) · [ACK Runner 容器日志](https://cs.console.aliyun.com/#/k8s/cluster/c8537cc4bdbe246968912d1aaefa38832/v2/workload/pod/sisyphus/sisyphus-run-20261202-0004-1-4md6s/log?type=pod&region=ap-southeast-1&ns=sisyphus)。
