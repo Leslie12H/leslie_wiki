@@ -195,3 +195,9 @@ links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-c
 2026-12-02，内部群有明确的生产查询授权后，由模型读当前消息、直接回复、同话题历史和图片，自行决定是否调用查询。重复扩充问法清单曾漏掉无编号的引用追问和编号后紧跟审核问题。服务端按群决定是否给模型提供查单工具，工具只收完整数字 Task ID，并返回固定只读诊断的摘要。
 
 查本地试点的 `src/index.mjs`、`src/topic-codex.mjs` 和 `src/task-lookup-mcp.mjs`。验证要看到真实模型调用和查询结果。仅成功列出工具不足以证明能执行。该版 Codex 的工具路由依赖默认开启的 Code Mode host，关闭通用 Code Mode 以及文件、Shell 和其他 MCP 能力。只对已授权的单个只读查询工具配置自动批准。实测重放审核问题、原话题无编号追问、附图商务问答。分别核对数据库摘要和图片可见问题的来源。[OpenAI 工具配置源码](https://github.com/openai/codex/blob/main/codex-rs/codex-mcp/src/server.rs)
+
+### 内部群用源码核实开放平台行为
+
+2026-12-02，内部群的截图问答能读出视频链接有效期争议，但工具列表当时只有按任务号查生产，未能核对接口实现。给模型追加只读源码工具后，用原图重放，模型自主查到 Zeus 查询实现、有效期和代码行链接。原有生产任务查单同时复验。
+
+从 `src/platform-source.mjs` 查授权范围和版本。工具只读本机 Zeus 检出已拉取的 `origin/dev`，一轮使用同一提交。核对生成结果时沿原生 `GenerationQueryService` 查签发请求和返回的实际到期字段，再看 Ark Controller 是否复用，最后比对公开文档。CDN 地址格式本身无法确认具体签发入口。知识库和回复只保留出处，去掉截图里的签名参数。[原生 API 参考](https://platform.sandai.cn/docs/api-reference/) · [方舟兼容](https://platform.sandai.cn/docs/ark-generations/)
