@@ -3885,3 +3885,5 @@
 - 2026-12-02：补录[双区 Athena 自然分钟回放](domains/sandai-platform/refs/openapi-inference-dashboard-inventory.md#2026-12-01-双区-athena-自然分钟回放)的事件时间、分母、数据水位与五分钟平均速率的判读。
 
 - 2026-12-02：补录 Athena publisher 与失败状态回报同时被拒绝时的逐任务交付核查。
+
+- 2026-12-02：补录两单主视频登记 DNS 失败、跨 Worker 重跑与同分钟全局产量告警的对账入口。

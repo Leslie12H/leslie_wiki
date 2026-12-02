@@ -1,3 +1,5 @@
+- 2026-12-02：[核对主视频发布 DNS 失败是否告警](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#核对主视频发布-dns-失败是否告警) — 对齐 Worker 尝试、成功终态与运维群实际收到的产量告警。
+
 - 2026-12-02：[产物发布与失败状态回报均被拒绝](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#产物发布与失败状态回报均被拒绝) — 用 publisher 与状态回报日志解释最终取消的任务为何未交付。
 
 - 2026-12-02：[按组织和模型核对参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md) — 核对配置作用域、账号模型目录与实际 API 边界。 补充限额回退、单文件大小与输入审核的对照。 补充 13 项配置边界、批量审计错误与三入口成片验收。 补充 Green 业务码和管理端同模型多字段保存的判定。
