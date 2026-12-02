@@ -1,6 +1,6 @@
 - 2026-12-01：[阿里云跨 VPC 访问 Redis 的路由与验证](global/refs/aliyun-vpc-peering-redis.md) — 应用实际源地址、双向生效路由、Tair 白名单及认证验证。
 
-- 2026-12-01：[开放平台与 Inference 看板盘点入口](domains/sandai-platform/refs/openapi-inference-dashboard-inventory.md) — 双实例同 UID、逐面板数据源、任务时间桶、请求视频秒数和现有告警组的查证方法。 含四视角预览正式入口、时间窗和逐查询回读。
+- 2026-12-01：[开放平台与 Inference 看板盘点入口](domains/sandai-platform/refs/openapi-inference-dashboard-inventory.md) — 双实例同 UID、逐面板数据源、任务时间桶、请求视频秒数和现有告警组的查证方法。 含四视角预览正式入口、时间窗和逐查询回读。 补充生产推理发布与故障报告入口、双告警组和独立零成功规则状态的查证。
 
 - 2026-12-01：[开放平台参考图数量面板长窗口查询](domains/sandai-platform/pitfalls/openapi-reference-image-count-slow-query.md) — 用相同绝对时间对账 Athena JSON 参考素材分桶，并验证地区筛选。
 

@@ -2,7 +2,7 @@
 name: openapi-inference-dashboard-inventory
 type: reference
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [sandai-platform, inference, grafana, observability]
 links: [openapi-organization-task-volume, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -25,3 +25,13 @@ links: [openapi-organization-task-volume, sandai-inference-concurrency-dashboard
 **Why**　[开放平台与 Inference · 业务与技术总览](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-inference-four-views/6742a7b)已在主 Grafana 的「Sand.ai 开放平台」文件夹新增。按开放平台业务、平台技术、Inference 业务、Inference 技术四行查看客户使用、接入派发、推理交付、队列和算力。旧业务／服务看板与专题通过链接下钻。
 
 **How to apply**　读取 UID `openapi-inference-four-views` 的线上定义，对照本地 `.local/dashboard-review-20261201/four-receipt.json` 的版本、UID、所在文件夹、行序和数据面板总数。固定同一绝对时间段和数据源，按面板 ID、ref 重放各查询，对照 `four-check.json` 的起止时间、有效点、空结果和错误。面板数取发布回执，查询数取该次完整回放，当前值以在线定义为准。北京时间范围选择器控制趋势窗口。标题标有「近 24 小时」的组织和资金卡读取截至观察点的滚动快照，积分扣退各取对应结算或退款时间。Inference 的成功视频请求分钟与同批成功数结合判读，GPU 采样覆盖与同点 Ready 对照。切换范围时复核完整桶和快照新鲜度。 打开线上看板滚动到各行，对照同目录的 `four-ui.json` 与 `four-render.json`，分别检查标题是否挂载和每张数据面板是否绘出曲线或数值。
+
+## 2026-12-02 生产推理变更、告警与恢复查证
+
+**Why**　开放平台受理、Athena 终态和客户收到的回调发生在不同阶段。生产变更评审需要分别确认发布范围、当前生效的告警和发生故障时的业务结果。2026-12-02 北京时间 11:29 回读时，主 Grafana 的 `Inference-V2-Alerts` 文件夹有 8 条规则，其中 6 条启用、2 条暂停。暂停的两条分别看整体和逐集群的连续一分钟无成功任务，后者的规则更新时间为当日 00:13。复核其他时点时重新读取线上状态。[Grafana 告警规则](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/alerting/list)
+
+**How to apply**
+
+1. 从架构页核对业务入口、系统边界和实际执行侧。从上线文档实例核对涉及系统、用户影响和回滚策略，再对照发布批次的版本、实施和验收回执。[推理平台部署架构图](https://j0yswlgboxz.feishu.cn/wiki/DYFmwpBADihVLSkb91Mcvf9Dn7b) · [上线文档实例](https://j0yswlgboxz.feishu.cn/wiki/R8JewFhHpilEtUkGxcGcKBAenzb) · [推理服务上线对齐](https://j0yswlgboxz.feishu.cn/wiki/O4K7wThWTiUwT1k1EjOcELXknId)
+2. 在 `Inference-V2-1m` 核对复合成功产出规则和独立零成功规则的启停及适用范围，在 `Inference-V2-5m` 核对端到端耗时、PE、预处理与待推理阶段耗时。以各规则的表达式和评估周期为准。通知送达和恢复要查对应触发记录。本次核对位置为开放平台工作区 `.local/inference-production-plan-20261202/grafana.json`、`alert-rule-details.json`。
+3. 从历史故障报告的项目范围开始，分别验证推理任务终态、人工恢复结果和上游回调。本轮运行方案保存在开放平台工作区 `docs/production-inference-change-alert-plan-20261202.md`，为待评审草案，所提流程与规则调整尚未实施。[推理中台故障报告](https://j0yswlgboxz.feishu.cn/wiki/TuOvwpAgSikPBLkWllAcAfCpnsf)
