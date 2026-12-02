@@ -127,3 +127,11 @@ links: [maxwell, sandai-api-platform-development-entrypoints]
 从试点 `src/adapters.mjs` 的 `codexOptions` 和 `Codex.run` 查实际启动参数。只读预览传入 `--ignore-user-config`，未传 `--model`。子进程环境白名单未透传 API Key。要确认某轮实际使用的模型，按试点工作目录（cwd）、Thread 和对应轮次定位本机 Codex 记录，读取该轮 `turn_context.model`。要辨别额度归属，核对同一轮用量事件的 `rate_limits.plan_type` 与 `limit_id`，区分登录账号权益与 API 项目计费。若事件缺少这些字段，保留未知。[Codex 登录方式](https://developers.openai.com/codex/auth)
 
 核算前先查 `src/agent.mjs` 的执行顺序。明确的单任务日志请求由 `localTools.diagnose` 优先处理，返回确定性结果后本轮直接结束。这条路径无需模型调用。普通问答走 `codex.run`，再按对应轮次查用量。
+
+## 2026-12-02 飞书群里没有回复
+
+先定位原始消息的 `message_id`，在对应运行模式的 SQLite 里按 `job.message_id` 找接单记录，再按 `outbox.job_id` 查交付。找不到任务时核对事件连接、群、发起人名单和结构化提及。若 `job.state=done`，继续区分 `outbox.state=preview`（本机展示）与 `sent`（发送接口成功），最后回读原飞书话题确认回复位置。复查入口在试点 `src/store.mjs`、`src/agent.mjs` 和 README。
+
+消息已接收也可能走错工具。用合成任务号复测“查询＋15 位号＋为什么失败”，核对是否进入 `src/local-tools.mjs` 的单任务日志诊断。两个相邻且不同的任务号应提示选一个。金额、电话和日期用作误触对照。避免用真实业务标识做回归样本。
+
+本地只读执行和回帖由独立配置控制。在已确认的试点群和发起人名单内启用 `replyInThread`，新结果才会投递到原话题。旧预览使用独立状态，开启回帖后不会自动补发。本次授权只涵盖原话题的一条补回。执行时按原消息定位目标，随后回读该话题核实交付，其他预览保留原状态。
