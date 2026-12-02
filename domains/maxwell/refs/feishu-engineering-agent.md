@@ -4,7 +4,7 @@ type: reference
 created: 2026-11-10
 updated: 2026-12-02
 tags: [maxwell, feishu, github, codex, agent, context]
-links: [maxwell, sandai-api-platform-development-entrypoints]
+links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
 
 # 飞书研发 Agent 与跨渠道工作项
@@ -135,3 +135,14 @@ links: [maxwell, sandai-api-platform-development-entrypoints]
 消息已接收也可能走错工具。用合成任务号复测“查询＋15 位号＋为什么失败”，核对是否进入 `src/local-tools.mjs` 的单任务日志诊断。两个相邻且不同的任务号应提示选一个。金额、电话和日期用作误触对照。避免用真实业务标识做回归样本。
 
 本地只读执行和回帖由独立配置控制。在已确认的试点群和发起人名单内启用 `replyInThread`，新结果才会投递到原话题。旧预览使用独立状态，开启回帖后不会自动补发。本次授权只涵盖原话题的一条补回。执行时按原消息定位目标，随后回读该话题核实交付，其他预览保留原状态。
+
+## 2026-12-02 多群共用订阅与慢单追问
+
+**Why**
+
+一个飞书应用可收到多个群的事件。收件连接上线只能证明订阅就绪，还要核对消息分给哪个群、哪条话题、哪个发起人。慢单的最终账本只保存最终状态与部分阶段时间。同一 Job 可能在多个 Worker 先后尝试。把推理入队到最后一次 GPU 启动的间隔全记为等待，会把前一次的计算和产物登记也算进去。
+
+**How to apply**
+
+- 试点项目 `~/Downloads/sandai-code/feishu-codex-agent` 由 `src/index.mjs` 启动一次 `Lark.watch`，按飞书事件的 `chat_id` 分发到该群自己的状态库和人员名单。无任务号的“为什么这么久”等追问先沿根消息、引用或话题找到原工作项，再由 `src/store.mjs` 的 `previousRequests` 限定同一工作项、同一发起人、发生于追问之前的消息。先找最近一条含任务标识的已授权请求，能唯一确定时才沿用。用跨群同号、跨话题、不同发言人和多个候选作回归。查 `src/local-tools.mjs` 与 `src/task-ledger.mjs` 的查询范围，并分别复核测试、飞书读侧、原群原话题的真实回帖。
+- 先从 Athena 任务账本匹配开放平台任务号与 Job ID，取建单、前处理、推理入队、最终开跑与完成时间。再以同一 Job 和 Celery 任务标识，在建单到完成的固定时窗内，查上海 `inference-prod` 的提示词增强、发布，以及 `athena` 的 Worker 接单、GPU 开跑、重试和完成。按 Pod 和实际尝试顺序排列。从同一次尝试的错误链区分参考素材下载 DNS 错误、产物登记 HTTP 拒绝与状态上报失败。明确哪次重试后重新计算。没有调度证据时只报两次接单之间的时间。最后核对所在入口地区 Zeus 的公开终态。保留完整扫描状态和缺失字段。飞书回复只列阶段、用时、已证实的故障类别与证据入口。[推理阶段及地区数据源](../../sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#athena-接单前与-worker-内排队) · [Grafana 任务运行看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks)
