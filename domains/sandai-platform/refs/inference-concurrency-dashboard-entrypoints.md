@@ -242,6 +242,14 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 **How to apply:** 对每个入口只用新鲜任务快照，阶段值和同实例总量的采集时间需相同。健康快照缺某个阶段时该阶段为零，快照缺失时保留缺失状态。按同一时点对照各阶段之和与任务总数。全局 Athena 在途倍率以两地执行阶段之和除一次共享 Worker 数，预计并发和预计超售比沿活跃配额取数。由 [Athena 在途倍率](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=133) 核对表达式。
 
+#### 参考 WAV 长度占位导致严格解码失败
+
+2026-12-02 北京时间 10:14 和 10:16，任务 `876712941417925` 和 `876713604404677` 送入同一份 686670 字节 PCM WAV。两笔都在 Athena 全文件严格解码时收到 `corrupt input packet`。文件头的 RIFF 长度和 data 块长度均为 `0xFFFFFFFF`，与流式写出、尚未回填长度的 WAV 头一致。[第一笔任务](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8317664) · [第二笔任务](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8318542)
+
+**Why**　播放器或探测工具可以按实际文件大小估算时长。Athena 使用 FFmpeg 的 `-xerror` 严格校验整个文件，因此能播放或能读出时长的 WAV 仍可能在读到末尾时失败。
+
+**How to apply**　先按任务 ID 核对原始错误，再比对两次提交的素材哈希、RIFF 与 data 实际边界。在副本上仅回填这两个长度，并校验 PCM 字节逐一相同。此例修正后通过相同的严格解码，343296 个采样点除以 44100 Hz 得到 7.78449 秒，确认故障来自容器头。可请调用方先将 WAV 写到可回填头信息的文件，写完关闭，再上传最终文件。
+
 #### E2E 趋势切换时间范围后的样本截断
 
 2026-11-25 在 [06 的成功任务 E2E 趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107) 复现同一时间点缩短所选范围后 P95 偏低。面板 107 的描述按公开成功时间做固定 30 分钟滚动统计，但 SQL 先将 `created_at` 限制在看板选择区间，且 SLS 查询外层范围随时间选择器缩短。短窗会过滤区间前建单但区间内完成的任务，慢任务优先被排除。
