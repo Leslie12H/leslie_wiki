@@ -8,6 +8,8 @@
 
 - 2026-12-01：[Monitoring Agent 模型目录不可用](domains/vidmuse/admin/pitfalls/monitoring-model-catalog-unavailable.md) — 飞书通用错误码、原 Run 重试耗尽与 Maxwell Worker 日志回查。
 
+- 2026-12-02：[区分成片生成与产物发布失败](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#区分成片生成与产物发布失败) — 按 Job 对齐已封装 MP4、缩略图登记异常及最终交付状态。
+
 - 2026-12-02：[参考 WAV 长度占位导致严格解码失败](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#参考-wav-长度占位导致严格解码失败) — 以文件头修正前后同一份 PCM 的严格解码结果核对原因。 附入站字节与上游产物归属的核验。
 
 - 2026-12-02：[Athena 参考提示词增强的空文本与纯标点输出](domains/sandai-platform/pitfalls/athena-reference-pe-empty-output.md) — 关联上游返回、渲染摘要与实际派发片段，区分前处理失败和生成偏题。 附模型请求与响应 ID 的来源。

@@ -64,6 +64,12 @@ Worker 上报至公开的总区间可用上述日志验证。独立水印和输�
 
 Worker 接单到 GPU 开跑止于 `GPU worker started inference at`。Worker 接单到模型准备开始止于模型 `Start: Prepare`。两个累计耗时共享起点，核对差距时按任务将后者的终点减前者的终点，再计算分位数。模型总计自 `Start: Prepare` 至 `Step5: Post Process Done`，覆盖输入编码、基础及超分降噪、VAE 解码。模型结束到产物交付沿模型结束至 Worker 上报核对。Worker 上报的生成计时可能涵盖接单后等待 GPU，Worker 其他耗时沿接单到上报实测区间减上报计时。主链路后处理从 Worker 上报算到首次公开成功，包含交接和输出公开；水印与输出审核是这个区间里的子项。
 
+#### 区分成片生成与产物发布失败
+
+2026-12-01 北京时间 21:40:34.575 至 21:44:27.559，国内方舟兼容任务 `876527749168389` 的模型处理耗时约 184 秒。21:43:47.280，publisher 复用已封装的 MP4（578 帧，约 10.6 MB）。21:44:07.312，同一 Job 的缩略图登记在连接 artifact API 时触发 3 秒 `ConnectTimeout`，重试后仍失败。21:44:27.375，publisher 记录 `PUBLISH_FAILED`，任务库中 `outputs=null`。[Athena Job 8090987](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8090987)
+
+**Why**　模型完成渲染、publisher 取得封装文件和最终发布可交付产物是三个可分别核验的事件。**How to apply**　以同一 Job ID 对齐模型完成、复用成片、缩略图登记异常栈、publisher 终态及数据库输出。此例的异常栈只定位到缩略图登记连接超时，主视频发布只有通用错误码。判断主视频在哪一跳失败，以及 GA 或 OSS 是否有故障，还需对应请求的访问记录。脱敏复核数据在 API 工作区 `.local/task-876527749168389/`。
+
 #### Athena 接单前与 Worker 内排队
 
 2026-11-23 查证 [06 的两层排队](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency/06-e5b9b6-e58f91-e8b584-e6ba90-e7aea1-e79086)。Athena 队列从切片就绪到 Worker 接单。Worker 内排队从同一 Job 的 `task started, running tasks` 到 GPU 实际开跑。对长等待从 [Athena Worker 日志](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 回查同 Pod 的前单 GPU 开始和 `Step5: Post Process Done`，用前单模型结束而非前单上报给交接对时。在 S5000 和 5090 的同次长尾抽查均出现接单时 `running tasks: 2`、前单覆盖几乎全部等待的情形。用同 Pod 的忙碌区间解释接单后长尾。判断派发是否有空闲目标还需要当时的可调度槽位和路由记录。
