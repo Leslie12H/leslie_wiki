@@ -2,7 +2,7 @@
 name: sandai-api-platform-v2-input-validation-entrypoints
 type: reference
 created: 2026-10-26
-updated: 2026-11-29
+updated: 2026-12-02
 tags: [sandai, openapi, v2, validation, testing, quota]
 links: [sandai-api-platform-openapi-quota-entrypoints, sandai-api-platform-global-acceptance-20261026]
 ---
@@ -107,6 +107,7 @@ Zeus Dev 管理后台任务详情的总体审核状态 `PASS` 可覆盖逐项审
 
 - 2026-11-14 中美 Magi-2 生产冒烟的请求时长、`ffprobe` 视频流和容器时长、旧 Ark 返回值参见 `/Users/leslie/Documents/ChatGPT/Apipltform/docs/production-dual-region-smoke-20261114.md`。复查 Zeus [PR #496](https://github.com/world-sim-dev/zeus/pull/496) 及 `ArkGenerationController.addVideoSpecs`。该改动优先返回有效的整数任务时长，文件完整时长仍按原始输出核对。
 - 2026-11-20 产品短片的 30 秒请求、原始 MP4 和精确时长交付脚本在 `/Users/leslie/Documents/ChatGPT/Apipltform/.local/magi2-product-shorts-20261120`。原片与交付片分别用 `ffprobe` 查 `format.duration`、各 `stream.duration`、平均帧率和帧数。精确 30 秒交付用尾帧补齐和音频补齐，保留原始文件。原片为何少出若干帧需要回查生成和输出的帧数计算，不能从整数显示反推。
+- 2026-12-02，[国内原生 v2 契约](https://api.sandai.cn/openapi.json)与[海外原生 v2 契约](https://api.sand.ai/openapi.json)的 `GET /v2/generations/{id}` 响应均未声明时长。[国内方舟兼容文档](https://platform.sandai.cn/docs/ark-generations/)将成功响应的 `duration` 描述为成片实际时长向下取整到秒。[已部署 Zeus 的字段实现](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/openapi/src/main/java/co/sandai/zeus/openapi/compatible/ark/ArkGenerationController.java#L129-L149)优先取任务的有限正整数时长，再回退到视频资产的有限正数时长并截为整数秒，两者均不可用时省略该字段。核对实际成片秒数时，用 `ffprobe` 分别读取 MP4 的 `format.duration` 和视频流的 `stream.duration`。
 
 ## 2026-11-25 按组织选择 MAGI 内部模型
 
