@@ -1,3 +1,5 @@
+- 2026-12-02：[API Key 摘要迁移的 Staging 验收入口](domains/sandai-platform/refs/api-key-digest-staging-entrypoints.md) — 核对各阶段数据和服务状态、回退边界、清理范围与客户轮换。
+
 - 2026-12-01：[阿里云跨 VPC 访问 Redis 的路由与验证](global/refs/aliyun-vpc-peering-redis.md) — 应用实际源地址、双向生效路由、Tair 白名单及认证验证。
 
 - 2026-12-01：[开放平台与 Inference 看板盘点入口](domains/sandai-platform/refs/openapi-inference-dashboard-inventory.md) — 双实例同 UID、逐面板数据源、任务时间桶、请求视频秒数和现有告警组的查证方法。 含四视角预览正式入口、时间窗和逐查询回读。 补充生产推理发布与故障报告入口、双告警组和独立零成功规则状态的查证。 附飞书跨团队评审稿及链路主备认领入口。
