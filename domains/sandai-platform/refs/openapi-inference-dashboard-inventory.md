@@ -46,3 +46,13 @@ links: [openapi-organization-task-volume, sandai-inference-concurrency-dashboard
 1. 平台成功率按首次公开终态计，分母含成功、失败、取消。Inference 成功率取成功 Job ÷（成功＋失败），分母排除取消、过期和在途。按创建批次比较时对齐任务年龄。Athena 在途卡和技术板首行都只统计近 24 小时建单且仍 pending/running 的 Job，七个阶段互斥，证据不足单列。全历史非终态曾超过保护性查询上限，更早未决另查。Job 更新时间只说明记录写入。
 2. 外部供应商图只覆盖留有供应商 Job ID、尝试历史或尝试计数的记录，空窗要复核识别范围。营收板按原币显示充值入账毛额，任务积分扣退另计。净收入仍待对齐现金退款与履约确认。
 3. 在开放平台工作区 `.local/dashboard-split-20261202/`，按板名匹配 `receipt-*.json` 和 `checks-*.json`，核对 UID、文件夹、回读版本、固定时间窗、错误及空结果，再对照 `ui-state.json` 和截图检查页面。逐区切换时确认数据源与图例，保留没有供应商样本的窗口。
+
+## 2026-12-01 双区 Athena 自然分钟回放
+
+**Why**　同一分钟内新受理和完成的 Job 可以来自不同批次。即使持续有受理且成功交付量为零，能否计算成功率仍取决于该分钟有多少可确认终态。2026-12-01 北京时间 22:22 至 22:26 可用于复核这三条序列。[分钟级看板展示方案与回放图](https://j0yswlgboxz.feishu.cn/docx/QxxidkGy9oeacOxFvBrc21CqnBd)
+
+**How to apply**
+
+1. 在 Inference 业务板选择双区开放平台项目，以北京时间取左闭右开区间 `[22:22, 22:27)`。在 Athena PostgreSQL 的 `public.jobs` 按 Job 主键计数，项目取 `magi-prod-cn`、`magi-prod-global`，模型沿用回放中的非空、非 CI 筛选。受理按 `created_at`，成功交付按 `status=succeeded` 的 `completed_at`，各自落入五个自然分钟。国内、海外按项目拆分。逐分钟值、原查窗和筛选条件见开放平台工作区 `.local/dashboard-actionable-20261202/minute-cohort.json`。
+2. 严格成功率的分子为成功数，分母为有 `completed_at` 的成功与失败数，取消和过期另计。分母为零显示「无可确认终态样本」。回放另列缺失 `completed_at` 的失败 Job，按 `updated_at` 估算归桶，建单回看上限见回执，加入这些失败后的分母须标「估算」。缺失完成时间的成功 Job 也单查，在回执中保留为独立字段。
+3. 平台业务板的 `rate(counter[5m]) × 60` 表示过去五分钟平均每分钟速率。逐桶回放应使用事件时间与完整自然分钟边界。查询成功、桶已结束、源数据已覆盖该分钟时才可补零，将源数据确认完整的最后一分钟标为水位，迟到或缺采集时留空。水位展示的设计与现网可见字段在评审稿中分开核对。
