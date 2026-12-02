@@ -254,3 +254,11 @@ A/B 当前分位超线时，可以先算固定批次还有多少任务来得及�
 **How to apply**　在美西 ACK 的 `default` 命名空间检查 `higgs-sla-calendar-archive` 的实际时区、调度、挂载的不可变代码与 Job 回执。按照北京自然日受理批次读取两区，使用同一终态观察水位，确认两组分母和新版 B 档一致后一次写入看板。对账作业使用既有只读身份，独立的看板写入身份只获得目标看板的编辑权限。维护入口为 API 工作区的 `monitoring/aliyun/higgsfield-sla-dashboard/ack_calendar_schedule.py` 和 `calendar_archive_job.py`。验收时切换 Higgsfield 和全平台，核对七日表与昨天的六项明细。已确认的日期重复运行时应保持原结果，并在 Grafana 同时发生其他修改时用新版本重新校验。首次手动回放的成功与次日自然调度的成功分别以对应 Job 回执确认。[Grafana SLA 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)
 
 2026-12-02，美西按 2026-12-01 的真实数据完成一次云端回放并回读原看板；定时启动和成功日志以对应 CronJob 的运行记录为准。
+
+### 按等效 5090 估算 Higgsfield 可放并发
+
+**Why**　2026-12-02，用户指定容量规划按每套等效 5090 承载 1.4 个公开在途估算。Higgsfield 与其他客户共用推理资源，放量时须保留其他客户在同一时点的负载。这个系数用于规划，客户 SLA 的持续达标情况仍需按实际时延检验。
+
+**How to apply**　从看板取目标生产模型的双路完整心跳样本，按资源组折算 Ready，得到等效 5090 数量。全池规划并发为等效数量乘以 1.4。同一时点双区公开在途合计减去 Higgsfield 公开在途，得到其他客户占用；从全池规划并发扣掉该占用，向下取整即为 Higgsfield 可用上限，再扣其已有在途得到新增余量。估算补机器时，将目标客户并发加其他客户占用，再除以 1.4，扣掉现有等效数量，缺口按整套向上取整。[Higgsfield SLA 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)
+
+同刻核对应使用每 15 分钟的完整心跳与当分钟双区在途。若按分钟回放，中间分钟沿用最近一次完整心跳，并标明持前假设。核算物理 GPU 利用率时按上报设备数加权，披露 Ready 中的遥测覆盖；单列尚无折算系数的资源组与 Ready 数。等效容量占用率可另以双区公开在途除以全池规划并发计算。[推理并发看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency)
