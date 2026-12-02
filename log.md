@@ -3917,3 +3917,4 @@
 - 2026-12-02 ingest: higgsfield-sla-history（补充逐分钟保留或剔除 LibTV 的两种情景、组织排名缺测与实际持槽核验）。
 - 2026-12-02 ingest: higgsfield-sla-history（补充按客户受理时的并发档核验时延、比较两种长片分档及区分事故样本和自然日判定）。
 - 2026-12-02 ingest: higgsfield-sla-history（补充完整跨夜班次回放、故障积压和换班时已有在途超目标的处理）。
+- 2026-12-02 ingest: higgsfield-sla-history（补充跨采集迁移日 GPU 设备去重加权和双区分钟在途缺测的前后快照核验）。
