@@ -36,3 +36,9 @@ links: [sandai-api-platform-v2-input-validation-entrypoints, sandai-playground-a
 **Why**　输入审核回执可能只保存 Green 响应体的业务码。该码、HTTP 状态和内容风险结论各有含义。一次管理端保存可以为同一组织模型携带多个覆盖字段，审计依赖失败需与字段运行期校验区分。
 
 **How to apply**　沿[图片审核增强版接口文档的 Code 说明](https://www.alibabacloud.com/help/zh/content-moderation/latest/image-review-enhanced-api#Code说明)对照业务码。2026-12-02 的大图样本超过文档列明的字节限制，但仅留存 `green_code_401`，查证时保留具体参数未知。对同组织模型的多字段保存，按请求 ID、同次 `overrides` 和读回差异判断是否写入，再对照逐字段验收回执。
+
+## Athena 参考 PE 上限与关闭 PE 的测试口径
+
+**Why**　Zeus 的组织模型覆盖和 Athena 的参考 PE 准入是两层控制。Athena 的数量校验只在命中参考 PE 路由且开启增强时执行。2026-12-02 的 20 图出片用例关闭了 PE，因此不能证明参考 PE 的上限。
+
+**How to apply**　用上海生产 `inference-prod` 的 API 和前处理镜像核对源码版本，再在 [ACK 配置项详情](https://cs.console.aliyun.com/#/next/clusters/c9838d6fa878b43c59a6d37586f0c0747/configmaps/inference-prod/inference-api-service-config-v2?region=cn-shanghai&ns=inference-prod) 查 `REFERENCE_*_COUNT_LIMIT`。2026-12-02 查询到的镜像仍是 `prod-all-20261130-150241`，配置项未发现这四个字段的覆盖，按[生产版本默认值](https://github.com/world-sim-dev/athena-admin/blob/713aefcd4abb79fef77fafe0f9214ceb5b63628b/ApiService/config.py#L97-L101)及[参考 PE 校验入口](https://github.com/world-sim-dev/athena-admin/blob/713aefcd4abb79fef77fafe0f9214ceb5b63628b/ApiService/validators/reference.py#L60-L93)判断。新版默认值及版本变化回查 [Athena PR #894](https://github.com/world-sim-dev/athena-admin/pull/894)，合入并不等于现网生效。
