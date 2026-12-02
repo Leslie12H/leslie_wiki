@@ -270,6 +270,12 @@ Worker 的 `inference finished in …` 从 Worker 内部较早的事件计时，
 
 追溯异常头的来源时，先以美西 ACK 的容器镜像指标核对事发时实际镜像。2026-12-02 北京时间 10:13:30–10:17:30 的 15 秒采样指向 Zeus `b3f8cd35`。沿[方舟素材入站](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/openapi/src/main/java/co/sandai/zeus/openapi/compatible/ark/ArkGenerationRequest.java)区分 Base64 解包装与 HTTPS 取件，再看[原字节写出](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/infra/src/main/java/co/sandai/zeus/infra/infer/ArtifactClient.java#L149-L179)和 [WAV 元数据检查](https://github.com/world-sim-dev/zeus/blob/b3f8cd35e02f170b8f64b235851a3908a7e601ca/modules/domain/src/main/java/co/sandai/zeus/domain/asset/service/ReferenceMetadata.java#L134-L165)。存储原件的哈希和文件头可证明入库内容。判断是哪个编码器写出占位值，需与上游导出文件或入站原文比对。
 
+#### 参考 WAV 的接近 2 GiB 长度占位
+
+**Why:** 2026-12-02 北京时间 14:21，国内方舟兼容任务 `876773705612613` 在第 11 个参考素材处被 Athena 前处理拒绝。该素材是 487724 字节的 PCM WAV。RIFF 和 data 长度分别为 `0x7FFFFFBF` 与 `0x7FFFFF9B`，都远大于实际大小。原件经 Athena 同样的 FFmpeg 严格校验参数得到 `corrupt input packet`。[Athena Job 8409218](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8409218)
+
+**How to apply:** 以实际文件和块边界核对长度字段，兼顾接近 2 GiB 的占位值。此例只回填两个长度为 487716 与 487680 字节，逐字节核对 PCM 区域相同。修正后相同严格校验通过，得 243840 个采样点，24000 Hz 下时长 10.16 秒。源音频保留在生产存储，临时副本已删除。具体上游写出实现需入站证据另验。
+
 #### E2E 趋势切换时间范围后的样本截断
 
 2026-11-25 在 [06 的成功任务 E2E 趋势](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107) 复现同一时间点缩短所选范围后 P95 偏低。面板 107 的描述按公开成功时间做固定 30 分钟滚动统计，但 SQL 先将 `created_at` 限制在看板选择区间，且 SLS 查询外层范围随时间选择器缩短。短窗会过滤区间前建单但区间内完成的任务，慢任务优先被排除。

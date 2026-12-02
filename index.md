@@ -1,3 +1,5 @@
+- 2026-12-02：[参考 WAV 的接近 2 GiB 长度占位](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#参考-wav-的接近-2-gib-长度占位) — 对照实际块长度与 FFmpeg 严格解码，覆盖接近 2 GiB 的占位值。
+
 - 2026-12-02：[核对主视频发布 DNS 失败是否告警](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#核对主视频发布-dns-失败是否告警) — 对齐 Worker 尝试、成功终态与运维群实际收到的产量告警。
 
 - 2026-12-02：[产物发布与失败状态回报均被拒绝](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#产物发布与失败状态回报均被拒绝) — 用 publisher 与状态回报日志解释最终取消的任务为何未交付。
