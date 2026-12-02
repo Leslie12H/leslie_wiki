@@ -30,3 +30,9 @@ links: [sandai-api-platform-v2-input-validation-entrypoints, sandai-playground-a
 **How to apply**　从当前配置枚举全部字段，对每个字段用只违反该项的合成请求并核对无任务 ID；同时尝试多字段保存、过期 expected、不合法时长区间、另一模型回读与恢复。每种入口提交少量有效请求，用 task ID 对齐 Athena 输入数量、成功终态及 MP4 完整解码。逐字段验证不能代替一次批量保存测试。
 
 2026-12-02 国内生产结果、任务和可复现回执在 API 工作区 `.local/api-reference-image-policy-override-20261202/PR544-生产验收.md`。
+
+## Green 业务码与管理端多字段保存
+
+**Why**　输入审核回执可能只保存 Green 响应体的业务码。该码、HTTP 状态和内容风险结论各有含义。一次管理端保存可以为同一组织模型携带多个覆盖字段，审计依赖失败需与字段运行期校验区分。
+
+**How to apply**　沿[图片审核增强版接口文档的 Code 说明](https://www.alibabacloud.com/help/zh/content-moderation/latest/image-review-enhanced-api#Code说明)对照业务码。2026-12-02 的大图样本超过文档列明的字节限制，但仅留存 `green_code_401`，查证时保留具体参数未知。对同组织模型的多字段保存，按请求 ID、同次 `overrides` 和读回差异判断是否写入，再对照逐字段验收回执。

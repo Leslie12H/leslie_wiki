@@ -1,4 +1,4 @@
-- 2026-12-02：[按组织和模型核对参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md) — 核对配置作用域、账号模型目录与实际 API 边界。 补充限额回退、单文件大小与输入审核的对照。 补充 13 项配置边界、批量审计错误与三入口成片验收。
+- 2026-12-02：[按组织和模型核对参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md) — 核对配置作用域、账号模型目录与实际 API 边界。 补充限额回退、单文件大小与输入审核的对照。 补充 13 项配置边界、批量审计错误与三入口成片验收。 补充 Green 业务码和管理端同模型多字段保存的判定。
 
 - 2026-12-02：[API Key 摘要迁移的 Staging 验收入口](domains/sandai-platform/refs/api-key-digest-staging-entrypoints.md) — 核对各阶段数据和服务状态、回退边界、清理范围与客户轮换。
 
