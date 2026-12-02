@@ -3871,3 +3871,4 @@
 - 2026-12-02：登记 API Key 摘要迁移的 Staging 验收入口、全表清理范围和切换后的回退边界。
 
 - 2026-12-02：登记 按组织和模型核对参考图数量上限、全表清理范围和切换后的回退边界。
+- 2026-12-02：记录 Grafana 七日 SLA 的[美西自动归档](domains/sandai-platform/refs/higgsfield-sla-history.md#grafana-完整自然日自动归档)、双范围水位及生产回放验收。

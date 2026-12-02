@@ -2,7 +2,7 @@
 name: sandai-higgsfield-sla-history
 type: reference
 created: 2026-11-29
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [sandai-platform, openapi, higgsfield, sla, athena, sls]
 links: [openapi-organization-task-volume, inference-concurrency-dashboard-entrypoints, sandai-openapi-task-params-volume]
 ---
@@ -246,3 +246,11 @@ A/B 当前分位超线时，可以先算固定批次还有多少任务来得及�
 ### 新增资源组纳入等效 5090
 
 2026-12-01 在 [Higgsfield SLA 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor) 核对京东 JKE 新资源组。Ready 计数按心跳去重，机型与等效值由完整的资源组名称映射。在心跳出现新的名称时，用实际机型或资源归属核对后，在工作区 `monitoring/aliyun/higgsfield-sla-dashboard/worker_telemetry.py` 更新映射。核验当前明细、总卡及历史趋势使用同一规则，并按同一采样检查 Ready 不因映射变化，等效值只增加该组的 Ready 数乘系数。
+
+### Grafana 完整自然日自动归档
+
+**Why**　七日表的日期会随北京时间滚动，客群日报也有独立发布链路。两者之前都不会为 Grafana 写入双范围的核验结果，新日期因此可以长期停留在「待核验」。七日表应随着日结水位滚动并显示已确认的判定。
+
+**How to apply**　在美西 ACK 的 `default` 命名空间检查 `higgs-sla-calendar-archive` 的实际时区、调度、挂载的不可变代码与 Job 回执。按照北京自然日受理批次读取两区，使用同一终态观察水位，确认两组分母和新版 B 档一致后一次写入看板。对账作业使用既有只读身份，独立的看板写入身份只获得目标看板的编辑权限。维护入口为 API 工作区的 `monitoring/aliyun/higgsfield-sla-dashboard/ack_calendar_schedule.py` 和 `calendar_archive_job.py`。验收时切换 Higgsfield 和全平台，核对七日表与昨天的六项明细。已确认的日期重复运行时应保持原结果，并在 Grafana 同时发生其他修改时用新版本重新校验。首次手动回放的成功与次日自然调度的成功分别以对应 Job 回执确认。[Grafana SLA 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)
+
+2026-12-02，美西按 2026-12-01 的真实数据完成一次云端回放并回读原看板；定时启动和成功日志以对应 CronJob 的运行记录为准。
