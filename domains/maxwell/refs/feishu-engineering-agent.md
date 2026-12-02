@@ -2,7 +2,7 @@
 name: feishu-engineering-agent
 type: reference
 created: 2026-11-10
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [maxwell, feishu, github, codex, agent, context]
 links: [maxwell, sandai-api-platform-development-entrypoints]
 ---
@@ -111,3 +111,11 @@ links: [maxwell, sandai-api-platform-development-entrypoints]
 核对托管配置和接收网关。托管连接强制启用群提及检查，网关放行 @机器人 或 @全员，另校验群白名单。群映射选择哪个预设接单，单独 @某人的触发需要增加个人提及收件入口或扩展网关过滤。用同群的 @机器人、@目标人、@其他人做对照，核对实际进入的任务。[托管配置](https://github.com/world-sim-dev/maxwell-ai/blob/0b716cee16732a918d513a5d3a7ee5168e60e369/services/chat-gateway/internal/configsource/feishu_record.go#L104-L114) · [接收网关](https://github.com/world-sim-dev/maxwell-ai/blob/0b716cee16732a918d513a5d3a7ee5168e60e369/services/chat-gateway/internal/gateway/gateway.go#L105-L115)
 
 群话题的投递位置和 Runtime 会话归属分别核查。现有 Chat Gateway 的会话键含渠道、连接、群和发言人。多人补充同一事项时，额外保存群与根消息对应的工作项。飞书回复可按配置发新消息、引用消息或在群话题下回复。这些入口依据默认分支源码，生产配置与消息投递需用真实测试群复核。[会话键](https://github.com/world-sim-dev/maxwell-ai/blob/0b716cee16732a918d513a5d3a7ee5168e60e369/services/agent-server/internal/modules/chat/contract/types.go#L123-L125) · [回复模式](https://github.com/world-sim-dev/maxwell-ai/blob/0b716cee16732a918d513a5d3a7ee5168e60e369/services/channel-server/providers/feishu/transport_feishu.go#L331-L349)
+
+## 2026-12-02 本机单群只读预览
+
+试点项目 `~/Downloads/sandai-code/feishu-codex-agent` 已增加本地预览入口。飞书提及的对象决定是否接单，发言人名单决定谁可以发起。此次配置为一个试点群、仅本人可发起，允许成员以应用内 open_id 配置。仅提及本人不会给其他发言人开放执行权限。修改名单前先核对原模式的 `fullLocalAccess` 和 `sendReplies`，原模式可能具有本机完整权限并会回复到群。
+
+从项目 README 和 `package.json` 查 `pnpm run demo:local`、`pnpm run start:local --check` 和 `pnpm run start:local`。预览强制只读，独立保存话题状态，结果留在本机。明确的单个 Task ID 或 Trace ID 走 `src/local-tools.mjs`。该工具可查询服务端指定的脱敏导出，也可配置限定日志范围的 SLS 工具用数字 Task ID 核对 Zeus 派发记录及关联 Athena Job。具体启用的数据源从本机私有配置核验。查询和交付只使用所需的结构化证据。
+
+2026-12-02 本地验收使用模拟飞书输入，真实 Codex 首轮和同会话追问均完成。11 个 Node 测试和 6 个 Python 测试通过。诊断包的合成任务 `task-example-001` 对应 `job-example-001`，端到端 20 秒。飞书真实收件需在指定群用真实提及核对，生产 SLS 需按授权数据源回查。机器重启和图形会话重登后，按 README 的 `local:status` 与本机日志检查实际监听状态。

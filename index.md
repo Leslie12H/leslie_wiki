@@ -230,7 +230,7 @@
 
 - 2026-11-11：[开放平台充值入账与对账查证入口](domains/sandai-platform/refs/recharge-settlement-entrypoints.md) — 支付渠道和 Zeus 提交边界、入账幂等、支付宝调度与 Stripe 漏单核对入口。附秒级调度主实例和成功轮次的生产只读查证。 补对公汇款漏通知、认款、退款和银行日账单健康查证。 含组织与已验证邮箱域名的充值准入验收。 附 DeepSeek 企业认证、对公充值与小额打款核验供应商查证。 补充 Stripe 回跳 303 与回调入账定位。
 
-- 2026-11-10：[飞书研发 Agent 与跨渠道工作项](domains/maxwell/refs/feishu-engineering-agent.md) — 飞书上下文权限、Maxwell 渠道复用、公开原型执行归属、本地 Codex 执行器和工作项续跑入口。附源码对照的订阅、补读、授权和回复恢复。 补本机试点、CLI 版本与真实 Codex 续跑查证入口。 补跨 Codex 会话只读接续与通知边界。 补本机执行权限模式和实测入口。 补个人被提及的收件路径、云端执行和订阅 API 额度适用范围。 含 Maxwell 托管群提及过滤、主子预设与日志工具作用范围。
+- 2026-11-10：[飞书研发 Agent 与跨渠道工作项](domains/maxwell/refs/feishu-engineering-agent.md) — 飞书上下文权限、Maxwell 渠道复用、公开原型执行归属、本地 Codex 执行器和工作项续跑入口。附源码对照的订阅、补读、授权和回复恢复。 补本机试点、CLI 版本与真实 Codex 续跑查证入口。 补跨 Codex 会话只读接续与通知边界。 补本机执行权限模式和实测入口。 补个人被提及的收件路径、云端执行和订阅 API 额度适用范围。 含 Maxwell 托管群提及过滤、主子预设与日志工具作用范围。 补本机单群只读预览的发起权限、数据源与验收入口。
 
 - 2026-11-10：[直接整改的待交接状态与自动回交](domains/sandai-data-smith/pitfalls/sandeval-direct-return-handoff-status.md) — 查证页面超时状态、单批回交回执及 Sand 复验任务的生产入口。
 
