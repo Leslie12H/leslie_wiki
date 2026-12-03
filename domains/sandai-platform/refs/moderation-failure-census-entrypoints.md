@@ -2,7 +2,7 @@
 name: sandai-api-platform-moderation-failure-census-entrypoints
 type: reference
 created: 2026-11-20
-updated: 2026-12-01
+updated: 2026-12-03
 tags: [sandai, api-platform, zeus, athena, moderation, aliyun, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-output-moderation-receipts]
 ---
@@ -79,3 +79,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **How to apply:** 从 `job_moderation` 的失败项取审核记录的 `review_id`，同步图片送审使用它作为 DataId。在 [Green 图片审核结果](https://yundun.console.aliyun.com/?p=cts#/pictureReview/resultQuery/cn-shanghai) 选择 DataId，逐个核对记录唯一性、风险等级、标签和回执置信度。核对 `inputs[n]` 的顺序时按该 Job 的媒体审核项及类型解释，索引从 0 开始。成片优先按 `final_video` 的供应商 `task_id` 精确查 [Green 视频审核结果](https://yundun.console.aliyun.com/?p=cts#/videoReview/resultQuery/cn-shanghai)，再从「音画结果」核对命中截帧时间及语音状态。相同标签和分数不足以确认素材复用，具体素材身份以原对象或内容指纹为准。
 
 成片的总览若显示语音风险，进入「音画结果 → 语音审核结果 → 查看」，核对时间戳、转写、细分标签及「命中关键词」。列表可能截断转写，点「展开更多」核对上下文。回执明确列出的关键词可以逐字归因，其他同时出现的词保留为上下文。
+
+## 2026-12-03 工业防护装备命中作战服
+
+**Why:** 成片回执的标签计数可以包含不同风险级别的截帧。一次作战服标签复核中，命中画面呈现带灯安全帽、防护面罩及反光条工作服，属于需要人工复核的工业防护装备疑似误判。
+
+**How to apply:** 以供应商 TaskId 定位成片回执，在「音画结果 → 画面审核结果」逐帧核对标签、风险等级、时间戳和实际服装。总览风险以总览字段为准，逐帧结果保留各自等级，并对照语音状态。目视判断描述可见装备，具体模型特征和正式审核结论以供应商复核为准。[Athena 样例 Job](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8844845&from=1796263500000&to=1796263900000)
