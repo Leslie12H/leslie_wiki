@@ -1,3 +1,5 @@
+- 2026-12-03：[参考视频略超单段时长上限](domains/sandai-platform/pitfalls/athena-reference-video-duration-boundary.md) — 按相邻窗口对照 Athena 素材失败原因，再关联 Zeus 验证组织与公开结果。
+
 - 2026-12-02：[协调器接收循环刷屏与任务影响](domains/sandai-platform/pitfalls/inference-recv-loop-log-volume.md) — 按 Pod 和日志签名核对重复打印，关联 Job 终态和跨 Worker 重跑证据。
 
 - 2026-12-02：[推理中台 Agent 数据网关 CLI 接入](domains/sandai-platform/refs/inference-data-gateway-cli.md) — 安装、一次性令牌恢复、上海网关身份与目标数据源权限核对。
