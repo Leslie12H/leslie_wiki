@@ -2,7 +2,7 @@
 name: feishu-engineering-agent
 type: reference
 created: 2026-11-10
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [maxwell, feishu, github, codex, agent, context]
 links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -218,3 +218,14 @@ links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-c
 处理离线追问时从飞书原生线程接口读取毫秒级创建时间。CLI 渲染的分钟精度不能可靠地筛选同一分钟内的新追问。以首次接单时间过滤，避免补跑接单之前的讨论。排查时先联合核对工作项 ID、实际 \`thread.started\` 的 session ID 和消息去重状态，再检查 Codex 是否实际调用了工具以及是否收到飞书回复回执。
 
 验收用隔离的飞书收发替身和真实本机 Codex。第一轮以生产工具查回审核失败项。另一进程在同一话题无 @ 追问，恢复同一 session，复述未重新传入的代号和审核结果，并继续实际查询平台源码。独立话题获得不同 session。原生飞书线程消息字段单独用启用的机器人身份只读核验。[DeepSeek 工作项领域模型](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/001-domain.md) · [执行与会话](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/003-execution.md)
+
+
+### 2026-12-03 按用户要求的证据粒度完成工作项
+
+**Why:** 持久化会话能记住同话题线索。若工具只返回平台摘要，模型仍可能在用户追问原始原因时把摘要当成结论。此时要核对任务是否推进到问题要求的证据层级，以及对应来源能否被执行器调用。
+
+**How to apply:** 试点入口按群和话题收件，Codex 在原会话选择和组合已授权的只读能力。`src/task-lookup-mcp.mjs` 注册工具并统一做参数校验、限次和调用回执。`src/topic-codex.mjs` 从同一注册表生成模型能力、自动批准项和继续调查的选项。回帖前沿用当前会话复核交办，发现已有摘要不够而有可用来源就继续调查，实际缺用户输入时才向用户提问。
+
+文本审核按平台任务号关联 Athena Job 和审核项，再用审核项的 DataId 读 Green 原回执。试点复用本机已登录的 Green 文本控制台。确认回执 DataId，返回风险等级、标签、细类与有限的 `riskWords`、`customizedWords`。记录中没有词级命中时，按实际字段表述。登录失败或超出当前控制台窗口时，保留平台结论并说明回查受限。[生产审核核对入口](../../sandai-platform/refs/moderation-failure-census-entrypoints.md)
+
+复验查看真实调用回执，覆盖旧会话中省略编号的追问、需要组合不同来源的问题，以及确实缺输入的交办。将模型能选择工具、工具取回足够证据、结果回帖三个环节分别核实。飞书替身回放不会发出真实测试消息。
