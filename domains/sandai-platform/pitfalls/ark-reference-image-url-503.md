@@ -2,7 +2,7 @@
 name: sandai-ark-reference-image-url-503
 type: pitfall
 created: 2026-11-27
-updated: 2026-12-01
+updated: 2026-12-04
 tags: [sandai-platform, openapi, ark, reference-media, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-openapi-task-config-dashboard]
 ---
@@ -52,3 +52,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-openapi-task-config-
 **Why:** 2026-12-01 10:30–14:06（北京时间）六笔上海 Ark 创建请求，相同组织的三个 `res.bm.city` PNG 分别失败两次。六笔生产记录一致为 `stage=DOWNLOAD`、`downloadReason=ProtocolException`，并带 `artifactStage=OSS_PUT`。独立完整 GET 对此前未复测的两张图直接请求原路径即可收到 HTTP 200 后短读，另用随机缓存键仍可复现，固定另一 DNS 已验证节点的原路径 GET 也均在 1 MiB 时截断。已知三张图均出现过截断，可定位到参考图的外链传输。七牛边缘到客户端、回源到边缘之间的首个断点仍需供应商日志确认。
 
 **How to apply:** 按请求 ID 核对错误字段和来源对象，按 `sourceHost + sourcePath` 去重图片并保留每笔时间和 Trace。不同请求的字段序号或总耗时不足以分辨是否是不同对象或不同故障。用原路径的完整 GET 做首选对照，再按需比较新缓存键。六笔脱敏日志、运行镜像及三个图片对象的探测见 API 工作区 `.local/ark-six-image-download-503-20261201/`。
+
+## 原生 v2 字段级 503 与调用方 Trace 对账
+
+**Why:** `parts[2].image.url` 指 `parts` 第三个元素的图片 URL。素材准备阶段的下载、注册或写入异常可映射到同一个 503。2026-12-04 在双区生产日志对照同字段请求，分别见到 `stage=DOWNLOAD` 下的 TLS 握手失败、DNS 解析失败和读取超时。调用方只提供 16 位 Trace ID 和 Span ID 时，在所查窗口未对应到唯一一笔 Zeus 请求。 [Zeus 错误映射](https://github.com/world-sim-dev/zeus/blob/8a7c233921188ddd81ba50b7b881dde8096bcbcf/modules/generation-api/src/main/java/co/sandai/zeus/openapi/v2/error/ApiErrors.java#L111-L125)
+
+**How to apply:** 从调用方保留 Zeus 响应头 `X-Request-Id` 和请求时间。Zeus 为每个入站请求生成独立的请求 ID。用该 ID 在对应地区的 Zeus SLS 查 `POST /v2/generations`，核对 `stage`、`downloadReason`、`sourceHost`、`artifactStage` 和 `artifactReason`。只有调用方 Trace ID 时，可以用北京时间、入口和脱敏素材路径缩小范围。同字段和同 HTTP 状态的其他请求只用于判断排查方向。SLS 控制台需要重新登录时，可先通过已有权限的 Grafana 双区 SLS 数据源查询同一 Logstore，用同窗样本验证覆盖。 [Zeus 请求 ID 生成](https://github.com/world-sim-dev/zeus/blob/8a7c233921188ddd81ba50b7b881dde8096bcbcf/modules/common/src/main/java/co/sandai/zeus/common/web/TraceIdFilter.java#L39-L50)

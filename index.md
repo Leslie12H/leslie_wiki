@@ -1,3 +1,5 @@
+- 2026-12-04：[原生 v2 字段级 503 与调用方 Trace 对账](domains/sandai-platform/pitfalls/ark-reference-image-url-503.md#原生-v2-字段级-503-与调用方-trace-对账) — 用 Zeus 响应请求 ID 归因参考图的下载、注册或写入失败。
+
 - 2026-12-03：[参考视频略超单段时长上限](domains/sandai-platform/pitfalls/athena-reference-video-duration-boundary.md) — 按相邻窗口对照 Athena 素材失败原因，再关联 Zeus 验证组织与公开结果。
 
 - 2026-12-02：[协调器接收循环刷屏与任务影响](domains/sandai-platform/pitfalls/inference-recv-loop-log-volume.md) — 按 Pod 和日志签名核对重复打印，关联 Job 终态和跨 Worker 重跑证据。
