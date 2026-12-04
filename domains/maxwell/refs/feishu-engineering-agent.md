@@ -258,3 +258,15 @@ links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-c
 按原飞书提问逐字重放，检查调用日志是否真的先执行了生产配置工具，再组合源码和公开文档。单笔金额用有授权的已知任务复验，生产回执与本地格式及拦截测试分别记录。用户登录失效时，账务工具应如实返回阻塞，更新机器人不等于刷新管理员登录。[账务核对入口](../../sandai-platform/refs/model-pricing-entrypoints.md) · [生产审核取证](../../sandai-platform/refs/athena-output-video-moderation-entrypoints.md)
 
 本轮复验已实际读到国内与海外各一个任务结算记录，并分别核对币种与退款状态。授权恢复需用同一实际工具再验，不能仅用浏览器页面已打开或回执格式测试代替。
+
+### 2026-12-04 原话题 CSV 和生产任务诊断
+
+**Why**
+
+飞书话题能接文字和图片时，后续上传的文件仍可能没有创建工作项任务。模型缺少附件里的任务号，便会再次要求上传。账单 CSV 也可把 `Fail` 和 `Canceled` 都导出为失败。Athena 取消终态的失败字段可能为空；取消前发生的 Worker 发布和回报错误要按 Job 单独验证。
+
+**How to apply**
+
+查看本机试点 `src/adapters.mjs`、`src/mention-chats.mjs` 和 `src/message-task-files.mjs`。按群、原话题、消息及发送方校验 `file` 事件，通过同一消息的在线资源读取 CSV。只从表里提取定位及对账字段，跳过汇总行、重复任务和凭据列。仅附件的回复沿已绑定的 Codex 工作项继续执行。验收要使用真实话题上传及原回复回读，结合 `feishu-tool-turn` 确认真正查了生产。
+
+查 `src/task-file-lookup.mjs`，沿 Task ID 关联 Athena Job、Worker 日志、Zeus 终态和任务账本。分别写取消前的异常、取消触发证据和退款状态。账单状态及金额映射看 Zeus `PlatformUsageMapper.xml`，自动退款触发看 `TaskExecutionStateService` 和 `TaskDispatchStateService`。取消发起人应从对应入口或操作审计回查。用 [Worker 发布故障查证](../../sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#创建批次滞留与-worker-回报失败) 对齐逐 Job 的错误证据。
