@@ -1,4 +1,4 @@
-- 2026-12-04：[用 ALB 499 和 Zeus 503 确认关闭方向](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md#用-alb-499-和-zeus-503-确认关闭方向) — 按同一请求对齐入口日志、应用 Trace 与素材登记，定位调用侧先断开。
+- 2026-12-04：[用 ALB 499 和 Zeus 503 确认关闭方向](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md#用-alb-499-和-zeus-503-确认关闭方向) — 按同一请求对齐入口日志、应用 Trace 与素材登记，用 OSS 请求耗时回查慢传输。
 - 2026-12-04：[用素材登记反查未受理的请求](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md#用素材登记反查未受理的请求) — 用精确字节数、五组时间窗口和对象回读对齐建单前 503，并沿异常栈确认上游连接断开。
 
 - 2026-12-04：[创建接口约 300 秒的素材准备超时](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md) — 用状态日志、请求 ID 和相邻窗口核对受理前 503 的阶段、耗时与影响范围。
