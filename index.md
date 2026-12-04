@@ -1,3 +1,5 @@
+- 2026-12-04：[执行组退出与双区成功率下降](domains/sandai-platform/pitfalls/athena-role-drain-terminal-dip.md) — 按首错时间、协调器和终态核对执行退出，与审核拒绝、变更预告分开。
+
 - 2026-12-04：[用量查询 503 的请求日志与指标关联](domains/sandai-platform/refs/development-entrypoints.md#用量查询-503-的请求日志与指标关联) — 用同 Pod 计数和耗时核对仅含状态的完成日志。
 
 - 2026-12-04：[生成任务审核与独立上传审核的边界](domains/sandai-platform/pitfalls/content-review-unavailable.md#生成任务审核与独立上传审核的边界) — 按运行镜像和双区 Athena Job 对账，核对命中的免审范围和仍由 Zeus 执行的上传审核。
