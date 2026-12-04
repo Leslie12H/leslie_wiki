@@ -1,3 +1,5 @@
+- 2026-12-04：[生成任务审核与独立上传审核的边界](domains/sandai-platform/pitfalls/content-review-unavailable.md#生成任务审核与独立上传审核的边界) — 按运行镜像和双区 Athena Job 对账，核对命中的免审范围和仍由 Zeus 执行的上传审核。
+
 - 2026-12-04：[原生 v2 字段级 503 与调用方 Trace 对账](domains/sandai-platform/pitfalls/ark-reference-image-url-503.md#原生-v2-字段级-503-与调用方-trace-对账) — 用 Zeus 响应请求 ID 归因参考图的下载、注册或写入失败，含按文件名匹配的 TLS 握手失败样本和复测边界。
 
 - 2026-12-03：[参考视频略超单段时长上限](domains/sandai-platform/pitfalls/athena-reference-video-duration-boundary.md) — 按相邻窗口对照 Athena 素材失败原因，再关联 Zeus 验证组织与公开结果。

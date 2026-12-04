@@ -2,7 +2,7 @@
 name: sandai-platform-content-review-unavailable
 type: pitfall
 created: 2026-11-26
-updated: 2026-12-01
+updated: 2026-12-04
 tags: [sandai, openapi, athena, moderation, aliyun-green]
 links: [sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -27,3 +27,9 @@ Zeus 对外提示和失败码沿 [AthenaModerationProjection](https://github.com
 **Why** 2026-12-01 对照创建接口与 Athena 已建单失败。所查失败行缺 `completed_at`，只按该列取窗口会漏计。入口请求、对象操作、作业终态各有分母。
 
 **How to apply** 固定同窗，用 Zeus 请求 ID 统计入口错误并确认有无建单。Athena 优先用终态事件定时。缺事件且确认失败行没有 `completed_at` 时，使用 `updated_at` 作为近似，并与 Zeus 公开终态对账。沿 `failed_stage`、`failed_item`、审核项 `kind` 和 `inference_group` 核对阶段、触发素材、实际执行组。失败单携带素材不等于该素材触发失败。用同窗 OSS 访问日志的成功请求验证日志覆盖。
+
+## 生成任务审核与独立上传审核的边界
+
+**Why:** 2026-12-04 上海和美西生产均运行 Zeus `488a41b`。在 Athena 各抽 250 个开放平台 Job，全部带审核策略和审核记录，两区均有提示词实际审核和成片拒绝。国内样本也出现带 `input_text`、`input_image`、`output_image` 豁免的任务，该组样本仍有成片拒绝。审核阶段启用和单项免审可同时存在。独立 `POST /v1/assets` 仍由 Zeus 同步审图片预览与视频封面。原生 v2 可以复用满足同服务、同规则及当前 URN 条件的已审图片。Playground 的原始二进制素材上传由独立处理器接收，随生成任务进入 Athena 审核。 [生成准入与免审范围](https://github.com/world-sim-dev/zeus/blob/488a41b94b395556afaf11f0b131b1125343929f/modules/domain/src/main/java/co/sandai/zeus/domain/platform/generation/MagiGenerationAdmission.java#L53-L108) · [素材上传及审核复用](https://github.com/world-sim-dev/zeus/blob/488a41b94b395556afaf11f0b131b1125343929f/docs/openapi-v2-generations.md#L29-L35)
+
+**How to apply:** 在 Prometheus 对齐生产镜像 SHA。在 Zeus SLS 按三个生成入口取已受理任务 ID，再按 Athena `jobs.request_id` 关联 `job_moderation.job_id`，对读 `jobs.options.extra.moderation.skip_scopes`、阶段 `enabled`、`items/prompt`、`items/final_video` 的状态。只有进入输出审核的 Job 才有输出记录。输入豁免范围、输出豁免范围和审核供应商降级各看实际记录。独立素材上传核对其路由处理器和线上的对应镜像。只读回执见 API 工作区 `.local/openapi-moderation-runtime-20261204.json` 和 `.local/openapi-moderation-detail-20261204.json`。
