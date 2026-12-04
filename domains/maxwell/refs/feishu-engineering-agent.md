@@ -247,3 +247,14 @@ links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-c
 **How to apply:** 指定内部群新入队消息的接单回执由独立循环处理。工作项的回复仍走原话题。查看试点 `src/store.mjs`、`src/index.mjs` 和 `src/adapters.mjs` 的回执状态及飞书 reaction API。回执先于执行；权限明确拒绝时回复一个表情，其余回执故障落日志。重启保留已记录的回执，重复事件不重新入队。代码与文档缓存复用同一请求的证据，读取真实新来源才用查询额度。
 
 用量、付款订单和生成 API 响应是不同入口。逐单费用及 CSV 字段按 Zeus `PlatformCreditController`、`PlatformUsageExportService` 与 `UsageCsvWriter` 复查。要证实具体收款只查目标组织的授权账本，公开单价只用于估算。审核比较按两个生产项目读取已生效的 `jobs.options.extra.moderation`，沿 `MagiGenerationAdmission` 把服务码和按组织或用户适用的跳过项区分开。供应商相同，仍须核实服务码和任务策略才能比较行为。[双区审核取证入口](../../sandai-platform/refs/athena-output-video-moderation-entrypoints.md) · [计费查证入口](../../sandai-platform/refs/model-pricing-entrypoints.md)
+
+
+### 2026-12-04 生产审核配置与按任务号查实扣
+
+**Why:** 两站调用文档能查接口差异和公开价。要回答实际审核配置和任务已扣金额，还需要分别读取生产生效快照和任务结算账本。
+
+**How to apply:** 试点 `src/production-review.mjs` 从受限的 Athena 生产项目取六个时间窗的双站样本，返回实际服务码和审核跳过项的分组计数。审核配置样本、全站默认、供应商阈值分别取证。 `src/production-billing.mjs` 用本机已登录 Zeus 管理台的区域任务详情 GET，按精确 Task ID 校验账本身份，仅回传原扣积分、金额、币种及退款状态。实际退款金额要另核退款流水。把接口 401、无权限、任务未找到和原扣字段为空分别处理。公开费率不能替代账务结果。
+
+按原飞书提问逐字重放，检查调用日志是否真的先执行了生产配置工具，再组合源码和公开文档。单笔金额用有授权的已知任务复验，生产回执与本地格式及拦截测试分别记录。用户登录失效时，账务工具应如实返回阻塞，更新机器人不等于刷新管理员登录。[账务核对入口](../../sandai-platform/refs/model-pricing-entrypoints.md) · [生产审核取证](../../sandai-platform/refs/athena-output-video-moderation-entrypoints.md)
+
+本轮复验已实际读到国内与海外各一个任务结算记录，并分别核对币种与退款状态。授权恢复需用同一实际工具再验，不能仅用浏览器页面已打开或回执格式测试代替。
