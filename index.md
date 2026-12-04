@@ -31,7 +31,7 @@
 
 - 2026-12-02：[按组织和模型核对参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md) — 核对配置作用域、账号模型目录与实际 API 边界。 补充限额回退、单文件大小与输入审核的对照。 补充 13 项配置边界、批量审计错误与三入口成片验收。 补充 Green 业务码和管理端同模型多字段保存的判定。 补充参考 PE 在服上限与关闭增强的测试口径。 补充默认 PE 调用如何验证组织提额。 含上海生产 20 图开启 PE 成片与三组批量保存复测。
 
-- 2026-12-02：[API Key 摘要迁移的 Staging 验收入口](domains/sandai-platform/refs/api-key-digest-staging-entrypoints.md) — 核对各阶段数据和服务状态、回退边界、清理范围与客户轮换。
+- 2026-12-04：[API Key 摘要迁移和生产验收入口](domains/sandai-platform/refs/api-key-digest-staging-entrypoints.md) — 复核双区实际模式、旧明文删列和既有 Bearer 兼容性。
 
 - 2026-12-01：[阿里云跨 VPC 访问 Redis 的路由与验证](global/refs/aliyun-vpc-peering-redis.md) — 应用实际源地址、双向生效路由、Tair 白名单及认证验证。
 
