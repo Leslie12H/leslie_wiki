@@ -1,3 +1,5 @@
+- 2026-12-04：[Athena 成片宽高与输出档位](domains/sandai-platform/refs/v2-input-validation-entrypoints.md#athena-成片宽高与输出档位) — 核对 Worker 基础、超分和最终尺寸，并按地区、档位、画幅回读完整成片。
+
 - 2026-12-04：[用 ALB 499 和 Zeus 503 确认关闭方向](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md#用-alb-499-和-zeus-503-确认关闭方向) — 按同一请求对齐入口日志、应用 Trace 与素材登记，用 OSS 请求耗时回查慢传输。
 - 2026-12-04：[用素材登记反查未受理的请求](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md#用素材登记反查未受理的请求) — 用精确字节数、五组时间窗口和对象回读对齐建单前 503，并沿异常栈确认上游连接断开。
 

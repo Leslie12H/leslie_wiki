@@ -2,7 +2,7 @@
 name: sandai-api-platform-v2-input-validation-entrypoints
 type: reference
 created: 2026-10-26
-updated: 2026-12-02
+updated: 2026-12-04
 tags: [sandai, openapi, v2, validation, testing, quota]
 links: [sandai-api-platform-openapi-quota-entrypoints, sandai-api-platform-global-acceptance-20261026]
 ---
@@ -146,3 +146,9 @@ Zeus Dev 管理后台任务详情的总体审核状态 `PASS` 可覆盖逐项审
 **Why**　2026-11-29 美国生产更新 `magi-2-1128` 的 `athenaModel`。对外模型名沿用原名，纯文本和参考素材分别匹配各自的变体。需要同时确认配置读取、逐单实际路由和可交付成片。
 
 **How to apply**　先从 Zeus Admin 核对目标地区、模型 revision 和变体 `sourceType`，按发生变动的变体各提交一条最小有效请求。参考图复用已有合成素材，并用同组织的 API Key 上传和引用。每条任务用 Zeus Admin 的内部 `model` 和派发日志中的 Athena Job ID 核对实际路由，再查 OpenAPI 终态、审核、下载和原片规格。权限回读和传播窗口见上方准入小节。配置、组织成员和结果以 `Apipltform/.local/magi-2-1128-prod-smoke-20261129/REPORT.md` 及相邻脱敏证据为准。 [海外 OpenAPI 契约](https://api.sand.ai/openapi.json)
+
+## Athena 成片宽高与输出档位
+
+**Why**　同一个分辨率档位可对应不同的像素宽高。Athena 的基础推理尺寸、超分尺寸和最终 MP4 尺寸也可能不同。生产公开接口和 Worker 的支持规格各有入口，使用当前契约核对是否对外开放。
+
+**How to apply**　先看[国内原生文档](https://platform.sandai.cn/docs/api-reference/)与[海外原生文档](https://platform.sand.ai/docs/api-reference/)的公开档位，再沿 [Athena Gaga4 尺寸映射](https://github.com/world-sim-dev/athena/blob/main/athena/utils/aspect_ratio.py) 查基础、超分和最终尺寸。生产通过 [Athena 任务数据源](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=7) 用有限的完成时间窗读两区成功任务。按模型、地区、请求画幅和档位对照整条视频产物的宽高，只用一种整片产物按 Job 去重。带水印、移除音频的交付副本可另作对照。需要验证播放器显示比例或区分像素尺寸时，用 `ffprobe` 读取视频流的宽高、SAR 与 DAR。2026-12-04 的线上聚合查证入口见工作区 `.local/athena-resolution-20261204/recent.json`。
