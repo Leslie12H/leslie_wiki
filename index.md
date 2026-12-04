@@ -676,6 +676,7 @@
 - [影游 Agent Benchmark 综合评测报告 9.19 对照入口](domains/maxwell/refs/nextplay-benchmark-report-20260919.md) — 2026-09-19 报告结论（D4/D5 集中失败、四模型互补、补分敏感）与下一轮协议清单；EVOLVE 三层对照（协议/评分/执行）
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
+- 2026-12-04：[Sisyphus 定时测试暂停和恢复范围](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-04-暂停定时测试和恢复范围) — 按项目回读暂停，保留原启用集合，分别验收 OSS 上传和用例入库。
 - 2026-12-02：[pytest 全通过后产物上传被拒绝](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-02-pytest-全通过后产物上传被拒绝) — 核对 Runner 原始日志、OSS Key 状态、发布密钥和同 Run 重试。
 - 2026-11-21：[Musi SSE 心跳与 Sandbox JWT 续期拒绝](domains/sisyphus/pitfalls/musi-sandbox-jwt-renewal-rejected.md) — Sisyphus 原始流证据、AION 收件 401 与 ACS 凭据 PATCH 422 的核对入口。
 - 2026-11-24：[Musi 队列满与跨区修复发布核对](domains/sisyphus/pitfalls/musi-sandbox-jwt-renewal-rejected.md#2026-11-24-按请求实际命中的镜像查跨区发布) — 原始 SSE、海外实际镜像与中国发布的核对入口，以及旧基线回补的消息准入回归。

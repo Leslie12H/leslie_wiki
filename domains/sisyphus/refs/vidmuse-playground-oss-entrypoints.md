@@ -2,7 +2,7 @@
 name: vidmuse-playground-oss-entrypoints
 type: reference
 created: 2026-11-18
-updated: 2026-12-02
+updated: 2026-12-04
 tags: [sisyphus, vidmuse, oss, deployment]
 links: [sisyphus, vidmuse-admin]
 ---
@@ -32,3 +32,11 @@ API 和 Worker 将 Secret 注入进程环境，变更后需替换两者 Pod。AP
 **How to apply：** 先把 Sisyphus 的日志尾部与 ACK Pod 的容器原始日志对齐，核对 pytest 汇总、报告生成、首个上传请求和 OSS 错误码。只按脱敏标识核对 RAM 主体与 Key 状态。轮换应同步发布工作流实际读取的 GitHub Actions 密钥层级和集群 Secret。确认新 Pod 使用新配置后，重试同一 Run，验收 JUnit 入库、用例计数、产物读取和最终状态。权限范围对照现行 bucket 前缀及生产消费者的读、写、删除和元数据调用。
 
 证据入口：[Run 原始 Attempt](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261202-0004?attempt=1&section=logs) · [ACK Runner 容器日志](https://cs.console.aliyun.com/#/k8s/cluster/c8537cc4bdbe246968912d1aaefa38832/v2/workload/pod/sisyphus/sisyphus-run-20261202-0004-1-4md6s/log?type=pod&region=ap-southeast-1&ns=sisyphus)。
+
+## 2026-12-04 暂停定时测试和恢复范围
+
+**Why：** `RUN-20261204-0008` 告警仍显示零用例，Runner 日志有 43 条通过和 1 条失败。失败用例等待停止后发送的后续消息，120 秒内未收到完成回复。日志又记录了开始上传首个产物，未回读当次 OSS 原始拒绝码。用例失败与报告未入库应各自验收。
+
+**How to apply：** 在执行中心的触发策略按项目回读 `GET /api/v1/schedules?project_id=...`，保留变更前启用的 ID，使用单条 `pause` 操作，再回读启用数和下次计划时间。修复后先通过新 Attempt 验收 OSS 上传、报告读取和用例入库，再恢复本次暂停的 ID，回读启用状态。
+
+2026-12-04 按用户要求暂停的恢复清单为 Vidmuse 项目 `1` 的 `54`（prod 定时巡检）、`56`（埋点巡检）、`64`（Dev 接口巡检）和 `69`（Musi 线上巡检）。暂停后 Vidmuse 的 8 条计划均停用，Nexplay 当时无定时计划。上线前复核当前清单与用户后续指令。[定时触发策略](https://sisyphus.sandaii.cn/#/projects/1/execution/trigger-policies/schedules) · [12 月 4 日 Runner 日志](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261204-0008?attempt=1&section=logs)。
