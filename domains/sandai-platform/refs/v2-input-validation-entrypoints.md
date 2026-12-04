@@ -152,3 +152,9 @@ Zeus Dev 管理后台任务详情的总体审核状态 `PASS` 可覆盖逐项审
 **Why**　同一个分辨率档位可对应不同的像素宽高。Athena 的基础推理尺寸、超分尺寸和最终 MP4 尺寸也可能不同。生产公开接口和 Worker 的支持规格各有入口，使用当前契约核对是否对外开放。
 
 **How to apply**　先看[国内原生文档](https://platform.sandai.cn/docs/api-reference/)与[海外原生文档](https://platform.sand.ai/docs/api-reference/)的公开档位，再沿 [Athena Gaga4 尺寸映射](https://github.com/world-sim-dev/athena/blob/main/athena/utils/aspect_ratio.py) 查基础、超分和最终尺寸。生产通过 [Athena 任务数据源](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=7) 用有限的完成时间窗读两区成功任务。按模型、地区、请求画幅和档位对照整条视频产物的宽高，只用一种整片产物按 Job 去重。带水印、移除音频的交付副本可另作对照。需要验证播放器显示比例或区分像素尺寸时，用 `ffprobe` 读取视频流的宽高、SAR 与 DAR。2026-12-04 的线上聚合查证入口见工作区 `.local/athena-resolution-20261204/recent.json`。
+
+### Ark 查询返回的比例与分辨率
+
+**Why**　Ark 的成功查询根据交付资产的像素短边生成 `resolution`。宽高约分后的值须在支持的画幅集合内才生成 `ratio`，交付资产的显示画幅元数据存在且资产 ID 匹配时可覆盖该值。某些生产画幅使用的像素尺寸与名义比例有小幅取整差异，导致无显示画幅元数据时省略 `ratio`。输出像素尺寸、创建时档位和 Ark 查询字段各有口径。
+
+**How to apply**　按任务 ID 在 Zeus 只读回查 `task.aspect_ratio`、交付视频 ID、对应资产宽高及 `extra_infer_args.outputVideoMetadata`，再用 Athena `jobs.request_id` 对齐实际入参和产物宽高。依据当时生产 OpenAPI 镜像提交定位 [Ark 查询字段生成](https://github.com/world-sim-dev/zeus/blob/dev/modules/openapi/src/main/java/co/sandai/zeus/openapi/compatible/ark/ArkGenerationController.java) 与 [原生 v2 响应字段](https://github.com/world-sim-dev/zeus/blob/dev/modules/openapi/src/main/java/co/sandai/zeus/openapi/v2/generations/GenerationResponse.java)。原生 v2 和 Ark 的返回字段分别核查。能取得调用方原始 GET 回包时，以那份回包核实实际接口与字段。2026-12-04 的定向回查入口见工作区 `.local/three-task-ratio-20261204/`。
