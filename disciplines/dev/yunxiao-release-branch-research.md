@@ -2,7 +2,7 @@
 name: yunxiao-release-branch-research
 type: reference
 created: 2026-09-17
-updated: 2026-09-17
+updated: 2026-12-04
 tags: [yunxiao, flow, release, git]
 links: [team-test-main-cherry-pick-workflow]
 ---
@@ -26,3 +26,9 @@ links: [team-test-main-cherry-pick-workflow]
 已确定流程见 [Test/Main Cherry-pick 团队规范](team-test-main-cherry-pick-workflow.md)。Flow 的动态 release 集成方案应作为备选评估；不能因调研自动替换长期 test 分支及 cherry-pick 上线规则。若先做试点，建议限定为生成测试候选，继续使用现有 CI 的测试、构建与部署证据。
 
 待实测：GitHub 仓库分支写入与保护规则、精确提交冻结、分支更新触发后的集成集合、与 GitHub Actions 的回执衔接；尚无云效端到端运行证据。
+
+## ACK 生产发布与上线检查
+
+**Why**　流水线测试与扫描、环境间准入、生产首批健康检查分别使用不同证据。Pod 就绪只说明部署状态，业务验收还需要应用自己的烟测和业务指标。
+
+**How to apply**　用 [Flow 流程配置](https://help.aliyun.com/zh/yunxiao/user-guide/process-configuration) 查单测、质量红线、人工审核、自定义检查和部署步骤。用 [AppStack 研发流程](https://help.aliyun.com/zh/yunxiao/user-guide/best-practices-for-continuous-delivery-of-single-application-changes) 查测试和预发准入、生产审批与套餐条件。用 [Kubernetes 分批发布](https://help.aliyun.com/zh/yunxiao/user-guide/kubernetes-batch-release) 查首批暂停、继续与回退。用 [AppStack 发布风险评估](https://help.aliyun.com/zh/yunxiao/user-guide/intelligently-assess-release-risks) 查 ACK 首批 Pod 检查与云监控接入。现有平台先对照 [Magi 发布手册](https://github.com/world-sim-dev/zeus/blob/dev/deployment/magi/README.md#发布流程) 的环境和镜像预检、发布锁及就绪检查。把预发验收、生产审批和首批验证绑到同一 Git SHA 和镜像 digest，回查当前工作流是否已经执行这些步骤。
