@@ -15,3 +15,14 @@ links: [evolve-migration-configmap-runtime-boundary]
 
 - 从 [北京 PolarDB 的数据库连接面板](https://polardb.console.aliyun.com/cn-beijing/cluster/pc-2zemufe66p6g9lc6h/basicInfo) 核对旧域名是否仍在服务。有变更时先核实各逻辑库的权威写入位置，再从实际应用所在网络验证解析、端口和应用角色连通。若只在 Pod 解析失败，对比同 VPC 节点、ACK 默认 DNS 以及一个已知正常的内网域名，定位 CoreDNS、上游 DNS 或 VPC 解析范围。
 - 连接配置更新后，按现有发布方式让所有消费它的容器加载新值。验收看 EVOLVE 领取与结果落库，以及 Commerce 就绪、outbox 和回调积压；回调先按渠道事件或订单标识对账，再按原有幂等机制处理剩余失败。
+
+## 2026-12-04：同实例换连接入口的查证与切换
+
+**Why:** 原域名解析失败时，可以在 PolarDB 控制面找同一实例的现有读写入口。切换前要核对两个业务数据库都在实例内，同时验证上海 ACK 能通过该私网入口连接。控制面列出地址不代表 Pod 所在网络已经可达。
+
+**How to apply:** 在华北2（北京）用 [DescribeDBClusterEndpoints](https://api.aliyun.com/api/polardb/2017-08-01/DescribeDBClusterEndpoints) 核对端口、网络类型与可写入口，用 [DescribeDatabases](https://api.aliyun.com/api/polardb/2017-08-01/DescribeDatabases) 核对两个原逻辑库。实例 ID 从上文控制台链接取得，地址与库清单以实时回读为准。上线前在上海 ACK 用原应用账号确认目标库、可写路由和现有业务数据。
+
+- EVOLVE 由 API、Worker 共同读取 `dev-maxwell-evolve-secret` 的 `EVOLVE_DATABASE_URL`；Commerce Deployment 将 `dev-maxwell-commerce-config` 的 `config.yaml` 用 `subPath` 挂载到 `/app/configs/config.yaml`。配置的现行引用以 [上海 ACK maxwell 工作负载](https://cs.console.aliyun.com/#/k8s/cluster/c9838d6fa878b43c59a6d37586f0c0747/v2/workload/deployment/list?type=deployment&clusterType=ManagedKubernetes&profile=Default&state=running&region=cn-shanghai&ns=maxwell) 的 YAML 为准。更新实际配置来源后，三个 Deployment 都需要重建相应 Pod 才会加载新值。
+- 同实例换地址的回退是恢复上一份可用配置并重建 Pod。旧地址失效时，回退选项应是切换前已经从应用网络验证的同实例备用入口。若目标是另一实例，需另行核对复制与单写边界，目标写入后回切依赖反向同步或对账。
+
+2026-12-04 的交叉验证中，控制面在同一北京实例列出了两个原逻辑库。上海 Commerce Pod 能解析控制面返回的两个私网入口，但到两者的 TCP 5432 均超时。后续从相同 Pod 复测，先对照 [跨 VPC 路由查证方法](../../../global/refs/aliyun-vpc-peering-redis.md) 检查去回路由、源地址及白名单，再验证数据库认证。超时本身不足以定位丢包点。

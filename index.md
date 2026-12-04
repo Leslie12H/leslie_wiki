@@ -410,7 +410,7 @@
 
 # leslie_wiki 目录
 
-- 2026-12-04：[EVOLVE 与 Commerce 同时解析数据库域名失败](domains/maxwell/pitfalls/evolve-commerce-postgres-dns.md) — 用实际 Pod 日志和两个逻辑库对照，检查地址归属、DNS 与积压恢复。
+- 2026-12-04：[EVOLVE 与 Commerce 同时解析数据库域名失败](domains/maxwell/pitfalls/evolve-commerce-postgres-dns.md) — 用实际 Pod 日志和两个逻辑库对照，核对 PolarDB 入口与原逻辑库、EVOLVE Secret 和 Commerce 配置挂载，再验收积压恢复。
 
 - 2026-12-01：[创建批次滞留与 Worker 回报失败](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#创建批次滞留与-worker-回报失败)，用同一批 Job 核对实际执行、结果发布和状态回报。 含组织持槽与同一 GPU 节点接续产出的核对，以及原片接回后处理、失败终态释放和退款回读。 含同一快照核对公开失败、成片审核和原片登记。 含集中取消时的分区在途增减对账。 含按事件发生分钟核对局部错误与全局积压起点。 含生产推理集群一分钟零成功 P0、值守清单维护及 2026-12-02 低并发下的临时暂停记录。
 
