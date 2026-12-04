@@ -859,7 +859,7 @@
 - Sand Eval 生产 E06/E07 复测与 CLI/页面入口差异：见 [验收指针](domains/sandai-data-smith/refs/sandeval-e2e-acceptance.md)。
 - 2026-09-17：Nextplay 导入 400 的空任务 HTTP 复现、管理确认边界、原子写入与预检快照验收入口见 [导入与评分核验](domains/maxwell/refs/nextplay-benchmark-import-audit-20260915.md)。
 
-- [云效多需求分支生成 release](disciplines/dev/yunxiao-release-branch-research.md) — Flow 分支管理器、AppStack 准入、GitHub 接入与现有 cherry-pick 流程的评估边界（2026-09-17）。 补充 ACK 发布前检查、人工审核和首批健康评估的入口（2026-12-04）。 含同类产品的发布审批对照及 CODING 退市入口。
+- [云效多需求分支生成 release](disciplines/dev/yunxiao-release-branch-research.md) — Flow 分支管理器、AppStack 准入、GitHub 接入与现有 cherry-pick 流程的评估边界（2026-09-17）。 补充 ACK 发布前检查、人工审核和首批健康评估的入口（2026-12-04）。 含同类产品的发布审批对照及 CODING 退市入口。 补充 Zeus 私有库的上线门禁、首区验收和按角色回退核查。
 
 - [Sand Eval 部署可用性](domains/sandai-data-smith/refs/sandeval-deployment-availability.md) — 测试站 ALB 503、调度队列证据、滚动发布/失败恢复修复入口及 PriorityClass 权限边界（2026-09-17）。
 
