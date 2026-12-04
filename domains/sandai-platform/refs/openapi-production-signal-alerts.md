@@ -73,6 +73,8 @@ links: [sandai-api-platform-development-entrypoints, sandai-platform-production-
 
 **How to apply:** 为阿里云运行身份验收双区只读余额取数。以 [Admin 余额金额契约](https://github.com/world-sim-dev/zeus/blob/dev/docs/admin-api.md#余额明细与金额口径) 对账组织、可用额度、币种和采样时间。严格按金额 `< 10000` 比较，金额等于阈值和取数失败均不能触发低余额。现有 SLS 规则 ID 沿上文「双区拒单上线与飞书、语音路由」回查，先验证云端可取数，再切换各自条件并回读评估与通知策略。
 
+2026-12-04 15:54（北京时间），美西 DMS 可在 `zeus_magi` 对 Higgsfield 执行单组织只读汇总，当次返回余额不低于 USD 10,000。上海的正式集群入口及自定义账号权限入口均要求独立登录。当前两条 Grafana MySQL 源连 `SELECT 1` 都返回连接失败。DMS 交互式查询成功与告警运行身份已接通数据库是两个验收点。接入前为目标监控运行身份提供限定组织的只读账号或受控视图、同地域内网连接，并在该运行身份下复查 SQL 和阈值。现有只读证据见 API 工作区 `.local/org-credit-alerts-20261126/polardb-higgs-readback-20261204.json`。未创建新数据库账号或告警数据源。 [PolarDB 账号与权限](https://help.aliyun.com/en/polardb/polardb-for-mysql/user-guide/create-and-manage-database-accounts) · [SLS MySQL 外部数据源条件](https://help.aliyun.com/zh/sls/associate-log-service-with-a-mysql-database)
+
 ### 组织任务受理量告警
 
 2026-11-26 上线 [Higgsfield 美西](https://sls.console.aliyun.com/lognext/project/k8s-log-c7c0ede6c71484f8da34a829954c50cd9/alert/alert-1795664347-345200?slsRegion=us-west-1)与 [LibTv 上海](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/alert/alert-1795663921-666304?slsRegion=cn-shanghai)两条任务量规则。规则以生产 `RequestOutcome` 去重后的成功受理任务数做 30 分钟日同比，并预留日志入库缓冲。11 月 26 日北京时区的回放在 07:35 命中 Higgsfield，30 分钟受理 25 单，昨日同期 1,132 单。当天同时段的 LibTv 未命中。
