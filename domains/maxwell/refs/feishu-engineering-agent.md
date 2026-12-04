@@ -2,7 +2,7 @@
 name: feishu-engineering-agent
 type: reference
 created: 2026-11-10
-updated: 2026-12-03
+updated: 2026-12-04
 tags: [maxwell, feishu, github, codex, agent, context]
 links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -229,3 +229,12 @@ links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-c
 文本审核按平台任务号关联 Athena Job 和审核项，再用审核项的 DataId 读 Green 原回执。试点复用本机已登录的 Green 文本控制台。确认回执 DataId，返回风险等级、标签、细类与有限的 `riskWords`、`customizedWords`。记录中没有词级命中时，按实际字段表述。登录失败或超出当前控制台窗口时，保留平台结论并说明回查受限。[生产审核核对入口](../../sandai-platform/refs/moderation-failure-census-entrypoints.md)
 
 复验查看真实调用回执，覆盖旧会话中省略编号的追问、需要组合不同来源的问题，以及确实缺输入的交办。将模型能选择工具、工具取回足够证据、结果回帖三个环节分别核实。飞书替身回放不会发出真实测试消息。
+
+
+### 2026-12-04 长队列中的查单与空回执
+
+**Why:** 平台 Task ID 的时间对应 Zeus 受理，Athena 要等 Zeus 派发才建 Job。固定按受理后一小时匹配 Athena 会漏掉长时间滞留的任务。Grafana 的正常空表也可能没有列，若按有数据的列校验会被误报为查询失败。缓存失败结果会让同一轮的再次调用没有实际重查。
+
+**How to apply:** 查本机试点的 `src/task-ledger.mjs` 和 `src/task-lookup-mcp.mjs`。按精确平台任务号及项目关联 Athena，取数截止到本次观测时间。Athena 正常空结果或不可用时，在有界窗口内按同一任务号核对两区 Zeus 的受理、下发和终态日志。输出证据截止时间，对空回执、可用的部分证据及源故障分别表述。真正失败的读取不保留为缓存结果。将 Zeus 至建单、Athena 前处理、入队至 Worker 开跑及公开终态分别结算。单笔任务下发前等待无法归因到整体高峰或组织配额。
+
+验收用同一生产任务回放群问时点及当前数据两次。原时点 Athena 尚无 Job，Zeus 回执能确认受理和尚未观察到下发；当前查回超过一小时后创建的 Athena Job、Worker 开跑及公开成功。用模拟失败验证调用会记录错误，复查会重新访问数据源。[组织任务排队与 GPU 启动](../../sandai-platform/refs/openapi-quota-entrypoints.md)
