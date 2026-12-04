@@ -1,3 +1,5 @@
+- 2026-12-04：[Monitoring Agent SLS 超时与运行预算](domains/vidmuse/admin/pitfalls/monitoring-sls-timeout-execution-budget.md) — Kubernetes/Worker 实证入口、恢复告警与调查终态、逐工具超时与预算归因。
+
 - 2026-12-04：[请求导出中出现空字段名和素材路径异常](domains/sandai-platform/pitfalls/request-export-field-in-media-url.md) — 用字段校验与只读素材对照核实请求体异常，沿响应 ID 核对实际终态和 E2E。
 
 - 2026-12-04：[执行组退出与双区成功率下降](domains/sandai-platform/pitfalls/athena-role-drain-terminal-dip.md) — 海光 229 单的退出时间、重投与终态拦截，升级预告、规则触发与退款通知归属核验。
