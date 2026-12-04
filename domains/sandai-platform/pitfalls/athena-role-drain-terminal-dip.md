@@ -30,8 +30,10 @@ links: [sandai-inference-concurrency-dashboard-entrypoints]
 
 ### 当时哪些告警捕捉到了这次故障
 
-11:30–12:35，两条全局业务 P0/P1 Grafana 规则均无触发。按集群监测一分钟零成功的规则当时处于暂停状态。上海 SLS 的整体任务失败率和共享就绪 Worker 规则各有 13 次成功评估，全部 `Fired=false`。同期推理运维群无消息，开放平台告警群也未查到直接对应海光执行退出或该批任务失败的卡片。11:57:30 的 Pod Pending 通知对应 `data-operator/ct2-video-1128-kept-vqa-main`。复盘告警应逐层核对规则所用项目/集群维度、当时的评估状态、是否触发，以及接收群的实际送达记录。
+11:30–12:35，两条全局业务 P0/P1 Grafana 规则均无触发。按集群监测一分钟零成功的规则当时处于暂停状态。上海 SLS 的整体任务失败率和共享就绪 Worker 规则各有 13 次成功评估，全部 `Fired=false`。同期推理运维群无消息，开放平台告警群也未查到直接对应海光执行退出或该批任务失败的卡片。11:57:30，Grafana 的 Pod Pending 规则触发，目标是 `data-operator/ct2-video-1128-kept-vqa-main`。复盘告警应逐层核对规则所用项目/集群维度、当时的评估状态、是否触发，以及接收群的实际送达记录。
 
 按全局业务规则回放 11:55，最近 15 分钟成功 5,608/5,857 单（95.75%），30 分钟成功率 97.35%，最后一分钟仍有 355 单成功。全局窗口内其他集群的成功交付稀释了海光故障。生产 Worker ERROR 规则另外要求部署或 Pod 名带有独立的 `prod` 或 `production` 标记，海光执行组和协调器的实际名称均未命中。按 229 个 Job 逐条核对，229 条 ROLE 级 ERROR 全部落在该规则筛选范围之外。
 
-同期两张 ERROR 卡片也能通过日志构成核实。12:01 的 13 条控制面 ERROR 中，11 条为预处理飞书消息上报，2 条为 `prefix_type`。12:32 的 162 条 Worker ERROR 分别来自 `cp16-prod-zw`（154 条）和 `cp16-prod-jke`（8 条）。后续验证告警覆盖时，应从生产 Worker 注册的集群或环境标签出发，逐个将已发生的故障 Job 与规则实际筛到的错误对账。[Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai)
+同期两次 Grafana ERROR 规则触发可由相应日志核实。12:01，控制面规则计入 13 条 ERROR，其中 11 条为预处理飞书消息上报，2 条为 `prefix_type`。12:32，Worker 规则计入 162 条 ERROR，分别来自 `cp16-prod-zw`（154 条）和 `cp16-prod-jke`（8 条）。后续验证告警覆盖时，应从生产 Worker 注册的集群或环境标签出发，逐个将已发生的故障 Job 与规则实际筛到的错误对账。[Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai)
+
+同一窗口内，ARMS 中国区告警发送历史只记录一条通知成功，即 12:32:04 的上海积分退回积压，开放平台飞书告警群有对应卡片。卡片显示待处理 1 笔、退款失败 0 笔，最早申请时间 11:51:18。Prometheus 指标只有汇总数。上海 Zeus 日志中，本窗口唯一一条退款延期为客户任务 `877443906888645`，11:51:18 记录 `task_credit_refund_deferred`、`reason=LOCAL_CAPACITY`。对应 Athena Job `9408738` 在 11:51:18.039 因 `ROLE_DRAINED` 失败。这条送达的通知反映了本次故障至少一单的退款延迟，距该单失败约 41 分钟。[Athena 任务 9408738](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=9408738)

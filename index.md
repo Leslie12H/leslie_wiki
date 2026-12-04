@@ -1,4 +1,4 @@
-- 2026-12-04：[执行组退出与双区成功率下降](domains/sandai-platform/pitfalls/athena-role-drain-terminal-dip.md) — 海光 229 单的退出时间、重投与终态拦截，升级预告和告警送达核验。
+- 2026-12-04：[执行组退出与双区成功率下降](domains/sandai-platform/pitfalls/athena-role-drain-terminal-dip.md) — 海光 229 单的退出时间、重投与终态拦截，升级预告、规则触发与退款通知归属核验。
 
 - 2026-12-04：[用量查询 503 的请求日志与指标关联](domains/sandai-platform/refs/development-entrypoints.md#用量查询-503-的请求日志与指标关联) — 用同 Pod 计数和耗时核对仅含状态的完成日志。
 
