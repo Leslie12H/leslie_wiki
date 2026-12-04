@@ -40,3 +40,9 @@ API 和 Worker 将 Secret 注入进程环境，变更后需替换两者 Pod。AP
 **How to apply：** 在执行中心的触发策略按项目回读 `GET /api/v1/schedules?project_id=...`，保留变更前启用的 ID，使用单条 `pause` 操作，再回读启用数和下次计划时间。修复后先通过新 Attempt 验收 OSS 上传、报告读取和用例入库，再恢复本次暂停的 ID，回读启用状态。
 
 2026-12-04 按用户要求暂停的恢复清单为 Vidmuse 项目 `1` 的 `54`（prod 定时巡检）、`56`（埋点巡检）、`64`（Dev 接口巡检）和 `69`（Musi 线上巡检）。暂停后 Vidmuse 的 8 条计划均停用，Nexplay 当时无定时计划。上线前复核当前清单与用户后续指令。[定时触发策略](https://sisyphus.sandaii.cn/#/projects/1/execution/trigger-policies/schedules) · [12 月 4 日 Runner 日志](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261204-0008?attempt=1&section=logs)。
+
+### 2026-12-04 OSS 恢复与后续回复断言
+
+GitHub `production` 新增同名 Secrets 后，ACK Secret 仍可能保留旧值。此次在 ACK 新开详情页回读实际数据，确认 AccessKey ID 已更换后，只重新部署 API 和 Worker。API 两个副本和 Worker 一个副本就绪，新 API 读取历史 JUnit 返回 HTTP 200。
+
+`RUN-20261204-0008` Attempt 2 的 OSS 上传阶段通过，JUnit 与 HTML 读取均为 HTTP 200，用例结果 API 和 JUnit 均确认 44 条用例、43 通过、1 失败。`test_stopped_thread_message_persists_after_refresh[chromium]` 的停止、草稿恢复和发送步骤均通过，失败步骤是等待本轮助手回复正文包含随机 `RESUME_…` 确认码。失败现场截图显示助手已回复无法按给定原文回显，正文未包含确认码。`assistant/done` 只表示消息已完成，120 秒是等待符合断言的回复的预算。若要进一步归因，沿当轮服务端记录区分产品策略与模型行为。此次定时计划继续暂停，回读启用数为 0。[复跑日志](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261204-0008?attempt=2&section=logs) · [失败现场](https://sisyphus.sandaii.cn/api/v1/runs/RUN-20261204-0008/artifacts/31188/content?project_id=1)。
