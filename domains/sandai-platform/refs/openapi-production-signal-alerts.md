@@ -2,7 +2,7 @@
 name: sandai-platform-openapi-production-signal-alerts
 type: reference
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 tags: [sandai, openapi, alerting, sls, prometheus, athena]
 links: [sandai-api-platform-development-entrypoints, sandai-platform-production-error-alerts-entrypoints, openapi-organization-task-volume, sandai-inference-concurrency-dashboard-entrypoints, sandai-platform-admin-balance-grant-entrypoints]
 ---
@@ -66,6 +66,12 @@ links: [sandai-api-platform-development-entrypoints, sandai-platform-production-
 **How to apply:** 从 [上海部署配置](https://github.com/world-sim-dev/zeus/blob/dev/deployment/magi/structure/prod-cn/policy.json)和[美西部署配置](https://github.com/world-sim-dev/zeus/blob/dev/deployment/magi/structure/prod-us/policy.json)定位 PolarDB，再从生产集群详情的「登录数据库」进入对应地域的 DMS。美西走 `dms-us-west-1.aliyun.com`，上海走 `dms.aliyun.com`。查询前确认库名和查询权限。按组织 ID 锚定 `organization`，对有效的组织级余额批次使用索引点查，额度为零与组织未找到分开处理。存储过期时间按 UTC 判定，内部积分按部署中的每单位换算率转换。用先后两次管理台查询夹住同一时间段的数据库点查，保留查询时间和原始积分，处理活跃扣费造成的读数变化。
 
 2026-11-26 美西 Higgsfield 的 DMS 结果与同秒段管理台的 USD 金额及原始积分一致。上海 LibTv 的管理台币种确认为 CNY，DMS 实例需独立登录，当次未完成库端对账。交互式 DMS 的查询授权和云端告警的独立连接各自验收。固定金额阈值启用前，需验证监控运行身份的只读连接和同地域网络。按 [SLS 外部 MySQL 数据源文档](https://help.aliyun.com/zh/sls/associate-log-service-with-a-mysql-database)核对 PolarDB 连接方式，文档列出的接入类型为 RDS、ADB 和 ECS 自建 MySQL。
+
+### 双区可用余额低于 10,000 的取数条件
+
+**Why:** 2026-12-04 用户要求将阿里云现有规则改为监测 LibTv 上海可用余额低于 CNY 10,000、Higgsfield 美西可用余额低于 USD 10,000。现有 SLS 规则回读仍按 5 分钟拒单数判断。双区 Prometheus 未命中余额指标，Grafana 的现有 MySQL 源未能验证对 `zeus_magi` 的连接。dgate 可见美西生产 PolarDB，但对目标组织的只读查询返回 `OWNER_NO_GRANT`，上海已查目录未定位到账本，两区均未发现可复用的已发布余额数据服务。本次两条生产规则未写入。
+
+**How to apply:** 为阿里云运行身份验收双区只读余额取数。以 [Admin 余额金额契约](https://github.com/world-sim-dev/zeus/blob/dev/docs/admin-api.md#余额明细与金额口径) 对账组织、可用额度、币种和采样时间。严格按金额 `< 10000` 比较，金额等于阈值和取数失败均不能触发低余额。现有 SLS 规则 ID 沿上文「双区拒单上线与飞书、语音路由」回查，先验证云端可取数，再切换各自条件并回读评估与通知策略。
 
 ### 组织任务受理量告警
 
