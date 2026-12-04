@@ -1,3 +1,5 @@
+- 2026-12-04：[用素材登记反查未受理的请求](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md#用素材登记反查未受理的请求) — 用精确字节数、五组时间窗口和对象回读对齐建单前 503，并沿异常栈确认上游连接断开。
+
 - 2026-12-04：[创建接口约 300 秒的素材准备超时](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md) — 用状态日志、请求 ID 和相邻窗口核对受理前 503 的阶段、耗时与影响范围。
 
 - 2026-12-04：[Monitoring Agent SLS 超时与运行预算](domains/vidmuse/admin/pitfalls/monitoring-sls-timeout-execution-budget.md) — Kubernetes/Worker 实证入口、恢复告警与调查终态、逐工具超时与预算归因。

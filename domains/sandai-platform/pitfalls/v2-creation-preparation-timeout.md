@@ -14,3 +14,11 @@ links: [sandai-api-platform, request-export-field-in-media-url]
 按实际发起时刻复算，用日志时间减去 `elapsedMs`，并将响应回查延长至 21:03。2026-12-03 20:13–20:53 的四个 10 分钟发起桶分别为 0/65、1/56、5/77、1/53。共 7 次独立 503，仍全部来自同一组织。其中 6 次约 300 秒的输入准备失败，1 次 1.988 秒的 DNS 解析失败。最早的失败请求于 20:28 左右发出。20:52 左右发出的最后一笔输入准备失败于 20:57 才回报，落在前面的响应观察窗口之后。
 
 **How to apply:** 用调用方 `X-Request-Id`、请求入口和发起时间在 Zeus 创建日志定位单笔，读取 HTTP 状态、`stage`、`elapsedMs`、`taskId` 和素材路径。按等长窗口计算该入口的 5xx 分母，再按组织核对异常范围。和推理 E2E 对账时，公开任务的计时从受理开始，创建失败的 HTTP 请求耗时单独核对。固定耗时可用来查素材预算、客户端中断和入口代理时限，确认根因需要当时生效的配置及同一请求的依赖回执。域名相同的流量还需按对象路径或请求 ID 对账。 [生成受理与素材准备顺序](https://github.com/world-sim-dev/zeus/blob/488a41b94b395556afaf11f0b131b1125343929f/modules/domain/src/main/java/co/sandai/zeus/domain/platform/generation/OpenApiGenerationService.java#L120-L140) · [素材准备截止时间](https://github.com/world-sim-dev/zeus/blob/488a41b94b395556afaf11f0b131b1125343929f/modules/domain/src/main/java/co/sandai/zeus/domain/platform/generation/GenerationMedia.java#L239-L259)
+
+## 用素材登记反查未受理的请求
+
+**Why:** 2026-12-04 回查九条请求体时，用源素材的精确字节数反查 Athena `artifacts.max_allowed_size`。22 个源素材有 21 个匹配到 2026-12-03 20:36–21:31 的上海生产登记，按附件行号分布在五组相邻发起窗口。每组均命中相应数量的 503，共 9 个独立请求 ID，均在创建接口的 `INPUT_PREPARATION` 阶段耗时 300.096–300.126 秒，回执无 Task ID。同秒受理并成功的 11 个 Job 均未引用这 21 个素材登记 ID。
+
+复测登记后的对象时，6 个可读对象的总字节数、ETag 和前缀字节指纹与源素材一致，另外 15 个返回 `NoSuchKey`。两条 ARMS 样本的异常栈落在 `GenerationMedia.runBatch:242` 到 `ImageTransferLimit.unavailable`，对应 Zeus 在等待准备时判定上游连接已断开并取消未完成的传输。尚无入口日志证明哪个节点先断开，也没有逐文件 PUT 的失败回执。 [客户端连接探针](https://github.com/world-sim-dev/zeus/blob/488a41b94b395556afaf11f0b131b1125343929f/modules/openapi/src/main/java/co/sandai/zeus/openapi/config/ClientDisconnectConfig.java#L24-L53) · [素材准备等待与取消](https://github.com/world-sim-dev/zeus/blob/488a41b94b395556afaf11f0b131b1125343929f/modules/domain/src/main/java/co/sandai/zeus/domain/platform/generation/GenerationMedia.java#L239-L258)
+
+**How to apply:** URL 导入在源响应含长度时使用该长度登记素材。先把多个准确字节数和素材类型按同一份请求组合匹配，再用登记时间与创建日志回推的发起时间对齐。用 `jobs.inputs` 的 Artifact URN 排除同秒成功任务。对登记后的对象只读取必要字节，记录当前可用性及与源对象的比对结果。并发请求日志缺少逐素材归属时保留同组请求 ID，继续用 ARMS Trace ID 查中止分支。 [外链素材登记长度](https://github.com/world-sim-dev/zeus/blob/488a41b94b395556afaf11f0b131b1125343929f/modules/domain/src/main/java/co/sandai/zeus/domain/asset/service/ReferenceMediaImporter.java#L50-L66)
