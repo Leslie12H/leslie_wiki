@@ -77,6 +77,8 @@ links: [sandai-api-platform-development-entrypoints, sandai-platform-production-
 
 2026-12-04 双区账号列表确认均有全局只读账号。美西名为 `grafana` 的普通账号只读授权列表未包含 `zeus_magi`。两区已查账号表未见为这两个余额查询专设的账号。本机未发现 MySQL 登录别名，美西 KMS 控制台返回当前身份未获授权，托管绑定仍待核验。按账号列表复核状态与实际库级授权，再以告警运行身份验收连接。 [上海账号管理](https://polardb.console.aliyun.com/cn-shanghai/cluster/pc-uf6794utnt3jb12h6/account/user) · [美西账号管理](https://polardb.console.aliyun.com/us-west-1/cluster/pc-rj9py0l1607l2ogq1/account/user)
 
+2026-12-04 复查上海 KMS 时，地域确认显示华东2（上海），当前 RAM 身份调用 `kms:DescribeDKMSInstances` 返回 `Forbidden.NoPermission`。美西凭据管理同样遇到权限限制。两地 `bigdata_r` 的托管状态仍未知。由凭据管理员在对应地域核对已托管的专用只读凭据及绑定，再以告警运行身份验证连接。 [上海 KMS](https://yundun.console.aliyun.com/?p=kms#/overview/cn-shanghai) · [美西 KMS](https://yundun.console.aliyun.com/?p=kms#/overview/us-west-1)
+
 ### 组织任务受理量告警
 
 2026-11-26 上线 [Higgsfield 美西](https://sls.console.aliyun.com/lognext/project/k8s-log-c7c0ede6c71484f8da34a829954c50cd9/alert/alert-1795664347-345200?slsRegion=us-west-1)与 [LibTv 上海](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/alert/alert-1795663921-666304?slsRegion=cn-shanghai)两条任务量规则。规则以生产 `RequestOutcome` 去重后的成功受理任务数做 30 分钟日同比，并预留日志入库缓冲。11 月 26 日北京时区的回放在 07:35 命中 Higgsfield，30 分钟受理 25 单，昨日同期 1,132 单。当天同时段的 LibTv 未命中。
