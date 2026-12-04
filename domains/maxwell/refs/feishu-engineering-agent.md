@@ -238,3 +238,12 @@ links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-c
 **How to apply:** 查本机试点的 `src/task-ledger.mjs` 和 `src/task-lookup-mcp.mjs`。按精确平台任务号及项目关联 Athena，取数截止到本次观测时间。Athena 正常空结果或不可用时，在有界窗口内按同一任务号核对两区 Zeus 的受理、下发和终态日志。输出证据截止时间，对空回执、可用的部分证据及源故障分别表述。真正失败的读取不保留为缓存结果。将 Zeus 至建单、Athena 前处理、入队至 Worker 开跑及公开终态分别结算。单笔任务下发前等待无法归因到整体高峰或组织配额。
 
 验收用同一生产任务回放群问时点及当前数据两次。原时点 Athena 尚无 Job，Zeus 回执能确认受理和尚未观察到下发；当前查回超过一小时后创建的 Athena Job、Worker 开跑及公开成功。用模拟失败验证调用会记录错误，复查会重新访问数据源。[组织任务排队与 GPU 启动](../../sandai-platform/refs/openapi-quota-entrypoints.md)
+
+
+### 2026-12-04 接单表情和双站资料取证
+
+**Why:** 飞书话题收件成功后，查源码和多页文档可能较久。只有最终答复时，群里会把处理中误判为漏接单。一个会话的自动复核重复读同一文档，也曾耗尽文档查询额度，遗漏定价、限流和用量明细。
+
+**How to apply:** 指定内部群新入队消息的接单回执由独立循环处理。工作项的回复仍走原话题。查看试点 `src/store.mjs`、`src/index.mjs` 和 `src/adapters.mjs` 的回执状态及飞书 reaction API。回执先于执行；权限明确拒绝时回复一个表情，其余回执故障落日志。重启保留已记录的回执，重复事件不重新入队。代码与文档缓存复用同一请求的证据，读取真实新来源才用查询额度。
+
+用量、付款订单和生成 API 响应是不同入口。逐单费用及 CSV 字段按 Zeus `PlatformCreditController`、`PlatformUsageExportService` 与 `UsageCsvWriter` 复查。要证实具体收款只查目标组织的授权账本，公开单价只用于估算。审核比较按两个生产项目读取已生效的 `jobs.options.extra.moderation`，沿 `MagiGenerationAdmission` 把服务码和按组织或用户适用的跳过项区分开。供应商相同，仍须核实服务码和任务策略才能比较行为。[双区审核取证入口](../../sandai-platform/refs/athena-output-video-moderation-entrypoints.md) · [计费查证入口](../../sandai-platform/refs/model-pricing-entrypoints.md)
