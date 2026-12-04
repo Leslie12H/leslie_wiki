@@ -1,3 +1,5 @@
+- 2026-12-04：[推理 Worker 重启丢任务告警](domains/sandai-platform/refs/inference-worker-restart-alert.md) — 日志计数口径、边界预览与线上评估回读。
+
 - 2026-12-04：[Athena 成片宽高与输出档位](domains/sandai-platform/refs/v2-input-validation-entrypoints.md#athena-成片宽高与输出档位) — 核对 Worker 基础、超分和最终尺寸，并按地区、档位、画幅回读完整成片。 补充 Ark 查询字段与交付资产的对照。
 
 - 2026-12-04：[用 ALB 499 和 Zeus 503 确认关闭方向](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md#用-alb-499-和-zeus-503-确认关闭方向) — 按同一请求对齐入口日志、应用 Trace 与素材登记，用 OSS 请求耗时回查慢传输。
