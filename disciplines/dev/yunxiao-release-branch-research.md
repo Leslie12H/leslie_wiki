@@ -32,3 +32,9 @@ links: [team-test-main-cherry-pick-workflow]
 **Why**　流水线测试与扫描、环境间准入、生产首批健康检查分别使用不同证据。Pod 就绪只说明部署状态，业务验收还需要应用自己的烟测和业务指标。
 
 **How to apply**　用 [Flow 流程配置](https://help.aliyun.com/zh/yunxiao/user-guide/process-configuration) 查单测、质量红线、人工审核、自定义检查和部署步骤。用 [AppStack 研发流程](https://help.aliyun.com/zh/yunxiao/user-guide/best-practices-for-continuous-delivery-of-single-application-changes) 查测试和预发准入、生产审批与套餐条件。用 [Kubernetes 分批发布](https://help.aliyun.com/zh/yunxiao/user-guide/kubernetes-batch-release) 查首批暂停、继续与回退。用 [AppStack 发布风险评估](https://help.aliyun.com/zh/yunxiao/user-guide/intelligently-assess-release-risks) 查 ACK 首批 Pod 检查与云监控接入。现有平台先对照 [Magi 发布手册](https://github.com/world-sim-dev/zeus/blob/dev/deployment/magi/README.md#发布流程) 的环境和镜像预检、发布锁及就绪检查。把预发验收、生产审批和首批验证绑到同一 Git SHA 和镜像 digest，回查当前工作流是否已经执行这些步骤。
+
+## 同类流水线的发布审批对比
+
+**Why**　把流水线暂停并等待人工继续，与由环境负责人设置独立的生产准入规则，约束力不同。产品和套餐会变，选择阶段先用同一套预发、生产和回退用例核对。
+
+**How to apply**　对照 [GitHub Actions 环境规则](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)、[GitLab 部署审批](https://docs.gitlab.com/ci/environments/deployment_approvals/)、[Azure Pipelines 审批和检查](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops)、[华为云 CodeArts 流水线插件](https://support.huaweicloud.com/usermanual-pipeline/pipeline_01_0030.html) 和 [腾讯云 CNB 部署前置条件](https://docs.cnb.cool/zh/build/deploy.html)。提前确认私有仓库套餐、执行账号能否从指定网络访问 ACK、哪些规则由应用仓库之外的角色维护、两区是否能分别审批。腾讯云旧产品状态回查 [CODING DevOps 退市公告](https://cloud.tencent.com/announce/detail/2057)。
