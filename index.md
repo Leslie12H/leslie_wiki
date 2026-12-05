@@ -1,3 +1,5 @@
+- 2026-12-05：[Magi 自动规格与 PE 验收入口](domains/sandai-platform/refs/magi-adaptive-pe-validation.md) — 区分请求字段、提示词选档与 fake 媒体，回查 PE 关闭的拒绝层级。
+
 - 2026-12-04：[推理 Worker 重启丢任务告警](domains/sandai-platform/refs/inference-worker-restart-alert.md) — 日志计数口径、边界预览与线上评估回读。
 
 - 2026-12-04：[Athena 成片宽高与输出档位](domains/sandai-platform/refs/v2-input-validation-entrypoints.md#athena-成片宽高与输出档位) — 核对 Worker 基础、超分和最终尺寸，并按地区、档位、画幅回读完整成片。 补充 Ark 查询字段与交付资产的对照。

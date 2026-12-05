@@ -1,0 +1,23 @@
+---
+name: sandai-magi-adaptive-pe-validation
+type: reference
+created: 2026-12-05
+updated: 2026-12-05
+tags: [sandai-platform, magi, athena, prompt-enhancement, adaptive, testing]
+links: [sandai-api-platform-development-entrypoints, athena-reference-pe-empty-output]
+---
+
+# Magi 自动规格与 PE 验收入口
+
+**Why:** 自动时长与画幅由 Athena 参考 PE 先选规格、再扩写，公开 API 另有模型变体准入。直接传越界值会走参数校验。把同样的要求写进提示词会走模型理解和规格校验。Dev fake 文件可能与选档元数据不同，应以 PE 选档和实际派发规格验收自动选档。用真实推理成片才能验证视频规格。
+
+**How to apply:**
+
+1. 从 [Zeus PR #554](https://github.com/world-sim-dev/zeus/pull/554) 读取 V2 参数与变体开关，核对测试环境的实际镜像和模型配置。公开 V2 请求用 `duration=-1` 和 `aspectRatio=adaptive`，Athena 派发用 `-1` 和 `auto`。查当前 [Athena PR #889](https://github.com/world-sim-dev/athena-admin/pull/889) 的动态 Stage 1 Prompt 和 `auto_v2` schema。
+2. 用 Dev fake 提交同一提示词的合法档位、明确拒绝替代的越界要求，普通措辞的同类边界，以及固定维度与文字冲突的用例。2026-12-05 的本地请求集位于 `Apipltform/.local/pr554-adaptive-20261205/`。把提示词边界和直接传请求字段的边界分别跑。按公开任务 ID 对齐 Athena 作业，核对选档 checkpoint、是否扩写及是否派发。记录成功查询的选定时长、具体画幅和产物可领取状态，或同时记录公开错误与 Athena 错误码。
+3. PE 关闭时同时核对 Zeus 建单和 Athena 准入。2026-12-05 对 PR #554 的本地派发测试中，三种 OpenAPI 自动组合都可以带着 `enhancePrompt=false` 入队并传给 Athena；配套 Athena #889 的本地校验在自动档且 PE 关闭时拒绝。补跑回归时用当前实现重新确认实际拒绝发生在哪一层。[Zeus 派发测试](https://github.com/world-sim-dev/zeus/blob/d9b6cc5d6e12774da3025ab195a4c52d674f3ef4/modules/openapi/src/test/java/co/sandai/zeus/openapi/v2/generations/GenerationDispatchContractTest.java#L67-L72) · [Athena 准入](https://github.com/world-sim-dev/athena-admin/blob/dc99b25bcbf9589364e6aca3ba78804f4a4bce14/ApiService/validators/reference.py#L61-L80)
+4. 模拟上游返回明确的规格错误时，Athena 应保留错误码、停止扩写和派发。模拟上游返回越界成功值时，应被 `auto_v2` schema 拒绝。线上 PE 对原文的实际选择以运行回执为准。[参考 PE 工作流测试](https://github.com/world-sim-dev/athena-admin/blob/dc99b25bcbf9589364e6aca3ba78804f4a4bce14/ApiService/tests/test_reference_workflow.py#L1245-L1283)
+
+## 2026-12-05 Dev fake 回查
+
+开放平台 V2 自动档的逐单回执和 PE 扩写见工作区 `Apipltform/.local/pr554-adaptive-20261205/`。自动选档成功覆盖六档画幅和 4–30 秒的取样。单边自动保留接口指定的固定维度。三种关闭 PE 的自动组合均在创建返回 202 后失败，固定规格关闭 PE 可成功。结构化边界参数在创建时返回 `400 / invalid_parameter`。文字中的严格越界要求受理后失败，公开错误为 `generation_failed`。台账用于回查已测语句、选档、PE 扩写、任务 ID、Trace ID 与临时权限清理记录。
