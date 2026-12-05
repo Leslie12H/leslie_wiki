@@ -91,3 +91,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** 图片命中项在 Athena 和 Green 中可指向同一素材。已有的 OSS 签名链接即使未到期，也可能在签名密钥停用后返回 `403 InvalidAccessKeyId`。成片审核的截帧结果可以只返回命中秒数和标签。
 
 **How to apply:** 按任务号、Athena Job 和审核项的 `reference` 对齐输入 URL，核对精确 Green DataId。将图片 URL 放入表格指定列。成片缺独立命中帧 URL 时，使用可确认身份的成片链接及已返回的命中秒数。用范围 GET 核验链接实际可打开，并保留返回 403 的证据。表格写入以原记录 ID 为准，先核对最新列和单选项，提交后回读字段。
+
+## 2026-12-05 按命中词定位原文上下文
+
+**Why:** 文本审核回执的命中词可能跨越原始提示词的标点、角色标记或时间码。字段直接搜索会漏掉这类命中，也可能误选提示词另一段的同名词。
+
+**How to apply:** 用精确任务号和审核项定位送审段，核对 `reference` 摘要及 Green DataId。先精确定位，再按繁简、标点和时间码建立可回映原文位置的规范化匹配，保留原文排版。用统一分词方法截取命中词前后的上下文。没有具体命中词时留空，供应商标签继续按回执记录。
