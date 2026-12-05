@@ -2,7 +2,7 @@
 name: sandai-api-platform-video-scheduling-tiers
 type: reference
 created: 2026-11-28
-updated: 2026-11-29
+updated: 2026-12-05
 tags: [sandai, openapi, video-generation, scheduling, pricing]
 links: [sandai-api-platform-openapi-quota-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -59,3 +59,12 @@ links: [sandai-api-platform-openapi-quota-entrypoints, sandai-inference-concurre
 - 链路阶段、组织槽位与地区容量从 [OpenAPI 频率与并发](openapi-quota-entrypoints.md)和 [Inference 并发查证入口](inference-concurrency-dashboard-entrypoints.md)回查。将 Zeus 待派发、Athena 排队与 GPU 开跑时间连成逐任务记录；按区域、模型与资源池识别空闲，较早进入下游队列未必较早开跑。
 
 **How to apply**　评估方案时优先让用户逐单选标准或闲时，并把组织默认、请求覆盖及可用档位权限写入契约。让闲时积压与执行占位分别受控。报价在提交时锁定，排队截止、取消和退款可对账。组织内优先处理保留跨组织公平和同档 FIFO。若要向客户承诺 GPU 开跑更早，须在实际瓶颈队列实现并验证优先级或容量隔离。固定窗口与保障档都需用分区、分模型历史回放定量验证。本次为调研与设计建议。
+
+
+## 七日物理卡时、每成片秒卡耗与闲时交付
+
+**Why**　2026-12-05 复核生产时，设备心跳只覆盖部分 Ready Worker，多角色任务和整机并行度也随部署变化。标准公开任务的完成时延与新增低优批量的交付时延需要各自的受理和交付证据。
+
+**How to apply**　从[共享推理池](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency)按 GPU UUID、正式执行模型和同一时刻核对去重、新鲜度和上报覆盖。把单卡零利用率、整组同时零利用率、未使用算力当量分别积分。将自然刻与双区 Zeus 待派发和目标队列的分钟水位对齐，保留缺测。作业成本按同一批成功原片的实际媒体秒加权，卡宽以部署、执行角色及相应运行耗时核对。按公共任务 ID 归窗的时限达成率须保留失败、取消和到期未交付，并记录受理前失败及下载可用性的观测边界。参考[双区 SLA 归档](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)和[BatchAPI 需求](https://j0yswlgboxz.feishu.cn/wiki/Z5elwDvBWiNxADkhZpBcl4RAnOg)复核当前入口、超时与逐条结果约定。
+
+2026-11-28 至 2026-12-04 的每日数据、时段热图与可复算汇总在 API 工作区 `outputs/production-capacity-20261205/`。对应取数脚本与分片在 `.local/capacity-review-20261205/`。固定时段和比例须按当前容量、任务构成与低优实单重新验证。
