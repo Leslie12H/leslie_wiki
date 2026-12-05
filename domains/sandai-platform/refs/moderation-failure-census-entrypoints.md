@@ -2,7 +2,7 @@
 name: sandai-api-platform-moderation-failure-census-entrypoints
 type: reference
 created: 2026-11-20
-updated: 2026-12-03
+updated: 2026-12-05
 tags: [sandai, api-platform, zeus, athena, moderation, aliyun, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-output-moderation-receipts]
 ---
@@ -85,3 +85,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** 成片回执的标签计数可以包含不同风险级别的截帧。一次作战服标签复核中，命中画面呈现带灯安全帽、防护面罩及反光条工作服，属于需要人工复核的工业防护装备疑似误判。
 
 **How to apply:** 以供应商 TaskId 定位成片回执，在「音画结果 → 画面审核结果」逐帧核对标签、风险等级、时间戳和实际服装。总览风险以总览字段为准，逐帧结果保留各自等级，并对照语音状态。目视判断描述可见装备，具体模型特征和正式审核结论以供应商复核为准。[Athena 样例 Job](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=8844845&from=1796263500000&to=1796263900000)
+
+## 2026-12-05 审核素材 URL 的回填和可访问性
+
+**Why:** 图片命中项在 Athena 和 Green 中可指向同一素材。已有的 OSS 签名链接即使未到期，也可能在签名密钥停用后返回 `403 InvalidAccessKeyId`。成片审核的截帧结果可以只返回命中秒数和标签。
+
+**How to apply:** 按任务号、Athena Job 和审核项的 `reference` 对齐输入 URL，核对精确 Green DataId。将图片 URL 放入表格指定列。成片缺独立命中帧 URL 时，使用可确认身份的成片链接及已返回的命中秒数。用范围 GET 核验链接实际可打开，并保留返回 403 的证据。表格写入以原记录 ID 为准，先核对最新列和单选项，提交后回读字段。
