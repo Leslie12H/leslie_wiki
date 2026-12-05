@@ -2,7 +2,7 @@
 name: feishu-engineering-agent
 type: reference
 created: 2026-11-10
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [maxwell, feishu, github, codex, agent, context]
 links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -270,3 +270,15 @@ links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-c
 查看本机试点 `src/adapters.mjs`、`src/mention-chats.mjs` 和 `src/message-task-files.mjs`。按群、原话题、消息及发送方校验 `file` 事件，通过同一消息的在线资源读取 CSV。只从表里提取定位及对账字段，跳过汇总行、重复任务和凭据列。仅附件的回复沿已绑定的 Codex 工作项继续执行。验收要使用真实话题上传及原回复回读，结合 `feishu-tool-turn` 确认真正查了生产。
 
 查 `src/task-file-lookup.mjs`，沿 Task ID 关联 Athena Job、Worker 日志、Zeus 终态和任务账本。分别写取消前的异常、取消触发证据和退款状态。账单状态及金额映射看 Zeus `PlatformUsageMapper.xml`，自动退款触发看 `TaskExecutionStateService` 和 `TaskDispatchStateService`。取消发起人应从对应入口或操作审计回查。用 [Worker 发布故障查证](../../sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#创建批次滞留与-worker-回报失败) 对齐逐 Job 的错误证据。
+
+### 2026-12-05 顶层提及漏接与多维表格
+
+**Why**
+
+Mac 上的飞书订阅进程停机时，新发的顶层提及不会进入工作项。按已有话题补读只能恢复有记录的话题。群卡片可定位 Wiki/Base 对象，读取 Base 记录由独立的应用权限控制。
+
+**How to apply**
+
+先在既有试点运行 `pnpm run local:status`，按飞书原消息 ID 对照接单表情、SQLite 工单和原话题回复。查 `src/adapters.mjs` 的 `recoverGroupMentions` 和 `src/store.mjs` 的 `mention_cursor_ms`。从已确认的游标回读授权内部群，按真实人类提及恢复工作项。末页成功再推进游标，保留消息 ID 去重，并回读已恢复的回复。首次安装以启动时刻为起点。
+
+群内的 Wiki 链接同时给出表和视图时，先按 Wiki 节点定位 Base。按机器人身份核对 `base:record:read` 以及目标表的资源权限。单次使用已有授权的用户视图做补查时，应只投影所需列，并用分页回执核对范围。审核按精确任务号匹配 Athena，再按同一审核项的 DataId 或供应商 TaskId 回读 Green 结果。文本找不到原回执时可扩大时间窗后重查同一 DataId。
