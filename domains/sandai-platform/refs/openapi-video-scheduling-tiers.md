@@ -68,3 +68,11 @@ links: [sandai-api-platform-openapi-quota-entrypoints, sandai-inference-concurre
 **How to apply**　从[共享推理池](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency)按 GPU UUID、正式执行模型和同一时刻核对去重、新鲜度和上报覆盖。把单卡零利用率、整组同时零利用率、未使用算力当量分别积分。将自然刻与双区 Zeus 待派发和目标队列的分钟水位对齐，保留缺测。作业成本按同一批成功原片的实际媒体秒加权，卡宽以部署、执行角色及相应运行耗时核对。按公共任务 ID 归窗的时限达成率须保留失败、取消和到期未交付，并记录受理前失败及下载可用性的观测边界。参考[双区 SLA 归档](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)和[BatchAPI 需求](https://j0yswlgboxz.feishu.cn/wiki/Z5elwDvBWiNxADkhZpBcl4RAnOg)复核当前入口、超时与逐条结果约定。
 
 2026-11-28 至 2026-12-04 的每日数据、时段热图与可复算汇总在 API 工作区 `outputs/production-capacity-20261205/`。对应取数脚本与分片在 `.local/capacity-review-20261205/`。固定时段和比例须按当前容量、任务构成与低优实单重新验证。
+
+### 从 Ready 机器折算日任务量与闲时接单上限
+
+**Why**　2026-12-05 核查的 S5000 生产部署中，16 个计算 rank 跨两台各 8 卡的节点，两台分别上报 Ready。一项任务可能占用两行 Ready。不同机型和视频长度的模型耗时也不同。按全池节点总数乘统一速度、或把总视频秒除以客户要求的单条秒数，会改变可生产的任务数。
+
+**How to apply**　从[共享推理池](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency)按日、机组、执行模型积分 Ready 节点时长，用[生产心跳约定](https://github.com/world-sim-dev/athena/blob/9aa122dd35396f0566aa1baf92ca112ca6d231bf/docs/serving/gpu-heartbeat.md)及对应部署的 Pod 和 rank 日志核对单次占用的节点数。每格先用可用节点秒除以配对成功任务的平均模型节点秒，再按同格成片长度换算，最后合计。实际成功完工量、模型阶段满载估计和指定长度实单应分列。8 卡节点上运行 15 分钟产生 2 卡时。
+
+固定闲时配额使用同一机组、同分辨率、同请求长度的生产耗时分布。逐刻核对同一台 8 卡机器在相邻时点是否持续出现且所有卡都报零；两次快照之间的争用、标准流量抢占和结果下载还要靠调度和低优实单验证。保留正常档份额，按完整机器和窗口能放下的整条数取整，以最差日定试点接单量。双区客户共享一次日配额。对任意受理时刻起算的 24 小时保证应独立回放，并防止相邻批次重复预订同一份供给。当前数据表和固定批次复算入口见同一工作区报告及核算明细。
