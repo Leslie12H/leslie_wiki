@@ -1,4 +1,4 @@
-- 2026-12-06：[离线 Batch API 验收入口](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md) — 按 Dev 运行版本与请求链路核对白名单、闲时队列、增量结果、过期和账本。含首轮执行入口、Athena 凭据和业务回包分层、未接单过期、香港 Dev 准入和模型路由的实测入口。含对外模型名、组织路由、Batch 队列、Dev 跨发布与 Athena 索引实测。 补充路由恢复后新旧批对账、组织频控豁免与配套契约分歧。
+- 2026-12-06：[离线 Batch API 验收入口](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md) — 按 Dev 运行版本与请求链路核对白名单、闲时队列、增量结果、过期和账本。含首轮执行入口、Athena 凭据和业务回包分层、未接单过期、香港 Dev 准入和模型路由的实测入口。含对外模型名、组织路由、Batch 队列、Dev 跨发布与 Athena 索引实测。 补充路由恢复后新旧批对账、组织频控豁免与配套契约分歧。 补充回调服务跨版本漏写批次账本和补查盲区。
 
 - 2026-12-05：[Magi 自动规格与 PE 验收入口](domains/sandai-platform/refs/magi-adaptive-pe-validation.md) — 区分请求字段、提示词选档与 fake 媒体，回查 PE 关闭的拒绝层级。
 

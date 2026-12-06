@@ -70,3 +70,11 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 
 - 以 [Zeus 运行版 Batch 契约](https://github.com/world-sim-dev/zeus/blob/5b18904ebe8ed2218af6bf3b3e859454586a464a/docs/openapi-v2-batches.md) 对照提交已确认与结果未知的补查周期、组织并发边界，以及请求结果未知超过截止宽限后的 GET 404 结算分支。测试表仍使用旧的全局并发、统一两分钟补查、POST expire 预期时，保留契约差异并单独验证新版替代路径。
 - 按 [Athena 运行版策略 schema](https://github.com/world-sim-dev/athena-admin/blob/fd7cd72b6890769b6f9cfef4f26230bd3b576149/ApiService/models/idle_policy.py) 验证新策略写入。旧策略历史可包含 queue_tag 或 idle_after_seconds；以实际校验响应和生效版本为准。对在途上限用同一时刻的数据库状态或计数，分别记录领取时间、实际 GPU 开跑和完成时间，避免把极短的时间戳重叠直接当成资源超限。
+
+## 2026-12-06 跨版本回调结算漏写
+
+**Why:** Athena 成功后，普通 Task 可以由一个不包含 Batch 结算逻辑的 Zeus Platform 版本写为成功终态。回到有 Batch 的版本后，收尾补查只捞 WAITING/SUBMITTED，已有 FINISHED 的任务会被跳过；结果写入器只消费已终结的批次行。因而仅重发终态、等待补查周期或读 OSS 都无法证明能修复存量不一致。
+
+**How to apply:** 先从旧批次的 10 个 Task ID 在 [香港 Zeus Dev SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c4d615674e9994747af45004405e35503/logsearch/co_sandai_zeus_dev?slsRegion=cn-hongkong) 核对 task_finished 所在 Platform Pod 与时间，再查 [Platform 工作负载](https://cs.console.aliyun.com/#/k8s/cluster/c4d615674e9994747af45004405e35503/v2/workload/deployment/detail/default/dev-platform-zeus-deployment/pods?region=cn-hongkong&ns=default) 的历史版本。2026-12-06 的旧批 10 条成功日志均发生在 Platform 使用 f76161d1 的窗口。逐项对照该版本的终态处理和当前批次维护路径；条件允许时按同一组织与批次做只读 SELECT，核对 task.dispatch_status、batch_job_item.status、批次计数和追加偏移。无数据库权限时，区分现场日志与隔离复现；隔离 MySQL 可预置 FINISHED Task / DISPATCHED item 后执行到期补查与清单 flush，验证不消费这组行。 [现场用例备注](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M113%3AO113)
+
+- [当时 Platform 终态处理](https://github.com/world-sim-dev/zeus/blob/f76161d1f87a7f4b452b08613e9633821fd1208d/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchStateService.java) 与 [恢复版终态处理](https://github.com/world-sim-dev/zeus/blob/5b18904ebe8ed2218af6bf3b3e859454586a464a/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchStateService.java) 可直接对照是否联动 batch ledger。 [恢复版的批次补查](https://github.com/world-sim-dev/zeus/blob/5b18904ebe8ed2218af6bf3b3e859454586a464a/modules/domain/src/main/java/co/sandai/zeus/domain/platform/batch/BatchDispatch.java) 在没有候选时提前返回，卡着的批次可能不产出 batch_expiry_unresolved。这条发布验收还应核对处理回调的 Platform，与对外 OpenAPI 和独立 Batch Dispatcher 分别确认。
