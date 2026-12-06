@@ -78,3 +78,12 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **How to apply:** 先从旧批次的 10 个 Task ID 在 [香港 Zeus Dev SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c4d615674e9994747af45004405e35503/logsearch/co_sandai_zeus_dev?slsRegion=cn-hongkong) 核对 task_finished 所在 Platform Pod 与时间，再查 [Platform 工作负载](https://cs.console.aliyun.com/#/k8s/cluster/c4d615674e9994747af45004405e35503/v2/workload/deployment/detail/default/dev-platform-zeus-deployment/pods?region=cn-hongkong&ns=default) 的历史版本。2026-12-06 的旧批 10 条成功日志均发生在 Platform 使用 f76161d1 的窗口。逐项对照该版本的终态处理和当前批次维护路径；条件允许时按同一组织与批次做只读 SELECT，核对 task.dispatch_status、batch_job_item.status、批次计数和追加偏移。无数据库权限时，区分现场日志与隔离复现；隔离 MySQL 可预置 FINISHED Task / DISPATCHED item 后执行到期补查与清单 flush，验证不消费这组行。 [现场用例备注](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M113%3AO113)
 
 - [当时 Platform 终态处理](https://github.com/world-sim-dev/zeus/blob/f76161d1f87a7f4b452b08613e9633821fd1208d/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchStateService.java) 与 [恢复版终态处理](https://github.com/world-sim-dev/zeus/blob/5b18904ebe8ed2218af6bf3b3e859454586a464a/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchStateService.java) 可直接对照是否联动 batch ledger。 [恢复版的批次补查](https://github.com/world-sim-dev/zeus/blob/5b18904ebe8ed2218af6bf3b3e859454586a464a/modules/domain/src/main/java/co/sandai/zeus/domain/platform/batch/BatchDispatch.java) 在没有候选时提前返回，卡着的批次可能不产出 batch_expiry_unresolved。这条发布验收还应核对处理回调的 Platform，与对外 OpenAPI 和独立 Batch Dispatcher 分别确认。
+
+## 2026-12-06 独立频控组织与单任务账务取证
+
+**Why:** Batch 准入、请求频控豁免和平台登录准入是独立的名单。历史 QA 组织的 API Key 可在后台显示为启用，但完整 Key 只在当前组织的开放平台签发。通过新域名进入 Dev 门户后，要核对会话所属组织，避免给另一个组织误发 Key。
+
+**How to apply:** 用香港 Dev 后台请求频控豁免与 Batch 白名单两个入口按组织 ID 定点回读。参考历史 QA Task 的组织归属验证用途，再通过 [新版 Global Dev 的 API Keys](https://platform-global-dev.sandaii.cn/app/keys/) 用 Key ID 核对当前会话。新账号走正式 Dev 邮箱准入，状态和请求号记在[用例表](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M12%3AO12)。
+
+- 用组织用量接口按 Task ID 核对计费金额，用后台账单查实际 OUT 流水和时间，用香港 SLS 同一 Task 的 `task_submitted` 对齐 Athena Job 与提交时间。严格的一一对应由 `task_credit_settlement.charge_transaction_id` 关联 `user_credit_transaction.id` 确认。泳道和账务可以按同一组织、同一 Task 做一次只读查询。后台用量和流水的证据边界见 [原表账务用例](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M65%3AO65)。
+- 配额写入、旧表单冲突和复原可在两个同时打开的同组织表单验证。操作后立即回读。由有查看权限的人员再按请求编号在中央审计核对操作原因。 [原表配额用例](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M62%3AO62)
