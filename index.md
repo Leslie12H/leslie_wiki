@@ -712,7 +712,7 @@
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 - 2026-12-06：[停止后继续对话的用例口径](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-06-停止后继续对话的用例口径) — 普通追问、消息轮次与页面显示验收，附 PR 合并及定时执行的旧索引诊断和索引刷新。
-- 2026-12-04：[仓库内部名称变更导致套件无法派发](domains/sisyphus/pitfalls/repository-name-breaks-suite-dispatch.md) — 核对 GitHub 仓库身份与套件绑定，保留仓库 ID 和索引，按同版本重试验收。
+- 2026-12-04：[仓库内部名称变更导致套件无法派发](domains/sisyphus/pitfalls/repository-name-breaks-suite-dispatch.md) — 核对 GitHub 仓库身份、套件绑定和 Push Webhook 接收端匹配，保留仓库 ID 和索引。
 - 2026-12-04：[Sisyphus 定时测试暂停和恢复范围](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-04-暂停定时测试和恢复范围) — 按项目回读暂停，保留原启用集合，附 OSS 已恢复及后续回复确认码断言的现场证据。
 - 2026-12-02：[pytest 全通过后产物上传被拒绝](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-02-pytest-全通过后产物上传被拒绝) — 核对 Runner 原始日志、OSS Key 状态、发布密钥和同 Run 重试。
 - 2026-11-21：[Musi SSE 心跳与 Sandbox JWT 续期拒绝](domains/sisyphus/pitfalls/musi-sandbox-jwt-renewal-rejected.md) — Sisyphus 原始流证据、AION 收件 401 与 ACS 凭据 PATCH 422 的核对入口。
