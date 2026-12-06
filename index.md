@@ -8,7 +8,7 @@
 
 - 2026-12-06：[开放平台上海和美国生产只读回归](domains/sandai-platform/refs/production-readonly-regression.md) — 复用历史测试任务和素材，核对双区鉴权与生产 Ark 兼容入口。
 
-- 2026-12-07：[Idle Worker 消费后未开跑的环境核对](domains/sandai-platform/pitfalls/idle-worker-athena-endpoint-mismatch.md) — 按 Celery 回执、Athena Host 与业务码定位生产闲时作业未进入推理。 含 Alchemy 资源池、执行组与生产入口的核对方法。
+- 2026-12-07：[Idle Worker 消费后未开跑的环境核对](domains/sandai-platform/pitfalls/idle-worker-athena-endpoint-mismatch.md) — 按 Celery 回执、Athena Host 与业务码定位生产闲时作业未进入推理。 含 Alchemy 资源池、执行组与生产入口的核对方法。 含原作业重新排队与首个 MP4 全片下载验证。
 - 2026-12-07：[上海生产 Batch 5,000 行重试验收](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-07-上海生产-5000-行重试验收) — 从幂等受理、余额暂停与续跑到全批接单、Worker 领取和清单回读。
 - 2026-12-06：[离线 Batch API 验收入口](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md) — 按 Dev 运行版本与请求链路核对白名单、闲时队列、增量结果、过期和账本。含首轮执行入口、Athena 凭据和业务回包分层、未接单过期、香港 Dev 准入和模型路由的实测入口。含对外模型名、组织路由、Batch 队列、Dev 跨发布与 Athena 索引实测。 补充路由恢复后新旧批对账、组织频控豁免与配套契约分歧。 补充回调服务跨版本漏写批次账本和补查盲区。 补充独立频控组织、Dev 登录准入和单任务账务取证。 补充单邮箱准入和零推理频控验证。 补充未结束批次上限恢复和运行中拆单水位采样。 补充部分成功到期收尾与独立 Dispatcher 版本核对。 补充过期退款的流水对账和审计补偿。 补充在线冒烟的模型映射和失败退款核对。 补充默认模型与组织临时覆盖的历史辨认及审计路径。 补充单组织临时路由的普通在线队列验收证据。 补充独立槽位、短窗口退款测试和运行版本与 PostgreSQL 索引复验。 记录结果不可交付时的原扣原退验收。 补充双区生产的账号、实际模型路由与独立 Dispatcher 的发布、ACK 工作负载交叉核对。 补充 Athena 生产模型注册、策略版本和 Worker 心跳的只读入口。 补录生产不创建批次的鉴权探测。 补录生产 OSS 完成分片上传的 500、Dev 跨版本复现、引入 PR 和修复前后的 SDK 排序回归方法。
 
