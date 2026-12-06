@@ -126,3 +126,5 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 
 - 处理默认模型失效时，分别核对默认 `athenaModel`、模型准入和 variant 的 `optionRules.athenaModel`。只有命中覆盖规则的组织才会换目标。把最早配置快照、临时覆盖回读和撤销后的 revision 串起来，并用历史成功 Task 的真实模型检查默认路由是否曾实测。2026-12-06 的香港 Dev 默认映射在首个可用快照即指向 Athena Dev 未注册的目标，临时路由移除后恢复相同 revision。[运行时解析](https://github.com/world-sim-dev/zeus/blob/7f9f620fcf01f87487aa238031069e8462116199/modules/domain/src/main/java/co/sandai/zeus/domain/modelconfig/ModelConfigService.java#L65-L78) [香港 Dev 模型配置](https://zeus-admin-dev.sandaii.cn/platform/models/8)
 - 模型保存检查配置结构与内部模型名字符串。环境注册表需单独用 Athena 模型详情回读。追溯最初写入者用中央 Admin 的 `audit.read` 查询 `model-config.create` 和 `model-config.update`，并按站点、模型 ID 与时间核对。中央审计保存操作人与修订等摘要，完整映射值应从当时配置快照或变更记录确认。[后台审计契约](https://github.com/world-sim-dev/zeus-admin/blob/main/docs/business-admin-api.md#审计故障和性能)
+
+- 2026-12-06 的单组织在线复测确认内部模型 `magi-2-idle` 也能承接普通在线任务。以 Athena 作业 `queue=normal` 且无 deadline、Zeus 公开模型名、视频实读和正常扣费作为证据。用临时组织集合和目标变体规则控制范围，测完删除成员及规则，以变更前后的相同 revision 验证恢复。[香港 Dev 在线复测备注](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M52%3AO52)
