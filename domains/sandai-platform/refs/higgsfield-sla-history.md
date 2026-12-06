@@ -131,9 +131,11 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 
 ### 盘中告警 Job 达到重试上限
 
-2026-12-06 北京时间 17:32，ACK 报告 `higgs-sla-breach-alert-29942490` 达到重试上限。专用 SLS 汇总库保留了该轮 17:30:08 的计算结果，终态观察水位为 17:28，受理队列有 3,927 个任务。17:35 轮次也产出了计算结果。17:34 的看板状态记录显示已持久化的评估时隙为空，通知尚未通过验证。专用库的本地采集定义仅收集标准输出，具体退出错误仍需在失败 Pod 回读。
+2026-12-06 北京时间 17:32，ACK 报告 `higgs-sla-breach-alert-29942490` 达到重试上限。专用 SLS 汇总库保留了该轮 17:30:08 的计算结果，终态观察水位为 17:28，受理队列有 3,927 个任务。17:34 的看板状态记录显示已持久化的评估时隙为空，通知尚未通过验证。专用库的本地采集定义仅收集标准输出，退出错误以失败 Pod 日志为准。
 
-复查时，在[美西 ACK 定时任务](https://cs.console.aliyun.com/#/k8s/cluster/c7c0ede6c71484f8da34a8299954c50cd9/v2/workload/cronjob?type=cronjob&region=us-west-1&ns=default)按 Job 的 owner 核对调度，在[专用汇总库](https://sls.console.aliyun.com/lognext/project/k8s-log-c7c0ede6c71484f8da34a8299954c50cd9/logsearch/higgs-sla-board-observations?slsRegion=us-west-1)按轮次对齐计算结果和状态。若已有计算结果，检查失败容器的退出码、stderr 与 `sla_alert.py` 在结果输出后执行的状态读写和飞书验证。需要临时止损时，只暂停 `higgs-sla-breach-alert`，回读 `spec.suspend` 和已有活跃 Job。日报归档、日报投递及今日累计各有独立定时任务。
+当日 17:40 和 17:45 的失败 Pod 均收到飞书 HTTP 200、业务码 `10014` 并退出。17:45 的 Job 在退出前输出五项 SLA 均为 `clear`。通用错误码定义为 `app unauthorized`，应由应用管理员核对 Susu 的应用状态和授权。容器日志省略了具体飞书 API 路径，未核实拒绝发生的端点，也未核实应用是否禁用。[飞书通用错误码](https://open.feishu.cn/document/server-docs/api-call-guide/generic-error-code)
+
+同日按授权暂停了 `higgs-sla-breach-alert`，ACK 列表回读 `suspend=True`、活跃 Job 为 0。复查时从[美西 ACK 集群列表](https://cs.console.aliyun.com/#/next/clusters?region=us-west-1)进入 `sandai-us-prod` 的「工作负载 → 定时任务」，按 Job 的 owner 核对调度，再经「任务列表 → 日志」回读失败容器。在[专用汇总库](https://sls.console.aliyun.com/lognext/project/k8s-log-c7c0ede6c71484f8da34a8299954c50cd9/logsearch/higgs-sla-board-observations?slsRegion=us-west-1)按轮次对齐计算结果和状态。再次启用前，分别核验应用身份、目标群成员状态和隔离测试消息的读权限。日报归档、日报投递及今日累计各有独立定时任务。
 
 ### 共享池心跳面板从指标迁移到明细库
 
