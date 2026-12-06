@@ -54,3 +54,17 @@ GitHub `production` 新增同名 Secrets 后，ACK Secret 仍可能保留旧值�
 **How to apply:** 在同一 Thread 发送普通的文字追问，沿用户消息所在轮次查找此前不存在、已完成且正文非空的助手回复，排除工具调用、旧轮次和下一用户轮次，再核对 Thread 回到 `waiting`、实际回复在新消息区域可见且输入框可编辑。`sandai_test` 中沿 `tests/ui/thread/test_thread_p0.py` 与 `tests/ui/pages/thread_page.py` 回查。此案改动在本地通过相关单测和 Chromium 离线页面验证，线上复跑与定时计划生效查实际测试提交。
 
 2026-12-06，[sandai_test PR #86](https://github.com/world-sim-dev/sandai_test/pull/86) 已合入 `main`，合并提交 `a73f21d`。按该提交在 `online / ui-full` 只选目标 Chromium 用例，`RUN-20261206-0016` 的 pytest、用例结果 API、JUnit 均记录 1/1 通过。步骤产物确认草稿恢复、原样发送、收到本轮完成回复并回到 `waiting`、页面显示回复均通过。JUnit 和 HTML 可读。[Sisyphus 单用例验收](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261206-0016?attempt=1&section=logs)。
+
+### 2026-12-06 定时执行仍选到旧用例索引
+
+**Why:** 指定 SHA 的单跑能直接验收修复，但带套件用例选择的定时执行沿 `with_indexed_commit` 读取分支最近成功索引。`RUN-20261206-0025` 在北京时间 18:00 仍绑定 `dea2cb16`，因此继续执行旧确认码断言。`main` 的旧索引是手工生成，仓库启用了自动扫描选项，但 Sisyphus 项目没有配置 GitHub Webhook 密钥，GitHub 仓库的 Push Webhook 也未指向用例索引入口。
+
+**How to apply:** 先用失败用例的 Thread ID、实际 Run 提交与触发方式定位版本。将 GitHub `main` 对照 Sisyphus 仓库分支的 `latest_indexed_commit_sha`。触发目标仓库分支的索引扫描，等 revision 完成后，发起单用例且不传 `commit_sha` 验证默认解析，随后用下一条定时 Run 的实际 SHA 确认周期触发。此案扫描 revision `118` 已回读为 `a73f21d`。[旧定时 Run](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261206-0025?attempt=1&section=logs) · [默认版本解析复跑](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261206-0026?attempt=1&section=logs)。
+
+### 2026-12-06 折叠的过程消息与最终回复
+
+**Why:** `RUN-20261206-0026` 已选到 `a73f21d` 并收到本轮完成回复，页面截图也显示了最终回复。旧判定选中了同轮先于工具调用的第一条助手过程消息，该条文字在会话里默认折叠，导致可见性断言失败。
+
+**How to apply:** 对照结果步骤、等待的定位器文本和失败截图。用例在当前用户轮次内选择最后一条已完成、有正文、非工具调用的助手消息，再校验页面显示。[本轮失败截图](https://sisyphus.sandaii.cn/api/v1/runs/RUN-20261206-0026/artifacts/35262/content?project_id=1) · [修复 PR #87](https://github.com/world-sim-dev/sandai_test/pull/87)。
+
+2026-12-06，PR #87 合并提交为 `0caed44`，`main` 索引 revision `119` 已完成。单用例 `RUN-20261206-0028` 未指定分支或提交，实际选到 `0caed44`，线上结果为 1/1 通过。报告和步骤产物均可读取，确认草稿恢复、收到本轮回复并回到 `waiting`、最终回复可见。[Sisyphus 验收结果](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261206-0028?attempt=1&section=logs)。

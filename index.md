@@ -711,7 +711,7 @@
 - [影游 Agent Benchmark 综合评测报告 9.19 对照入口](domains/maxwell/refs/nextplay-benchmark-report-20260919.md) — 2026-09-19 报告结论（D4/D5 集中失败、四模型互补、补分敏感）与下一轮协议清单；EVOLVE 三层对照（协议/评分/执行）
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
-- 2026-12-06：[停止后继续对话的用例口径](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-06-停止后继续对话的用例口径) — 普通追问，通过消息轮次与页面显示验证回复，附 PR 合并提交与线上 Chromium 单用例验收。
+- 2026-12-06：[停止后继续对话的用例口径](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-06-停止后继续对话的用例口径) — 普通追问、消息轮次与页面显示验收，附 PR 合并及定时执行的旧索引诊断和索引刷新。
 - 2026-12-04：[仓库内部名称变更导致套件无法派发](domains/sisyphus/pitfalls/repository-name-breaks-suite-dispatch.md) — 核对 GitHub 仓库身份与套件绑定，保留仓库 ID 和索引，按同版本重试验收。
 - 2026-12-04：[Sisyphus 定时测试暂停和恢复范围](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-04-暂停定时测试和恢复范围) — 按项目回读暂停，保留原启用集合，附 OSS 已恢复及后续回复确认码断言的现场证据。
 - 2026-12-02：[pytest 全通过后产物上传被拒绝](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-02-pytest-全通过后产物上传被拒绝) — 核对 Runner 原始日志、OSS Key 状态、发布密钥和同 Run 重试。
