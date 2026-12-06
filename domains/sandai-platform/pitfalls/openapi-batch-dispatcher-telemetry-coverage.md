@@ -15,6 +15,8 @@ links: [offline-batch-api-test-entrypoints, openapi-idle-queue-hourly-completion
 
 ## I-4 把闲时待放行计入卡住任务
 
-**Why**　2026-12-07 00:46，北京时间，I-4 首次告警后用同 SQL 按队列复算。5,010 个命中里 5,000 个来自一批闲时 Job，4,996 个仍在前处理前等待放行。4 个已完成前处理，其中 2 个有推理派发标记。规则按状态阶段和更新时间超时判断，没有使用队列或闸门放行状态。 [I-4](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/alerting/grafana/inf-v2-stuck-jobs/view)
+**Why**　2026-12-07 00:46，北京时间，I-4 首次告警后用同 SQL 按队列复算。5,010 个命中里 5,000 个来自一批闲时 Job，4,996 个仍在前处理前等待放行。4 个已完成前处理，其中 2 个有推理派发标记。当时规则按状态阶段和更新时间超时判断，没有使用队列或闸门放行状态。 [I-4](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/alerting/grafana/inf-v2-stuck-jobs/view)
 
 **How to apply**　以实时规则为准，在相同时间末端给查询补队列分类并保留既有过滤及阶段龄。对 idle 再按前处理已放行、前处理就绪、已标记推理派发和已开跑复算。结合策略版本的在途限制、空槽、Broker 心跳与真实开跑时间核对。排队龄和实际阶段停滞要分别查证，不能用 I-4 总数上报在线受影响量。 [控制面缓冲代码](https://github.com/world-sim-dev/athena-admin/blob/e6454730b1faec1bf642f4a4511a4ee3e3f590bf/ApiService/services/idle.py#L143-L164) · [闲时队列取数](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-business-v2-draft?viewPanel=345)
+
+2026-12-07 00:56:58，北京时间，按用户要求在 I-4 的 SQL 增加 j.queue IS DISTINCT FROM 'idle'。同时间点生产回放由 5,011 条降至 11 条，空队列标签保留。00:57 下一次线上评估为 Normal，健康状态 OK。仍需沿闲时专属状态、缓冲和开跑记录衡量实际停滞。 [规则](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/alerting/grafana/inf-v2-stuck-jobs/view)
