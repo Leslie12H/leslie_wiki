@@ -25,3 +25,9 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 
 - M3 的策略入口以 [Athena ApiService idle ADR](https://github.com/world-sim-dev/athena-admin/blob/4a4550b9f96b7312e3e700d66348669318310616/ApiService/docs/adr/0005-idle-queue-policy-snapshots.md) 和实际部署为准。测试版本发布和回滚、常规队列压力、可监听 idle 的新鲜心跳、预留槽位和无空槽时的派发。Redis broker 队列探针和 idle 策略版本是两种依赖。
 - 未接单但回执不明的到期收尾要用真实配套版本联调。2026-12-06 在 [Zeus Athena 客户端](https://github.com/world-sim-dev/zeus/blob/063540b82af0e5838ac75af202f808bbe718a92a/modules/infra/src/main/java/co/sandai/zeus/infra/infer/dispatch/AthenaDispatchClient.java#L200-L230) 确认依赖 `expired_unaccepted` 回执，在 [当次核对的 Athena Job Controller](https://github.com/world-sim-dev/athena-admin/blob/4a4550b9f96b7312e3e700d66348669318310616/ApiService/controllers/job.py#L198-L215) 查到按请求 ID 查询，未见对应 expire 路由。运行时需核对 API 镜像、回执匹配和迟到提交处置，不能用普通 404 代替。
+
+## 2026-12-06 首轮执行入口
+
+**Why:** 本机 Postman CLI 1.77.0 在模拟环境中会输出 `pm.sendRequest` 子请求的完整 URL。把拿签名和下载放在同一个 Postman 脚本时，终端日志会包含可用签名。
+
+**How to apply:** 从开放平台工作区 `docs/dev-batch-api-test-runbook-20261206.md` 进入。提交、同键重放、状态和权限走 `postman/collections/dev-batch-smoke/`。签名清单和视频回读走独立的 `postman/scripts/verify_dev_batch_manifest.py`，同一个 Batch ID 可继续查，输出只记录可用于对账的字段。执行时以实际 Dev 运行回执和账本为准。
