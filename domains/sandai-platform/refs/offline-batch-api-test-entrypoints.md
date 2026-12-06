@@ -136,3 +136,9 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **How to apply:** 先回读专用组织的在线与 Batch 并发覆盖，临时各设为 1 并等待缓存生效。用已注册且没有闲时策略的 CPU 测试模型承接同批的一条素材任务，使它由 Athena 接单后保持待调度。用既有 GPU 模型完成同批的一条正常任务。按任务 ID 读取在线和 Batch 各自的 Redis 槽位集合，记录两边同一时刻的成员与计数。在线任务执行时提交一条小 Batch，确认公开接口仍受理，待能力释放后分别核对 Athena `normal` 和 `idle` 队列。撤销临时路由、成员和覆盖值，回读 revision 和原值。保留专用真实账务样本自然到期。[原表在线隔离、到期和退款](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e)
 
 - 需要即时回归时，在隔离 Athena/Postgres 中放置一个几秒后到期的合成 Job，用真实 Sweeper 捕获 `JOB_STATUS_UPDATED`。把原始 JSON 输入与 Dev 同版本的 Zeus 回调入口两次，以真实本地 MySQL/Redis 核对 `batch_expired`、原始扣款与等额退款唯一性。Java、MySQL 和测试连接统一使用 UTC，避免截止时间断言受本地时区影响。把隔离回放和自然到期结果分别记录。[Athena 发出的回调契约](https://github.com/world-sim-dev/zeus/blob/7367c38a4e2fd1e105d67305b9abb560a8f616d1/modules/infra/src/main/java/co/sandai/zeus/infra/infer/dto/JobStatusUpdated.java)
+
+## 2026-12-06 发布后复验领取顺序和数据库索引
+
+**Why:** Athena 策略 revision 描述策略文本，发布镜像另有自己的代码提交。数据库已经到目标 Alembic head 时，历史迁移预期创建的每个索引也仍需实查。
+
+**How to apply:** 先读 Pod 镜像标签，与成功发布构建的 `headSha` 对照，再对 `models/job.py`、`services/idle.py`、`services/job.py` 和 `preprocess.py` 等高相关运行文件核对 SHA-256。在隔离 PostgreSQL 里安排相反的 ID 和截止顺序，分别观察待推理与待预处理的领取。现场使用只读事务获取 Alembic head、`pg_index.indisvalid`、`pg_index.indisready` 和不带 `ANALYZE` 的执行计划。区分 FIFO 功能、迁移图、索引存在性和关键查询采用的索引。[发布构建](https://github.com/world-sim-dev/athena-admin/actions/runs/47631418866) [原表 BATCH-M7-014 与 BATCH-M10-007](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e)
