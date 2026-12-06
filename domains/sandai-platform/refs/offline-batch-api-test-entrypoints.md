@@ -114,3 +114,5 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **How to apply:** 用本地 MySQL、真实 OpenAPI 和 Dispatcher 组件，以及模拟的 Athena 回复和 OSS 搭建可控批次。复现 20 条中 5 条按时成功，其余覆盖未拆分、已拆未提交和已被 Athena 接单的状态。推进测试截止时间，逐阶段检查清单能解析且 `custom_id` 唯一，并逐条核对最终 5 个成功链接、15 个 `error.code=batch_expired` 和 `finished / expired`。另测权威 `completed_at` 与截止时刻的比较，包括回调晚到和相等的边界。实际退款需核对同一 Task 的原扣费和退款流水。[用例与实测备注](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e)
 
 - 有独立 Dispatcher 的环境逐一读出 OpenAPI、Platform 和 Dispatcher 的实际镜像。到期主动取消逻辑由 Dispatcher 的运行提交决定。等待 Athena 过期回调的代码变更见 [Zeus 过期对账修复](https://github.com/world-sim-dev/zeus/commit/a5de9e112d4b35b95175bed58885e34cf619cc0e)，按 [原表 BATCH-M8-006](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e) 的部署备注判断对应环境的可验收性。
+
+- 验证到期退款时，用相同 Platform 版本的回调处理和本地真实 MySQL、Redis。先扣测试积分，把权威 `completed_at` 设在截止边界，再重放 `expired` 或迟到 `succeeded`。由同一 `task_credit_settlement` 核对 OUT/IN 流水金额相等、余额恢复、失败行没有交付资产且只有一次退款。阻断首次执行后，补偿审计本身应将 `PENDING` 推进为 `SUCCEEDED`，随后再重放验证幂等。[原表 BATCH-M4-008 至 M4-010](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M70%3AO72)
