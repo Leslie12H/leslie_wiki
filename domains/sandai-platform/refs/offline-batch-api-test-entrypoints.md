@@ -2,7 +2,7 @@
 name: offline-batch-api-test-entrypoints
 type: reference
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [sandai, zeus, openapi, athena, batch, testing]
 links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-tiers, v2-creation-preparation-timeout]
 ---
@@ -178,3 +178,11 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 - 同日香港 Dev 旧版 `7367c38a` 通过可变 `ArrayList` 直接完成分片，随后的 `531e87d6` 发布改走与生产报错版本一致的暂存路径。北京时间 23:15 对新 Dev 用一行无生成参数的 JSONL 复测，`500 internal_error` 的内部 Trace `865e146b5bf138faac8a9b054f2eb322` 在 SLS 命中相同的 SDK 原地排序堆栈。已有上传单测用 mock OSS 验证调用顺序，未执行 SDK 的排序。 [旧版上传](https://github.com/world-sim-dev/zeus/blob/7367c38a4e2fd1e105d67305b9abb560a8f616d1/modules/infra/src/main/java/co/sandai/zeus/infra/oss/BatchObjects.java#L39-L80) · [Dev 发布](https://github.com/world-sim-dev/zeus/actions/runs/47660077181) · [上传单测](https://github.com/world-sim-dev/zeus/blob/7b3ae588246883b58fe09cdc013ca81b29dd04c6/modules/infra/src/test/java/co/sandai/zeus/infra/oss/BatchObjectsTest.java#L20-L48)
 - 引入变更属于 Zeus PR #561。原始提交 `d4ece03e` 引入暂存上传并增加 `List.copyOf(tags)`，合并提交为 `7b3ae588`。按原始提交 diff 和 PR 的合并快照核对后续修复。 [PR #561](https://github.com/world-sim-dev/zeus/pull/561) · [引入提交](https://github.com/world-sim-dev/zeus/commit/d4ece03e1cad40c3fdfa6c1b5e476c8d70097d5d)
 - 修复 PR #567 在 SDK 边界传入 `new ArrayList<>(tags)`，保留暂存对象内部的不可变快照。用新回归用例模拟 OSS SDK 原地排序。单独还原旧入参时应受测失败并抛 `UnsupportedOperationException`，修复后再跑 `BatchObjectsTest` 和 `BatchControllerTest`。Dev 验收须另查实际 OpenAPI 镜像，并对同一批上传用例读回实际 HTTP。 [修复 PR #567](https://github.com/world-sim-dev/zeus/pull/567)
+
+## 2026-12-07 上海生产 5,000 行重试验收
+
+**Why:** 批次的 202、Zeus 逐行派发、Athena 接单、Worker 领取和清单写出分别可验证。重试 OSS 修复时应保留首次失败的幂等键。状态里的在途数包含排队任务，Worker 实际开跑需查 Athena 证据。
+
+**How to apply:** 按上海发布回执核对 OpenAPI 和 Batch Dispatcher 的运行镜像。用同一组织、同一文件和原幂等键重试，核对 `202`、`totalCount` 与 `Location`。把这个批次的唯一截止时间与 Athena 生产项目、实际模型、`queue=idle` 一起匹配，计数按首个 Job 的索引界限查询。不要用全站最新 N 条截取整批数量。按原 Job ID 核对预处理、推理排队、`started_at`、Worker 会话和结果行。 [生产发布](https://github.com/world-sim-dev/zeus/actions/runs/47671787523) · [Athena 作业看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks)
+
+- 本次批次 `878337682030213` 返回 202（请求 ID `1c437b1f2b71446e84bf5a40cd881ade`）。现场记录了余额不足暂停后的同批续派，以及 Athena 5,000 条接单、两条进推理队列、零开跑与 `200` 空 NDJSON 的观察点。按头两条 Athena Job `10461496`、`10461497` 回查 Worker 领取。截止北京时间 2026-12-10 00:25:15.174。当前结果以同批查询为准。
