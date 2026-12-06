@@ -156,3 +156,9 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **How to apply:** 按目标地区读取本人控制台会话的组织身份、持有 Key、余额和模型变体，再回读 Zeus 组织路由及生效的 Athena idle 策略。分别核对公开入口、Platform 回调和独立 Batch Dispatcher 的运行版本。从上海和美国生产的发布回执读取角色选项与 Deployment 就绪记录，单独回读 Batch Dispatcher。每区保留独立输入摘要、幂等键和受理回执，再用只读状态查询核对接单数与处理进度。 [上海发布](https://github.com/world-sim-dev/zeus/actions/runs/47648566532) · [美国发布](https://github.com/world-sim-dev/zeus/actions/runs/47657127641) · [该版 Batch 契约](https://github.com/world-sim-dev/zeus/blob/7b3ae588246883b58fe09cdc013ca81b29dd04c6/docs/openapi-v2-batches.md)
 
 - 2026-12-06 实查上海 `magi-prod` 和美国 `default` 的完整 Deployment 列表。两地均可见在线 `prod-task-dispatcher-zeus-deployment`，独立 `prod-batch-task-dispatcher-zeus-deployment` 的详情均返回 404。首次接入需要生成并创建独立 Deployment，常规发布更新已有工作负载。 [上海 ACK](https://cs.console.aliyun.com/#/k8s/cluster/c9838d6fa878b43c59a6d37586f0c0747/v2/workload/deployment/detail/magi-prod/prod-batch-task-dispatcher-zeus-deployment/pods?region=cn-shanghai&ns=magi-prod) · [美国 ACK](https://cs.console.aliyun.com/#/k8s/cluster/c7c0ede6c71484f8da34a829954c50cd9/v2/workload/deployment/detail/default/prod-batch-task-dispatcher-zeus-deployment/pods?region=us-west-1&ns=default)
+
+## 2026-12-06 Athena 生产模型注册查证
+
+**Why:** Zeus 的客户模型名、Athena 的注册模型、已发布 idle 策略和 Worker 心跳分别来自各自的记录。策略中的模型名可以用作注册表查询条件，接单和 Worker 证据仍需独立核对。
+
+**How to apply:** 通过 Athena 生产 Grafana 的 PostgreSQL 只读数据源按准确名称查 `public.models` 的 ID、name 和 broker。再查 `public.idle_queue_policy_releases` 最新版本并匹配策略的 model，沿 `telemetry.worker_live` 查近期在线且就绪心跳。该心跳视图只核对在线和就绪，是否订阅 idle 需另查带 `idle_enabled` 的运行时心跳或单条派发。用同一生产 `public.jobs` 的两个开放平台项目交叉核对实际 model 和 queue。 [任务看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks) · [Worker 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=1)
