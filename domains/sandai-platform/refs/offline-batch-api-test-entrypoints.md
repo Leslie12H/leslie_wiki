@@ -61,3 +61,12 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 
 - 按 Athena 部署版本区分预处理等待和推理等待。新版本可在接单后把未预处理的 Job 留在库里，窗口开启后再按在线占用和闲时预算领预处理及推理任务。确认已入目标模型和 queue 后，在窗口前后分别记录 `_idle_ready_at`、`_inference_queued_at` 与实际终态。 [Athena 运行版 ADR](https://github.com/world-sim-dev/athena-admin/blob/4bbe9e8f920bf5819deddcd28b8b24b0ebb24e47/ApiService/docs/adr/0005-idle-queue-policy-snapshots.md)
 - 从 Athena Dev PG 实查三个 idle 索引是否存在及有效，分别对到期扫描、就绪领取、在途统计执行 `EXPLAIN`。以实际数据库的索引和执行计划回读为验收依据。 [飞书 PG 索引实测](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M126%3AO126)
+
+## 2026-12-06 路由恢复后的复测
+
+**Why:** 公开路由恢复、已受理旧批次的终态对账、当前版本新建批次是三个独立验收点。旧批在推理任务全部成功之后仍可能显示运行中，签名可以正常下载空对象。两种情况的公开行为见 [同一条用例的两个批次对照](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M113%3AO113)。
+
+**How to apply:** 记录创建、结束和复查时 OpenAPI、独立 Dispatcher 与 Athena 各自的部署版本。对跨发布旧批和新批各自取状态和 OSS 对象，并用同一份输入、Zeus Task、Athena Job 对账；记录最晚回查是否越过批次 deadline。确认真实组织频控前，检查既有 OpenApiSkipLimitWhitelist 成员。豁免测试组织正常回包不能证明第 21 次有 429。模型路由撤销后，通过后台配置修订读回初始版本，再核对 Redis 成员、移除后创建拒绝、历史查询与下载，最后停用临时 Key。
+
+- 以 [Zeus 运行版 Batch 契约](https://github.com/world-sim-dev/zeus/blob/5b18904ebe8ed2218af6bf3b3e859454586a464a/docs/openapi-v2-batches.md) 对照提交已确认与结果未知的补查周期、组织并发边界，以及请求结果未知超过截止宽限后的 GET 404 结算分支。测试表仍使用旧的全局并发、统一两分钟补查、POST expire 预期时，保留契约差异并单独验证新版替代路径。
+- 按 [Athena 运行版策略 schema](https://github.com/world-sim-dev/athena-admin/blob/fd7cd72b6890769b6f9cfef4f26230bd3b576149/ApiService/models/idle_policy.py) 验证新策略写入。旧策略历史可包含 queue_tag 或 idle_after_seconds；以实际校验响应和生效版本为准。对在途上限用同一时刻的数据库状态或计数，分别记录领取时间、实际 GPU 开跑和完成时间，避免把极短的时间戳重叠直接当成资源超限。
