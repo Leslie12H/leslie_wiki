@@ -1,3 +1,5 @@
+- 2026-12-07：[双区 Batch Dispatcher 就绪与采集覆盖](domains/sandai-platform/pitfalls/openapi-batch-dispatcher-telemetry-coverage.md) — 用两区 Pod 标签、Prometheus 目标和 SLS 配置判断采集空白范围。
+
 - 2026-12-06：[Athena 前处理滚动发布时的素材租约冲突](domains/sandai-platform/pitfalls/athena-reference-lease-rollout-errors.md) — 用异常类型、Pod 批次和重试处理解释控制面回滚日志。
 
 - 2026-12-06：[开放平台闲时队列完成量](domains/sandai-platform/refs/openapi-idle-queue-hourly-completions.md) — 双区每小时完成图、Athena 队列与 Zeus 公开终态口径和策略回查。
