@@ -2,7 +2,7 @@
 name: vidmuse-playground-oss-entrypoints
 type: reference
 created: 2026-11-18
-updated: 2026-12-04
+updated: 2026-12-06
 tags: [sisyphus, vidmuse, oss, deployment]
 links: [sisyphus, vidmuse-admin]
 ---
@@ -46,3 +46,9 @@ API 和 Worker 将 Secret 注入进程环境，变更后需替换两者 Pod。AP
 GitHub `production` 新增同名 Secrets 后，ACK Secret 仍可能保留旧值。此次在 ACK 新开详情页回读实际数据，确认 AccessKey ID 已更换后，只重新部署 API 和 Worker。API 两个副本和 Worker 一个副本就绪，新 API 读取历史 JUnit 返回 HTTP 200。
 
 `RUN-20261204-0008` Attempt 2 的 OSS 上传阶段通过，JUnit 与 HTML 读取均为 HTTP 200，用例结果 API 和 JUnit 均确认 44 条用例、43 通过、1 失败。`test_stopped_thread_message_persists_after_refresh[chromium]` 的停止、草稿恢复和发送步骤均通过，失败步骤是等待本轮助手回复正文包含随机 `RESUME_…` 确认码。失败现场截图显示助手已回复无法按给定原文回显，正文未包含确认码。`assistant/done` 只表示消息已完成，120 秒是等待符合断言的回复的预算。若要进一步归因，沿当轮服务端记录区分产品策略与模型行为。此次定时计划继续暂停，回读启用数为 0。[复跑日志](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261204-0008?attempt=2&section=logs) · [失败现场](https://sisyphus.sandaii.cn/api/v1/runs/RUN-20261204-0008/artifacts/31188/content?project_id=1)。
+
+## 2026-12-06 停止后继续对话的用例口径
+
+**Why:** 用户确认当前助手不会按要求原样回显确认码。这条回归覆盖停止生成、刷新恢复草稿、原样发送和继续获得回复。固定文字回显会把模型回复内容与此功能链路耦合。
+
+**How to apply:** 在同一 Thread 发送普通的文字追问，沿用户消息所在轮次查找此前不存在、已完成且正文非空的助手回复，排除工具调用、旧轮次和下一用户轮次，再核对 Thread 回到 `waiting`、实际回复在新消息区域可见且输入框可编辑。`sandai_test` 中沿 `tests/ui/thread/test_thread_p0.py` 与 `tests/ui/pages/thread_page.py` 回查。此案改动在本地通过相关单测和 Chromium 离线页面验证，线上复跑与定时计划生效查实际测试提交。
