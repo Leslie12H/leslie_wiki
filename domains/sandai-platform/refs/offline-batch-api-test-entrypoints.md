@@ -52,3 +52,12 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 - 表中 [重复 `custom_id` 用例](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M21%3AO21) 可用 3 行 JSONL 检查准入后的同步解析。HTTP 400 回包应标出两处行号。完整 E2E 还需同一批的 10 行终态、Athena Job 和清单逐行一致。
 
 - 对外 `magi-2` 名称沿用普通生成的名称。当前 Zeus 的在线和 Batch 共用模型解析，组织名单覆盖 `athenaModel` 会同时影响该组织对应模型变体的在线请求。Batch 的 `queue=idle` 在派发时添加。若要在同一对外名称下分别派到不同 Athena 模型，需在内部路由条件里显式区分 Batch。验收时分别核对客户请求名、Athena 实际模型和队列。 [共享模型解析](https://github.com/world-sim-dev/zeus/blob/4e25298b3dc705b986c3827abba29645a38c43c2/modules/domain/src/main/java/co/sandai/zeus/domain/platform/generation/OpenApiGenerationService.java#L69-L112) [Batch 队列赋值](https://github.com/world-sim-dev/zeus/blob/4e25298b3dc705b986c3827abba29645a38c43c2/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchWorker.java#L322-L332)
+
+## 2026-12-06 Dev 批次跨发布验收与回滚
+
+**Why:** 2026-12-06 已受理的批次在测试中遇到香港 Dev OpenAPI 滚动更新。新镜像源码移除了公开 Batch Controller，独立 Dispatcher 当时仍保留上一版。应用对 Batch 路由返回 404，普通 v2 生成查询仍可用。Athena Dev 同时已经将 idle 预处理纳入同一窗口预算，窗口前所有审核步骤待处理属于可能的暂存状态。
+
+**How to apply:** Batch 创建后继续记录状态、结果请求的 ID 及各 Pod 镜像。将 `API endpoint was not found` 与业务 `Batch not found` 分开定位。遇到滚动更新先核对公开 API 和独立 Dispatcher 的 Git 提交与实际路由，并通过同组织凭据比对普通 v2 接口。验收时保存 10 条 Task、Athena Job 和结果清单映射。临时组织路由、模型准入、Batch 准入与 Athena 策略分别还原，按各边界回读。 [Zeus 发布前后源码差异](https://github.com/world-sim-dev/zeus/compare/68361fea2f6f53c75a4dc2b9d97bc57be39e5f80...f76161d1f87a7f4b452b08613e9633821fd1208d) [飞书 E2E 实测](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M113%3AO113)
+
+- 按 Athena 部署版本区分预处理等待和推理等待。新版本可在接单后把未预处理的 Job 留在库里，窗口开启后再按在线占用和闲时预算领预处理及推理任务。确认已入目标模型和 queue 后，在窗口前后分别记录 `_idle_ready_at`、`_inference_queued_at` 与实际终态。 [Athena 运行版 ADR](https://github.com/world-sim-dev/athena-admin/blob/4bbe9e8f920bf5819deddcd28b8b24b0ebb24e47/ApiService/docs/adr/0005-idle-queue-policy-snapshots.md)
+- 从 Athena Dev PG 实查三个 idle 索引是否存在及有效，分别对到期扫描、就绪领取、在途统计执行 `EXPLAIN`。以实际数据库的索引和执行计划回读为验收依据。 [飞书 PG 索引实测](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M126%3AO126)
