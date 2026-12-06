@@ -52,3 +52,5 @@ GitHub `production` 新增同名 Secrets 后，ACK Secret 仍可能保留旧值�
 **Why:** 用户确认当前助手不会按要求原样回显确认码。这条回归覆盖停止生成、刷新恢复草稿、原样发送和继续获得回复。固定文字回显会把模型回复内容与此功能链路耦合。
 
 **How to apply:** 在同一 Thread 发送普通的文字追问，沿用户消息所在轮次查找此前不存在、已完成且正文非空的助手回复，排除工具调用、旧轮次和下一用户轮次，再核对 Thread 回到 `waiting`、实际回复在新消息区域可见且输入框可编辑。`sandai_test` 中沿 `tests/ui/thread/test_thread_p0.py` 与 `tests/ui/pages/thread_page.py` 回查。此案改动在本地通过相关单测和 Chromium 离线页面验证，线上复跑与定时计划生效查实际测试提交。
+
+2026-12-06，[sandai_test PR #86](https://github.com/world-sim-dev/sandai_test/pull/86) 已合入 `main`，合并提交 `a73f21d`。按该提交在 `online / ui-full` 只选目标 Chromium 用例，`RUN-20261206-0016` 的 pytest、用例结果 API、JUnit 均记录 1/1 通过。步骤产物确认草稿恢复、原样发送、收到本轮完成回复并回到 `waiting`、页面显示回复均通过。JUnit 和 HTML 可读。[Sisyphus 单用例验收](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261206-0016?attempt=1&section=logs)。
