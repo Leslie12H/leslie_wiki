@@ -2,7 +2,7 @@
 name: sandai-higgsfield-sla-history
 type: reference
 created: 2026-11-29
-updated: 2026-12-02
+updated: 2026-12-06
 tags: [sandai-platform, openapi, higgsfield, sla, athena, sls]
 links: [openapi-organization-task-volume, inference-concurrency-dashboard-entrypoints, sandai-openapi-task-params-volume]
 ---
@@ -128,6 +128,12 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 2026-11-30 增加按受理队列轮询的分位数告警。短片和中片以成功取得的原片时长分档。直接用当前已完成样本的分位判断，可能漏掉尚未完成的长尾。维护者需根据未知样本计算分位上下界，并用下界确认超线、上界确认恢复。样本不足、数据未闭合或漏评估时中断连续计数，同时保留活动状态。只在状态切换时投递。涉及整日负载构成的条款继续用完整自然日数据判定。
 
 阈值、样本门槛、观察窗口和维护入口见 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/daily-report.md`。验收分别回读生产源的有效观测水位、隔离群的模拟消息、定时任务实际评估，以及正式群的发送与恢复回执。消息中的诊断链接绑定受理窗口。模拟越线只用于验收格式和投递链路。
+
+### 盘中告警 Job 达到重试上限
+
+2026-12-06 北京时间 17:32，ACK 报告 `higgs-sla-breach-alert-29942490` 达到重试上限。专用 SLS 汇总库保留了该轮 17:30:08 的计算结果，终态观察水位为 17:28，受理队列有 3,927 个任务。17:35 轮次也产出了计算结果。17:34 的看板状态记录显示已持久化的评估时隙为空，通知尚未通过验证。专用库的本地采集定义仅收集标准输出，具体退出错误仍需在失败 Pod 回读。
+
+复查时，在[美西 ACK 定时任务](https://cs.console.aliyun.com/#/k8s/cluster/c7c0ede6c71484f8da34a8299954c50cd9/v2/workload/cronjob?type=cronjob&region=us-west-1&ns=default)按 Job 的 owner 核对调度，在[专用汇总库](https://sls.console.aliyun.com/lognext/project/k8s-log-c7c0ede6c71484f8da34a8299954c50cd9/logsearch/higgs-sla-board-observations?slsRegion=us-west-1)按轮次对齐计算结果和状态。若已有计算结果，检查失败容器的退出码、stderr 与 `sla_alert.py` 在结果输出后执行的状态读写和飞书验证。需要临时止损时，只暂停 `higgs-sla-breach-alert`，回读 `spec.suspend` 和已有活跃 Job。日报归档、日报投递及今日累计各有独立定时任务。
 
 ### 共享池心跳面板从指标迁移到明细库
 
