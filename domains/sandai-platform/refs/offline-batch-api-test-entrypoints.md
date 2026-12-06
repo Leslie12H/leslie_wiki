@@ -96,3 +96,12 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 
 - 用一个 JSONL 结构有效、业务内容无效的合成行作状态和结果签发样本。其余创建请求各用不同幂等键和无效 completionWindow，确认触发频控前为参数错误。分别记录三个端点第 21 次的 429、跨端点计数独立性和窗口恢复后的下载。复查清单行没有 Task，证明实际推理资源没有消耗。 [香港 Dev 频控实测](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97)
 - 逐 Task 查账时先核对 JDBC 实例和库名，Java properties 转义需要按加载规则还原。使用只读事务，以同一组织和同一 Task 查询泳道、结算映射和扣费流水主键，结束后回滚。将扣费时间与 SLS 的提交事件对齐，凭据不离开执行环境。 [原表只读对账](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97)
+
+## 2026-12-06 未结束批次上限与拆单峰值
+
+**Why:** 组织活跃批次上限和请求频控都可能返回 429。仅凭创建 202 不能判断下一次请求时仍有足够的批次处于运行状态。拆单缓冲也会随领取和行结算快速变化，终态查询无法看到运行中的峰值。
+
+**How to apply:** 回读专用 Dev 组织的原始配额后设置目标覆盖。在受控窗口提交无业务生成字段的合成 JSONL，同时查询两个批次均处于 running，再发下一次创建。对比恢复 null、读回继承值、使用同一幂等键重试的结果。验证默认 10 时要准备足以维持同时在途的合成批次，在另一个请求窗口重试，避免频控干扰。
+
+- 拆单采样应先于提交启动。用只读事务，以同一个 orgId 和幂等键读取游标与 PENDING+PREPARING 计数，每次取一个已提交快照。记录采样时间、峰值和游标回退数，再对比终态清单的唯一行数与 Task 关联。采样可验证观测期间的水位，同版本的锁和素材处理单测用于补足间隔内不变量与阶段边界。[原表实测](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97)
+- 查询桶与创建桶独立。并发查单若自身限流，可按专用测试组织和确定的批次 ID 只读比对 create_time、finished_at 与创建回执时间，避免用稍晚的状态回包推断峰值。
