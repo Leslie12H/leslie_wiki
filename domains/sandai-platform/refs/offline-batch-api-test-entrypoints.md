@@ -41,3 +41,12 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 - Athena 对同一类非法策略输入实测有两种回包：请求体 schema 拒绝为 HTTP 422，服务层拒绝可能为 HTTP 200 且业务 `status_code=422`。发布成功也可能是 HTTP 200、业务 `status_code=201`。以 `status/status_code/error`、`trace_id` 和版本回读共同判定。 [Athena 回包模型](https://github.com/world-sim-dev/athena-admin/blob/4a4550b9f96b7312e3e700d66348669318310616/ApiService/controllers/base.py)
 - 2026-12-06 用专用 Dev 项目 Key 实发 `POST /jobs/by-request/{id}/expire?group=...` 返回路由 404，同请求 ID 的查询返回业务 404。对应实际结果与调度前置条件见 [测试用例表](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M108%3AO109)。上线前在当前版本重跑精确请求，已结算 Job 的普通查单不替代未接单过期回执。
 - 按香港 ACK `default` 中 OpenAPI 与独立 Batch Dispatcher 各自镜像和就绪数冻结版本。2026-12-06 观察到滚动更新窗口两者使用不同版本。对照用例执行时间复核对应组件版本，部署就绪和完整 E2E 分别记录。
+
+## 2026-12-06 香港 Dev Batch 准入与模型路由
+
+**Why:** Zeus 的 Batch 组织准入和 Athena idle 的目标模型路由是两道独立前置条件。开放平台可以识别并校验 JSONL，但这一步还没有解析每行任务的推理模型。
+
+**How to apply:** 先按 [Zeus Batch Controller](https://github.com/world-sim-dev/zeus/blob/4e25298b3dc705b986c3827abba29645a38c43c2/modules/openapi/src/main/java/co/sandai/zeus/openapi/v2/batches/BatchController.java) 验证准入和解析，再从香港 Dev 后台的模型详情逐项确认变体 `athenaModel` 及组织覆盖规则。目标 Athena 模型和默认池可接单后再开启短窗口。执行结果沿 [测试用例](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M113%3AO113) 回查。
+
+- 香港 ACK 的临时内网 KubeConfig 需要到 API Server 的内网路由。优先用现有官方 ACK 工作负载终端访问需要验证的 Dev 组件。做单组织白名单变更前后回读成员，并用同一输入复测 HTTP 准入，检查应用侧缓存传播。
+- 表中 [重复 `custom_id` 用例](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M21%3AO21) 可用 3 行 JSONL 检查准入后的同步解析。HTTP 400 回包应标出两处行号。完整 E2E 还需同一批的 10 行终态、Athena Job 和清单逐行一致。
