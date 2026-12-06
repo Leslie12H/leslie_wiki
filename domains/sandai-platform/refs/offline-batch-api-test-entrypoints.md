@@ -148,3 +148,9 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **Why:** 生成任务的执行成功和 Batch 可交付结果是两次判定。产物在刷清单前被删除会令清单行失败，但不会自动把原生成任务改成执行失败。退款验收以用户可交付结果和该行原扣费为准。
 
 **How to apply:** 准备一条已扣费且执行成功的隔离任务，使输出资产在首次刷清单时不可读取。核对清单行错误为 `result_unavailable`，再按 Task 的扣款与退款交易关联查账。2026-12-06 确认 Q15 要求按原扣款全额退回。当前实现的账务差异以原表备注和回归证据为准。[原表 BATCH-M4-011](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e)
+
+## 2026-12-06 上海和美国生产提交前检查
+
+**Why:** Athena idle 策略匹配实际模型与池。Zeus 的 Batch 准入和 Athena 调度目标分别生效。一次生产部署工作流成功只证明本次所选工作负载完成滚动发布。
+
+**How to apply:** 按目标地区读取本人控制台会话的组织身份、持有 Key、余额和模型变体，再回读 Zeus 组织路由及生效的 Athena idle 策略。分别核对公开入口、Platform 回调和独立 Batch Dispatcher 的运行版本。从上海和美国生产的发布回执读取角色选项与 Deployment 就绪记录，单独回读 Batch Dispatcher。每区保留独立输入摘要、幂等键和受理回执，再用只读状态查询核对接单数与处理进度。 [上海发布](https://github.com/world-sim-dev/zeus/actions/runs/47648566532) · [美国发布](https://github.com/world-sim-dev/zeus/actions/runs/47657127641) · [该版 Batch 契约](https://github.com/world-sim-dev/zeus/blob/7b3ae588246883b58fe09cdc013ca81b29dd04c6/docs/openapi-v2-batches.md)
