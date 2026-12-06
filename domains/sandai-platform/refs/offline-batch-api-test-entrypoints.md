@@ -168,3 +168,9 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **Why:** 生产接口匿名 401 只能定位鉴权层。已发布版本在校验 Batch 组织准入后立即校验 `Idempotency-Key`，可用一次必定失败的请求验证路由和准入。
 
 **How to apply:** 使用同一组织的正式 API Key 请求 `POST /v2/batches`，multipart 只放非法窗口且无文件，头部使用含空格的无效 `Idempotency-Key`。在对应版本核对 `403 permission_denied` 和 `400 invalid_parameter` 的顺序以及没有批次 ID 或 Location 的证据。临时 Key 结束后停用。模型准入从目标模型后台独立读回，独立 Dispatcher 的工作负载就绪后再发可受理输入。 [对应入口实现](https://github.com/world-sim-dev/zeus/blob/7b3ae588246883b58fe09cdc013ca81b29dd04c6/modules/openapi/src/main/java/co/sandai/zeus/openapi/v2/batches/BatchController.java#L60-L87)
+
+## 2026-12-06 上海生产 Batch 上传完成异常
+
+**Why:** 有效 5,000 行 JSONL 请求在上海生产完成 OSS 分片上传时返回 HTTP 500，Request ID 为 `15493977b5f947a2be9d742f2c3b83db`。OSS SDK 会原地排序 PartETag 列表，Zeus 在暂存上传里用 `List.copyOf` 冻结了列表，SDK 排序抛出 `UnsupportedOperationException`。应用调用顺序在完成输入上传之后才登记批次。
+
+**How to apply:** 对照请求发生时的 OpenAPI 发布源码及同请求的 SLS 堆栈。在 SDK 边界传入可变的 PartETag 列表，用会原地排序的 SDK 行为覆盖暂存上传完成回归。上线后使用同一组织和原幂等键重试，按回执和工作负载分别验证受理与派发。 [上海日志入口](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/co_sandai_zeus_prod?slsRegion=cn-shanghai) · [受理实现](https://github.com/world-sim-dev/zeus/blob/7b3ae588246883b58fe09cdc013ca81b29dd04c6/modules/openapi/src/main/java/co/sandai/zeus/openapi/v2/batches/BatchController.java#L116-L153) · [OSS 上传实现](https://github.com/world-sim-dev/zeus/blob/7b3ae588246883b58fe09cdc013ca81b29dd04c6/modules/infra/src/main/java/co/sandai/zeus/infra/oss/BatchObjects.java#L105-L159)
