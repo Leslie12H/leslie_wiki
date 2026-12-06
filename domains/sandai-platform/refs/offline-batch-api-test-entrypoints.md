@@ -16,3 +16,12 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 - 需求与产品口径从 [飞书 BatchAPI](https://j0yswlgboxz.feishu.cn/wiki/Z5elwDvBWiNxADkhZpBcl4RAnOg) 回查。Zeus 参考以 [Batch 契约和部署章节](https://github.com/world-sim-dev/zeus/blob/ff8130e714aee5b551eae1a5ba3616bb4bab48a4/docs/openapi-v2-batches.md) 定位，执行前再对齐实际镜像。PRD 的查询时超时与实现的后台扫描需要用无轮询场景裁决。
 - Athena 的 deadline、UTC 完成时间、取消归因及未接单过期回执，沿同一 [Zeus 契约的启用与验证](https://github.com/world-sim-dev/zeus/blob/ff8130e714aee5b551eae1a5ba3616bb4bab48a4/docs/openapi-v2-batches.md#启用与验证) 回查。用迟到响应对照清单和账本，用独立在线样本观察共享资源影响。 [视频调度档位和闲时观测](openapi-video-scheduling-tiers.md)
 - 单行素材故障按提交受理、素材准备、Athena 接单和清单刷出分别计时。历史在线 503 仅作为定位方法参考。 [在线生成素材准备超时](../pitfalls/v2-creation-preparation-timeout.md)
+
+## 2026-12-06 用例表对照
+
+**Why:** [BatchAPI 测试用例](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97) 依据 PRD 和评论展开。公开 Batch API、Athena Job、Worker 的状态和配置来自不同层，照搬同一字段、触发条件或通过标准会误判。
+
+**How to apply:** 用 [Zeus Controller](https://github.com/world-sim-dev/zeus/blob/063540b82af0e5838ac75af202f808bbe718a92a/modules/openapi/src/main/java/co/sandai/zeus/openapi/v2/batches/BatchController.java) 对齐客户接口与签名链接边界。用终态清单和输入 ID 做双向校验，运行中分别观察结算进度和 OSS 发布延迟。用实际 parser 校验 BOM、CRLF、空行及非法行，分别构造 JSONL 外层无效和 v2 `body` 语义无效。用逐笔扣款、退款和最终交付情况对账，折扣和计量单位沿生效的产品模型价格回查。
+
+- M3 的策略入口以 [Athena ApiService idle ADR](https://github.com/world-sim-dev/athena-admin/blob/4a4550b9f96b7312e3e700d66348669318310616/ApiService/docs/adr/0005-idle-queue-policy-snapshots.md) 和实际部署为准。测试版本发布和回滚、常规队列压力、可监听 idle 的新鲜心跳、预留槽位和无空槽时的派发。Redis broker 队列探针和 idle 策略版本是两种依赖。
+- 未接单但回执不明的到期收尾要用真实配套版本联调。2026-12-06 在 [Zeus Athena 客户端](https://github.com/world-sim-dev/zeus/blob/063540b82af0e5838ac75af202f808bbe718a92a/modules/infra/src/main/java/co/sandai/zeus/infra/infer/dispatch/AthenaDispatchClient.java#L200-L230) 确认依赖 `expired_unaccepted` 回执，在 [当次核对的 Athena Job Controller](https://github.com/world-sim-dev/athena-admin/blob/4a4550b9f96b7312e3e700d66348669318310616/ApiService/controllers/job.py#L198-L215) 查到按请求 ID 查询，未见对应 expire 路由。运行时需核对 API 镜像、回执匹配和迟到提交处置，不能用普通 404 代替。
