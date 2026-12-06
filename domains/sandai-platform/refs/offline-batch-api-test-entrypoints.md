@@ -87,3 +87,12 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 
 - 用组织用量接口按 Task ID 核对计费金额，用后台账单查实际 OUT 流水和时间，用香港 SLS 同一 Task 的 `task_submitted` 对齐 Athena Job 与提交时间。严格的一一对应由 `task_credit_settlement.charge_transaction_id` 关联 `user_credit_transaction.id` 确认。泳道和账务可以按同一组织、同一 Task 做一次只读查询。后台用量和流水的证据边界见 [原表账务用例](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M65%3AO65)。
 - 配额写入、旧表单冲突和复原可在两个同时打开的同组织表单验证。操作后立即回读。由有查看权限的人员再按请求编号在中央审计核对操作原因。 [原表配额用例](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M62%3AO62)
+
+## 2026-12-06 单邮箱 Dev 登录准入与频控实测
+
+**Why:** Dev 邮箱免密码注册先检查登录准入，新账号再通过组织级 Batch 准入。对同一组织验证频控时，创建、状态查询和结果签发需要各自突破请求桶。全部发有效生成请求会混入活跃批次配额，并消耗算力。
+
+**How to apply:** 用获得批准的香港 Dev 运维入口确认既有登录名单是非空 Set，只追加确切的规范化测试邮箱，回读成员、成员数量和原过期设置。名单不存在时先确认准入策略，创建首个成员会改变其他账号的登录行为。账号通过正式邮箱验证码注册，先确认新组织未命中频控豁免、有效请求上限与 Batch 准入。记录操作与请求号，凭据只保留在受保护的本地位置。
+
+- 用一个 JSONL 结构有效、业务内容无效的合成行作状态和结果签发样本。其余创建请求各用不同幂等键和无效 completionWindow，确认触发频控前为参数错误。分别记录三个端点第 21 次的 429、跨端点计数独立性和窗口恢复后的下载。复查清单行没有 Task，证明实际推理资源没有消耗。 [香港 Dev 频控实测](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97)
+- 逐 Task 查账时先核对 JDBC 实例和库名，Java properties 转义需要按加载规则还原。使用只读事务，以同一组织和同一 Task 查询泳道、结算映射和扣费流水主键，结束后回滚。将扣费时间与 SLS 的提交事件对齐，凭据不离开执行环境。 [原表只读对账](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97)
