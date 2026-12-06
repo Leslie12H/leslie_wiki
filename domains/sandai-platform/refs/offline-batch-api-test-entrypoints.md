@@ -50,3 +50,5 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 
 - 香港 ACK 的临时内网 KubeConfig 需要到 API Server 的内网路由。优先用现有官方 ACK 工作负载终端访问需要验证的 Dev 组件。做单组织白名单变更前后回读成员，并用同一输入复测 HTTP 准入，检查应用侧缓存传播。
 - 表中 [重复 `custom_id` 用例](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M21%3AO21) 可用 3 行 JSONL 检查准入后的同步解析。HTTP 400 回包应标出两处行号。完整 E2E 还需同一批的 10 行终态、Athena Job 和清单逐行一致。
+
+- 对外 `magi-2` 名称沿用普通生成的名称。当前 Zeus 的在线和 Batch 共用模型解析，组织名单覆盖 `athenaModel` 会同时影响该组织对应模型变体的在线请求。Batch 的 `queue=idle` 在派发时添加。若要在同一对外名称下分别派到不同 Athena 模型，需在内部路由条件里显式区分 Batch。验收时分别核对客户请求名、Athena 实际模型和队列。 [共享模型解析](https://github.com/world-sim-dev/zeus/blob/4e25298b3dc705b986c3827abba29645a38c43c2/modules/domain/src/main/java/co/sandai/zeus/domain/platform/generation/OpenApiGenerationService.java#L69-L112) [Batch 队列赋值](https://github.com/world-sim-dev/zeus/blob/4e25298b3dc705b986c3827abba29645a38c43c2/modules/domain/src/main/java/co/sandai/zeus/domain/task/dispatch/TaskDispatchWorker.java#L322-L332)
