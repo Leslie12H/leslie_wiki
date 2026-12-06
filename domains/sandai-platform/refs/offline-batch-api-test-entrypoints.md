@@ -142,3 +142,9 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **Why:** Athena 策略 revision 描述策略文本，发布镜像另有自己的代码提交。数据库已经到目标 Alembic head 时，历史迁移预期创建的每个索引也仍需实查。
 
 **How to apply:** 先读 Pod 镜像标签，与成功发布构建的 `headSha` 对照，再对 `models/job.py`、`services/idle.py`、`services/job.py` 和 `preprocess.py` 等高相关运行文件核对 SHA-256。在隔离 PostgreSQL 里安排相反的 ID 和截止顺序，分别观察待推理与待预处理的领取。现场使用只读事务获取 Alembic head、`pg_index.indisvalid`、`pg_index.indisready` 和不带 `ANALYZE` 的执行计划。区分 FIFO 功能、迁移图、索引存在性和关键查询采用的索引。[发布构建](https://github.com/world-sim-dev/athena-admin/actions/runs/47631418866) [原表 BATCH-M7-014 与 BATCH-M10-007](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e)
+
+## 2026-12-06 `result_unavailable` 的退款验收口径
+
+**Why:** 生成任务的执行成功和 Batch 可交付结果是两次判定。产物在刷清单前被删除会令清单行失败，但不会自动把原生成任务改成执行失败。退款验收以用户可交付结果和该行原扣费为准。
+
+**How to apply:** 准备一条已扣费且执行成功的隔离任务，使输出资产在首次刷清单时不可读取。核对清单行错误为 `result_unavailable`，再按 Task 的扣款与退款交易关联查账。2026-12-06 确认 Q15 要求按原扣款全额退回。当前实现的账务差异以原表备注和回归证据为准。[原表 BATCH-M4-011](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e)
