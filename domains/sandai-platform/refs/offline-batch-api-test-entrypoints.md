@@ -105,3 +105,12 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 
 - 拆单采样应先于提交启动。用只读事务，以同一个 orgId 和幂等键读取游标与 PENDING+PREPARING 计数，每次取一个已提交快照。记录采样时间、峰值和游标回退数，再对比终态清单的唯一行数与 Task 关联。采样可验证观测期间的水位，同版本的锁和素材处理单测用于补足间隔内不变量与阶段边界。[原表实测](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97)
 - 查询桶与创建桶独立。并发查单若自身限流，可按专用测试组织和确定的批次 ID 只读比对 create_time、finished_at 与创建回执时间，避免用稍晚的状态回包推断峰值。
+
+
+## 2026-12-06 部分成功与截止窗口收尾
+
+**Why:** 进度计数会先于清单发布。清单已经追加到全部行后，末次发布仍要核对文件和写备份，再更新 Batch 终态。对外的 `running` 可以短暂和 `progress.completed=total` 同时成立。
+
+**How to apply:** 用本地 MySQL、真实 OpenAPI 和 Dispatcher 组件，以及模拟的 Athena 回复和 OSS 搭建可控批次。复现 20 条中 5 条按时成功，其余覆盖未拆分、已拆未提交和已被 Athena 接单的状态。推进测试截止时间，逐阶段检查清单能解析且 `custom_id` 唯一，并逐条核对最终 5 个成功链接、15 个 `error.code=batch_expired` 和 `finished / expired`。另测权威 `completed_at` 与截止时刻的比较，包括回调晚到和相等的边界。实际退款需核对同一 Task 的原扣费和退款流水。[用例与实测备注](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e)
+
+- 有独立 Dispatcher 的环境逐一读出 OpenAPI、Platform 和 Dispatcher 的实际镜像。到期主动取消逻辑由 Dispatcher 的运行提交决定。等待 Athena 过期回调的代码变更见 [Zeus 过期对账修复](https://github.com/world-sim-dev/zeus/commit/a5de9e112d4b35b95175bed58885e34cf619cc0e)，按 [原表 BATCH-M8-006](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e) 的部署备注判断对应环境的可验收性。
