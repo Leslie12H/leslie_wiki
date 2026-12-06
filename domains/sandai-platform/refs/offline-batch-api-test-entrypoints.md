@@ -128,3 +128,11 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 - 模型保存检查配置结构与内部模型名字符串。环境注册表需单独用 Athena 模型详情回读。追溯最初写入者用中央 Admin 的 `audit.read` 查询 `model-config.create` 和 `model-config.update`，并按站点、模型 ID 与时间核对。中央审计保存操作人与修订等摘要，完整映射值应从当时配置快照或变更记录确认。[后台审计契约](https://github.com/world-sim-dev/zeus-admin/blob/main/docs/business-admin-api.md#审计故障和性能)
 
 - 2026-12-06 的单组织在线复测确认内部模型 `magi-2-idle` 也能承接普通在线任务。以 Athena 作业 `queue=normal` 且无 deadline、Zeus 公开模型名、视频实读和正常扣费作为证据。用临时组织集合和目标变体规则控制范围，测完删除成员及规则，以变更前后的相同 revision 验证恢复。[香港 Dev 在线复测备注](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M52%3AO52)
+
+## 2026-12-06 用小样本验证在线槽位和真实到期账务
+
+**Why:** 两条请求的最终状态都成功，无法判断在线和 Batch 是否共享并发槽。等待公开 Batch 的最短一小时窗口会拖慢本地回归，缩短共享环境截止时间会改变真实回调与补偿的时间边界。
+
+**How to apply:** 先回读专用组织的在线与 Batch 并发覆盖，临时各设为 1 并等待缓存生效。用已注册且没有闲时策略的 CPU 测试模型承接同批的一条素材任务，使它由 Athena 接单后保持待调度。用既有 GPU 模型完成同批的一条正常任务。按任务 ID 读取在线和 Batch 各自的 Redis 槽位集合，记录两边同一时刻的成员与计数。在线任务执行时提交一条小 Batch，确认公开接口仍受理，待能力释放后分别核对 Athena `normal` 和 `idle` 队列。撤销临时路由、成员和覆盖值，回读 revision 和原值。保留专用真实账务样本自然到期。[原表在线隔离、到期和退款](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e)
+
+- 需要即时回归时，在隔离 Athena/Postgres 中放置一个几秒后到期的合成 Job，用真实 Sweeper 捕获 `JOB_STATUS_UPDATED`。把原始 JSON 输入与 Dev 同版本的 Zeus 回调入口两次，以真实本地 MySQL/Redis 核对 `batch_expired`、原始扣款与等额退款唯一性。Java、MySQL 和测试连接统一使用 UTC，避免截止时间断言受本地时区影响。把隔离回放和自然到期结果分别记录。[Athena 发出的回调契约](https://github.com/world-sim-dev/zeus/blob/7367c38a4e2fd1e105d67305b9abb560a8f616d1/modules/infra/src/main/java/co/sandai/zeus/infra/infer/dto/JobStatusUpdated.java)
