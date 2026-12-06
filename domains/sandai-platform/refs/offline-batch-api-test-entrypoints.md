@@ -31,3 +31,13 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **Why:** 本机 Postman CLI 1.77.0 在模拟环境中会输出 `pm.sendRequest` 子请求的完整 URL。把拿签名和下载放在同一个 Postman 脚本时，终端日志会包含可用签名。
 
 **How to apply:** 从开放平台工作区 `docs/dev-batch-api-test-runbook-20261206.md` 进入。提交、同键重放、状态和权限走 `postman/collections/dev-batch-smoke/`。签名清单和视频回读走独立的 `postman/scripts/verify_dev_batch_manifest.py`，同一个 Batch ID 可继续查，输出只记录可用于对账的字段。执行时以实际 Dev 运行回执和账本为准。
+
+## 2026-12-06 Dev 实测的凭据与协议分层
+
+**Why:** 开放平台 Bearer Key、Athena 普通项目 `X-API-Key` 和 Athena Super Key 服务于不同鉴权边界。请求到底有没有修改状态，还需核对响应业务码和版本读回。
+
+**How to apply:** Batch 准入从当前 Zeus 版本的 [组织白名单实现](https://github.com/world-sim-dev/zeus/blob/4e25298b3dc705b986c3827abba29645a38c43c2/modules/domain/src/main/java/co/sandai/zeus/domain/platform/modelaccess/OpenApiModelAccessService.java#L75-L85) 回查。Dev 组织通过 Bearer 鉴权仍可能在创建时被白名单以 `403 permission_denied` 拒绝。模型授权、配额和 Batch 准入各自核对，控制台域名与后端环境下拉框也要分别核对。2026-12-06 Dev 后台已核对的组织与配额页面未提供这个 Redis 集合的写入口。
+
+- Athena 对同一类非法策略输入实测有两种回包：请求体 schema 拒绝为 HTTP 422，服务层拒绝可能为 HTTP 200 且业务 `status_code=422`。发布成功也可能是 HTTP 200、业务 `status_code=201`。以 `status/status_code/error`、`trace_id` 和版本回读共同判定。 [Athena 回包模型](https://github.com/world-sim-dev/athena-admin/blob/4a4550b9f96b7312e3e700d66348669318310616/ApiService/controllers/base.py)
+- 2026-12-06 用专用 Dev 项目 Key 实发 `POST /jobs/by-request/{id}/expire?group=...` 返回路由 404，同请求 ID 的查询返回业务 404。对应实际结果与调度前置条件见 [测试用例表](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M108%3AO109)。上线前在当前版本重跑精确请求，已结算 Job 的普通查单不替代未接单过期回执。
+- 按香港 ACK `default` 中 OpenAPI 与独立 Batch Dispatcher 各自镜像和就绪数冻结版本。2026-12-06 观察到滚动更新窗口两者使用不同版本。对照用例执行时间复核对应组件版本，部署就绪和完整 E2E 分别记录。
