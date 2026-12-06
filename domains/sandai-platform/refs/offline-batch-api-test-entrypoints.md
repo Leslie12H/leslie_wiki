@@ -162,3 +162,9 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **Why:** Zeus 的客户模型名、Athena 的注册模型、已发布 idle 策略和 Worker 心跳分别来自各自的记录。策略中的模型名可以用作注册表查询条件，接单和 Worker 证据仍需独立核对。
 
 **How to apply:** 通过 Athena 生产 Grafana 的 PostgreSQL 只读数据源按准确名称查 `public.models` 的 ID、name 和 broker。再查 `public.idle_queue_policy_releases` 最新版本并匹配策略的 model，沿 `telemetry.worker_live` 查近期在线且就绪心跳。该心跳视图只核对在线和就绪，是否订阅 idle 需另查带 `idle_enabled` 的运行时心跳或单条派发。用同一生产 `public.jobs` 的两个开放平台项目交叉核对实际 model 和 queue。 [任务看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks) · [Worker 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=1)
+
+## 2026-12-06 上海生产 Batch 受理前鉴权探测
+
+**Why:** 生产接口匿名 401 只能定位鉴权层。已发布版本在校验 Batch 组织准入后立即校验 `Idempotency-Key`，可用一次必定失败的请求验证路由和准入。
+
+**How to apply:** 使用同一组织的正式 API Key 请求 `POST /v2/batches`，multipart 只放非法窗口且无文件，头部使用含空格的无效 `Idempotency-Key`。在对应版本核对 `403 permission_denied` 和 `400 invalid_parameter` 的顺序以及没有批次 ID 或 Location 的证据。临时 Key 结束后停用。模型准入从目标模型后台独立读回，独立 Dispatcher 的工作负载就绪后再发可受理输入。 [对应入口实现](https://github.com/world-sim-dev/zeus/blob/7b3ae588246883b58fe09cdc013ca81b29dd04c6/modules/openapi/src/main/java/co/sandai/zeus/openapi/v2/batches/BatchController.java#L60-L87)
