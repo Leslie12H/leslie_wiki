@@ -123,3 +123,6 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **Why:** Dev 余额不足会在创建前返回 `insufficient_credits`。组织有模型准入、公开创建返回 202 后，配置中的 Athena 模型不存在仍可能导致派发阶段失败。失败状态与退款正常也不能代表在线视频生成正常。
 
 **How to apply:** 用专用 Dev 组织先核对余额及对外模型的当前变体映射，按已授权的限时测试赠额完成一个真实短任务。沿公开 Trace、Task、Zeus 提交阶段日志、Athena 模型和作业、同组织的 OUT 与退款 IN 流水核对。没有 Athena 接单时要注明公开成功、派发失败、退款和在线/Batch 饱和隔离各自的验证边界。[飞书用例 BATCH-M3-009](https://j0yswlgboxz.feishu.cn/sheets/A8QLsysWPhpjngtQZCyco296n97?sheet=4cda9e&range=M52%3AO52)
+
+- 处理默认模型失效时，分别核对默认 `athenaModel`、模型准入和 variant 的 `optionRules.athenaModel`。只有命中覆盖规则的组织才会换目标。把最早配置快照、临时覆盖回读和撤销后的 revision 串起来，并用历史成功 Task 的真实模型检查默认路由是否曾实测。2026-12-06 的香港 Dev 默认映射在首个可用快照即指向 Athena Dev 未注册的目标，临时路由移除后恢复相同 revision。[运行时解析](https://github.com/world-sim-dev/zeus/blob/7f9f620fcf01f87487aa238031069e8462116199/modules/domain/src/main/java/co/sandai/zeus/domain/modelconfig/ModelConfigService.java#L65-L78) [香港 Dev 模型配置](https://zeus-admin-dev.sandaii.cn/platform/models/8)
+- 模型保存检查配置结构与内部模型名字符串。环境注册表需单独用 Athena 模型详情回读。追溯最初写入者用中央 Admin 的 `audit.read` 查询 `model-config.create` 和 `model-config.update`，并按站点、模型 ID 与时间核对。中央审计保存操作人与修订等摘要，完整映射值应从当时配置快照或变更记录确认。[后台审计契约](https://github.com/world-sim-dev/zeus-admin/blob/main/docs/business-admin-api.md#审计故障和性能)
