@@ -1,3 +1,5 @@
+- 2026-12-06：[开放平台闲时队列完成量](domains/sandai-platform/refs/openapi-idle-queue-hourly-completions.md) — 双区每小时完成图、Athena 队列与 Zeus 公开终态口径和策略回查。
+
 - 2026-12-06：[Higgsfield 盘中告警 Job 达到重试上限](domains/sandai-platform/refs/higgsfield-sla-history.md#盘中告警-job-达到重试上限) — 按同一轮次对齐 SLA 计算、通知状态与 Pod 日志，含飞书 10014 和独立定时任务的暂停回读。
 
 - 2026-12-06：[开放平台上海和美国生产只读回归](domains/sandai-platform/refs/production-readonly-regression.md) — 复用历史测试任务和素材，核对双区鉴权与生产 Ark 兼容入口。
