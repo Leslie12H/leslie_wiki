@@ -1,5 +1,7 @@
 - 2026-12-07：[闲时任务混入在线 E2E 的尾延迟](domains/sandai-platform/pitfalls/openapi-idle-mixed-e2e-percentile.md) — 回放 06 的混合 P95、在线直方图与 Athena 队列状态，区分放行等待和执行异常。
 
+- 2026-12-07：[Athena 输入文本审核汇总原因与 Green 原始标签](domains/sandai-platform/pitfalls/athena-text-moderation-multi-label.md) — 按文本切片、DataId 和哈希核对多标签回执及触发词语境。
+
 - 2026-12-07：[Worker SLS 的补传、计数和扫描完整性](domains/sandai-platform/pitfalls/athena-worker-sls-timestamp-replay.md) — 用三个时间戳、逐角色对照和同窗 Scan 回读核对 JKE 与其他执行组，定位受影响的看板和告警。
 
 - 2026-12-07：[Susu 初始化校验也会触发 ACK 告警](domains/sandai-platform/refs/higgsfield-sla-history.md#susu-初始化校验也会触发-ack-告警) — 从 Job owner 定位独立初始化任务和日报自动启用的边界。
