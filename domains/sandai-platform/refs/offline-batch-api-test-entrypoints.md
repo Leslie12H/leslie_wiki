@@ -186,3 +186,9 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **How to apply:** 按上海发布回执核对 OpenAPI 和 Batch Dispatcher 的运行镜像。用同一组织、同一文件和原幂等键重试，核对 `202`、`totalCount` 与 `Location`。把这个批次的唯一截止时间与 Athena 生产项目、实际模型、`queue=idle` 一起匹配，计数按首个 Job 的索引界限查询。不要用全站最新 N 条截取整批数量。按原 Job ID 核对预处理、推理排队、`started_at`、Worker 会话和结果行。 [生产发布](https://github.com/world-sim-dev/zeus/actions/runs/47671787523) · [Athena 作业看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks)
 
 - 本次批次 `878337682030213` 返回 202（请求 ID `1c437b1f2b71446e84bf5a40cd881ade`）。现场记录了余额不足暂停后的同批续派，以及 Athena 5,000 条接单、两条进推理队列、零开跑与 `200` 空 NDJSON 的观察点。按头两条 Athena Job `10461496`、`10461497` 回查 Worker 领取。截止北京时间 2026-12-10 00:25:15.174。当前结果以同批查询为准。
+
+## 2026-12-07 闲时窗口关闭与批次到期
+
+**Why:** 上海生产策略 v2 的 `magi-2-idle` 每天北京时间 00:00–10:20 放行。批次 `878337682030213` 自己的截止时间是 2026-12-10 00:25:15.174。策略窗口按左闭右开判定。任务可在窗口内被 Athena 派发并在窗口外被 Worker 领取或开始运行。批次的 pending 和 running 任务满足 `deadline <= now` 时才进入过期扫描，并走 Athena 正常终态回调。Zeus 将过期行写为 `failed`、`error.code=batch_expired`。 [窗口判定](https://github.com/world-sim-dev/athena-admin/blob/751aa771b6c375312bc575c053ad4872623c2bbb/ApiService/models/idle_policy.py#L63-L69) · [过期扫描](https://github.com/world-sim-dev/athena-admin/blob/751aa771b6c375312bc575c053ad4872623c2bbb/ApiService/services/idle.py#L445-L485) · [Zeus 补查及结算](https://github.com/world-sim-dev/zeus/blob/e3500527/docs/openapi-v2-batches.md#L29-L34)
+
+**How to apply:** 同时回读已发布策略版本及每个 Job 的 `deadline`。围绕窗口右端统计 `state._inference_queued_at`、`started_at` 和 `expired`，再从 Zeus 原批次读回累计成功和失败。2026-12-07 最后一次派发为 10:19:58.623，最后一次开跑为 10:20:14.078。10:21:27 时该批所有已派发推理的 1,384 条均成功，窗口右端之后的新派发和过期均为 0。10:21:34 的 Zeus 仍为 `RUNNING/DRAINING`，报成功 1,384、失败 0，未结算 3,616。终态下载前，需要等 Zeus 的清单备份及批次终态完成。 [Athena 作业看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks)
