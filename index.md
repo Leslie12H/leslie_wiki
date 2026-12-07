@@ -1,3 +1,5 @@
+- 2026-12-07：[Susu 初始化校验也会触发 ACK 告警](domains/sandai-platform/refs/higgsfield-sla-history.md#susu-初始化校验也会触发-ack-告警) — 从 Job owner 定位独立初始化任务和日报自动启用的边界。
+
 - 2026-12-07：[双区 Batch Dispatcher 就绪与采集覆盖](domains/sandai-platform/pitfalls/openapi-batch-dispatcher-telemetry-coverage.md) — 用两区 Pod 标签、Prometheus 目标和 SLS 配置判断采集空白范围。 附 I-4 的旧告警回放及排除闲时后的上线验收。
 
 - 2026-12-06：[Athena 前处理滚动发布时的素材租约冲突](domains/sandai-platform/pitfalls/athena-reference-lease-rollout-errors.md) — 用异常类型、Pod 批次和重试处理解释控制面回滚日志。

@@ -2,7 +2,7 @@
 name: sandai-higgsfield-sla-history
 type: reference
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [sandai-platform, openapi, higgsfield, sla, athena, sls]
 links: [openapi-organization-task-volume, inference-concurrency-dashboard-entrypoints, sandai-openapi-task-params-volume]
 ---
@@ -136,6 +136,12 @@ links: [openapi-organization-task-volume, inference-concurrency-dashboard-entryp
 当日 17:40 和 17:45 的失败 Pod 均收到飞书 HTTP 200、业务码 `10014` 并退出。17:45 的 Job 在退出前输出五项 SLA 均为 `clear`。通用错误码定义为 `app unauthorized`，应由应用管理员核对 Susu 的应用状态和授权。容器日志省略了具体飞书 API 路径，未核实拒绝发生的端点，也未核实应用是否禁用。[飞书通用错误码](https://open.feishu.cn/document/server-docs/api-call-guide/generic-error-code)
 
 同日按授权暂停了 `higgs-sla-breach-alert`，ACK 列表回读 `suspend=True`、活跃 Job 为 0。复查时从[美西 ACK 集群列表](https://cs.console.aliyun.com/#/next/clusters?region=us-west-1)进入 `sandai-us-prod` 的「工作负载 → 定时任务」，按 Job 的 owner 核对调度，再经「任务列表 → 日志」回读失败容器。在[专用汇总库](https://sls.console.aliyun.com/lognext/project/k8s-log-c7c0ede6c71484f8da34a8299954c50cd9/logsearch/higgs-sla-board-observations?slsRegion=us-west-1)按轮次对齐计算结果和状态。再次启用前，分别核验应用身份、目标群成员状态和隔离测试消息的读权限。日报归档、日报投递及今日累计各有独立定时任务。
+
+### Susu 初始化校验也会触发 ACK 告警
+
+2026-12-07 北京时间 10:02，ACK 报告 `higgs-sla-susu-enrollment-29943480` 达到重试上限，失败 Pod 同样返回飞书业务码 `10014`。这个 CronJob 每五分钟独立校验 Susu，验证成功后会启用 10:00 的日报投递任务并暂停自身。暂停盘中告警后，初始化校验仍可能产生同类告警。调度及状态转换在 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/ack_notification_schedule.py` 和 `ack_send.py`。
+
+当日按授权暂停了 `higgs-sla-susu-enrollment`。ACK 回读 `suspend=True`、活跃 Job 为 0。排查此类告警时，以事件的 `object_name` 和对应 owner 确认要暂停的任务，从定时任务列表同时核对初始化、盘中告警和日报投递的暂停状态。初始化暂停期间，日报投递的自动启用也暂停。日报归档和今日累计由独立调度负责。[美西 ACK 集群列表](https://cs.console.aliyun.com/#/next/clusters?region=us-west-1)
 
 ### 共享池心跳面板从指标迁移到明细库
 
