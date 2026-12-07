@@ -19,3 +19,9 @@ links: [sandai-inference-worker-restart-alert, athena-worker-sls-timestamp-repla
 - JKE 的事件新鲜度分正文时间、索引时间、SLS 接收时间验证。相关查询和 Scan 完整性核对见 [Worker SLS 回放](../pitfalls/athena-worker-sls-timestamp-replay.md)。发现版本字段用于项目归档，实际执行部署和故障归因在缺陷描述中记录。
 
 2026-12-07 登记入口见 [Worker 重启丢任务](https://project.feishu.cn/magi-war-room/issue/detail/7200556078)、[Worker 启动失败](https://project.feishu.cn/magi-war-room/issue/detail/7200626603)、[JKE 日志量与入库延迟](https://project.feishu.cn/magi-war-room/issue/detail/7200038132)。逐任务 ID、窗口和截图集中在对应工作项。
+
+## 缺陷创建后无法选择经办人
+
+2026-12-07 核对三条缺陷的详情页，均在 OPEN、经办人为空，当前报告人账号中的人员控件为禁用，OPEN 操作提示无操作权限。角色设置允许空间成员编辑经办人，这条基础权限需要与实际详情控件和流转权限分别核实。
+
+[通用缺陷流程](https://project.feishu.cn/magi-war-room/setting/workObject/issue?currentTemplate=11327541&menuTab=flowManagement) 的 OPEN 仅授权经办人流转，OPEN 到 IN PROGRESS 的表单又要求填写经办人。新建页的经办人控件可打开选人器。若已有缺陷未分配且当前账号无法流转，先由有授权的人员处理首次分配，或由管理员核对 OPEN 的首次分配授权。设置变更后以原有实例回读为准。
