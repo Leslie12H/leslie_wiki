@@ -1,3 +1,5 @@
+- 2026-12-07：[Worker SLS 的补传、计数和扫描完整性](domains/sandai-platform/pitfalls/athena-worker-sls-timestamp-replay.md) — 用三个时间戳、逐角色对照和同窗 Scan 回读核对 JKE 与其他执行组，定位受影响的看板和告警。
+
 - 2026-12-07：[Susu 初始化校验也会触发 ACK 告警](domains/sandai-platform/refs/higgsfield-sla-history.md#susu-初始化校验也会触发-ack-告警) — 从 Job owner 定位独立初始化任务和日报自动启用的边界。
 
 - 2026-12-07：[双区 Batch Dispatcher 就绪与采集覆盖](domains/sandai-platform/pitfalls/openapi-batch-dispatcher-telemetry-coverage.md) — 用两区 Pod 标签、Prometheus 目标和 SLS 配置判断采集空白范围。 附 I-4 的旧告警回放及排除闲时后的上线验收。
