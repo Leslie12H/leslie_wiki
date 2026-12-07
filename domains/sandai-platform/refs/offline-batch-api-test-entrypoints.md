@@ -206,3 +206,9 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 ### 2026-12-07 香港 Dev PUBLIC 正向受理
 
 香港 Dev 的 ConfigMap 与运行中的 OpenAPI 主容器 `/app/config/openapi.properties` 都已读回 `zeus.openapi.batch.access-policy=PUBLIC`，容器对应环境覆盖项为空。当前镜像与 PR head `bfba5f4` 发布摘要一致。本次沿用现场已有配置。已认证 Dev 测试组织先用非法幂等键验证进入参数校验并得到 400，再提交 1 条当前规格的 Batch，18:25 北京时间得到 HTTP 202，Batch ID `878603247936453`，详情和结果清单均回读 HTTP 200。清单最终为 1 行失败，报 `permission_denied`，明确指向 `magi-2-fake` 的模型访问权限。此前旧样例的 `parts[].type=prompt` 及该组合的 `720p` 分别被行校验拒绝。可复验参数为 `type=text`、4 秒、16:9、1080p。四把本次测试临时 Key 均已停用并回读。管理后台名单查询返回 401，验收证据来自运行配置、准入实现和实际受理。 [Dev 发布回执](https://github.com/world-sim-dev/zeus/actions/runs/47793082023/job/146540356306) · [Batch 受理契约](https://github.com/world-sim-dev/zeus/blob/bfba5f4832583a27381e16e1626f217c19f3eb6c/docs/openapi-v2-batches.md)
+
+### 2026-12-07 双 Staging PUBLIC 部署与控制台入口
+
+**Why:** PR #569 的海外、国内 Staging 分别发布 OpenAPI 与 Batch Dispatcher。必须同时核对创建入口的访问策略和独立派发工作负载。旧控制台地址仍响应 API 请求，但 UI 显示已退役，直接打开 API 域名无法完成登录。
+
+**How to apply:** 在 ACK 的香港集群 `default` 命名空间查两套 OpenAPI Deployment 的实际 Pod 镜像，再回读各自 ConfigMap。海外于 2026-12-07 的检查还在 Ready Pod 中只读确认 `/app/config/openapi.properties` 的 `zeus.openapi.batch.access-policy=PUBLIC`。国内本次证据到 Ready Pod 版本与 ConfigMap。按两份发布回执核对 OpenAPI、Dispatcher，以及本次共用的 PR head `bfba5f4`。重新验证时从 [环境映射](https://github.com/world-sim-dev/sandai-website/blob/main/packages/site-config/src/index.ts) 区分前端登录地址、带 Cookie Session 的控制台 API 和 Bearer OpenAPI，使用当前目标环境的测试组织。 [OpenAPI Staging 发布](https://github.com/world-sim-dev/zeus/actions/runs/47807321519) · [Batch Dispatcher Staging 发布](https://github.com/world-sim-dev/zeus/actions/runs/47810794819) · [海外 Staging 登录入口](https://platform-global-staging.sandaii.cn/app/login/)
