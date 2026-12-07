@@ -4073,3 +4073,4 @@
 - 2026-12-07：补录 Batch PUBLIC 开关、PR 分支部署和无生成准入验证的查证方法。
 - 2026-12-07：补录香港 Dev PUBLIC 容器挂载、Batch 202 实测与行级模型权限边界。
 - 2026-12-07 ingest：补录双 Staging Batch PUBLIC 发布与 ConfigMap 检查、海外运行容器回读，以及旧控制台 UI 退役后的独立登录入口。
+- 2026-12-07 ingest：补录国内 Staging 的 PUBLIC 容器回读、指定组织 Batch 202/200、回查状态与临时 Key 停用。
