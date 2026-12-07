@@ -194,3 +194,11 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **How to apply:** 同时回读已发布策略版本及每个 Job 的 `deadline`。围绕窗口右端统计 `state._inference_queued_at`、`started_at` 和 `expired`，再从 Zeus 原批次读回累计成功和失败。2026-12-07 最后一次派发为 10:19:58.623，最后一次开跑为 10:20:14.078。10:21:27 时该批所有已派发推理的 1,384 条均成功，窗口右端之后的新派发和过期均为 0。10:21:34 的 Zeus 仍为 `RUNNING/DRAINING`，报成功 1,384、失败 0，未结算 3,616。终态下载前，需要等 Zeus 的清单备份及批次终态完成。 [Athena 作业看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks)
 
 - 同日 v3 在北京时间 10:52:44.695 发布，放行窗口改为 11:30–18:00，在途上限为 2。原批次跨版本首个新派发在 11:30:00.915，首个开跑在 11:30:10.538。10:20–11:30 实际新增派发为 0。按同批作业切半小时，12:00–12:30 派发 78 条、开跑 76 条、成功 76 条，12:30–13:00 派发 76 条、开跑 78 条、成功 78 条。折线有数时，使用策略版本的发布时间和事件发生时间对齐确认窗口是否有重新开放，再分派发、开跑、成功核对面板口径。
+
+## 2026-12-07 Batch PUBLIC 配置和运行验收
+
+**Why:** Zeus PR #569 给离线 Batch 创建入口增加 `zeus.openapi.batch.access-policy`。默认 `WHITELIST` 依次核对组织与已验证 owner 邮箱域名，显式 `PUBLIC` 时准入服务不查这两份名单。Bearer 鉴权、按组织归属查批次、逐行模型权限和配额各自验收。已部署 PR 分支镜像和配置已切换是独立条件。 [PR #569](https://github.com/world-sim-dev/zeus/pull/569) · [配置契约](https://github.com/world-sim-dev/zeus/blob/bfba5f4832583a27381e16e1626f217c19f3eb6c/docs/openapi-v2-batches.md#启用与验证)
+
+**How to apply:** 先把 GitHub 发布回执中的镜像摘要与目标区域 OpenAPI Ready Pod 对上。在 ACK 对只读挂载的 `openapi.properties` 只回读该策略属性并核对配置更新后的滚动状态。优先用已确认在两份名单之外的授权测试组织执行鉴权后的创建准入负例。当前 Controller 在 Batch 白名单后检查幂等键格式，在限流、文件和批次持久化前拒绝非法键，因此可用该错误边界确认是否通过准入。按返回业务码核对原先的 403 与通过准入后的 400，避免提交生成任务。普通 GET 无 Key 的 401 只证明鉴权。 [创建入口](https://github.com/world-sim-dev/zeus/blob/bfba5f4832583a27381e16e1626f217c19f3eb6c/modules/openapi/src/main/java/co/sandai/zeus/openapi/v2/batches/BatchController.java#L90-L102)
+
+2026-12-07 香港 Dev 发布日志确认 PR head 镜像就绪；ACK 登录到期，策略值未回读。国内、美西 OpenAPI 当时各 4 个 Ready Pod，实际镜像摘要与上一次双区部署的 `e3500527` 匹配。PR 源码的本地隔离定向测试 15/15，通过配置绑定、白名单和模型权限相关测试。Dev 现有 Postman 无 Key 用例返回 401。后续发布状态从同一入口重查。 [Dev 发布](https://github.com/world-sim-dev/zeus/actions/runs/47793082023/job/146540356306) · [双区生产发布](https://github.com/world-sim-dev/zeus/actions/runs/47671787523)
