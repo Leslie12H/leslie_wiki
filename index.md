@@ -1,4 +1,4 @@
-- 2026-12-07：[Magi War Room 推理缺陷登记与证据回查](domains/sandai-platform/refs/feishu-project-inference-defect-triage.md) — 缺陷导航启用、I-5 逐 Job 终态核对、I-6/I-8 节点证据及 JKE SLS 回查入口。 附 OPEN 状态下的经办人分配限制。
+- 2026-12-07：[Magi War Room 推理缺陷登记与证据回查](domains/sandai-platform/refs/feishu-project-inference-defect-triage.md) — 缺陷导航启用、I-5 逐 Job 终态核对、I-6/I-8 节点证据及 JKE SLS 回查入口。 附 OPEN 状态下的分配限制、指定用户组授权和空间成员回读。
 
 - 2026-12-07：[闲时任务混入在线 E2E 的尾延迟](domains/sandai-platform/pitfalls/openapi-idle-mixed-e2e-percentile.md) — 回放 06 的混合 P95、在线直方图与 Athena 队列状态，区分放行等待和执行异常。 附 06、08 与 Inference 业务和技术看板发布及双区回放。
 
