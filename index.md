@@ -1,4 +1,4 @@
-- 2026-12-07：[Batch PUBLIC 配置和运行验收](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-07-batch-public-配置和运行验收) — 对齐 PR 分支发布、Pod 镜像摘要、滚动后有效配置与普通组织的无生成准入验证。
+- 2026-12-07：[Batch PUBLIC 配置和运行验收](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-07-batch-public-配置和运行验收) — 对齐 PR 分支发布、Pod 镜像摘要、滚动后有效配置与普通组织的无生成准入验证。 附 Dev PUBLIC 的运行时配置、实际 202 和模型权限回读。
 
 - 2026-12-07：[Magi War Room 推理缺陷登记与证据回查](domains/sandai-platform/refs/feishu-project-inference-defect-triage.md) — 缺陷导航启用、I-5 逐 Job 终态核对、I-6/I-8 节点证据及 JKE SLS 回查入口。 附 OPEN 状态下的分配限制、指定用户组授权和空间成员回读。
 
