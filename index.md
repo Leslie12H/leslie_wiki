@@ -1,3 +1,5 @@
+- 2026-12-08：[Playground 自动时长需要消费目录的特殊值](domains/sandai-platform/pitfalls/playground-adaptive-duration-schema.md) — 用目录与页面对照检查自动选项和冻结提示。
+- 2026-12-08：[Dev fake 审核抽样与自适应规格验收](domains/sandai-platform/pitfalls/content-review-unavailable.md#2026-12-08-dev-fake-审核抽样与自适应规格验收) — 从选档、Dev 测试片与阿里云回执分别确认审核拒绝和规格。
 - 2026-12-08：[Dev 自动画幅输出审核在旧 Worker 校验失败](domains/sandai-platform/pitfalls/content-review-unavailable.md#2026-12-08-旧后处理-worker-校验-auto-失败) — 用选档、审核账本和后处理 Pod 原始堆栈定位版本不一致。
 
 - 2026-12-08：[开放平台飞书需求测试归档入口](domains/sandai-platform/refs/feishu-demand-test-archive.md) — 从迭代索引进入独立验收页、用例与遗留问题。 含每周归档规范、Project 上线单及线上问题回查入口。

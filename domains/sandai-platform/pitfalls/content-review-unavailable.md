@@ -39,3 +39,9 @@ Zeus 对外提示和失败码沿 [AthenaModerationProjection](https://github.com
 **Why:** Dev 自动画幅用例全部通过 Stage 1 选档，输出审核在发起供应商请求前失败。后续 auto_v3 发布覆盖 ApiService 和 PreprocessWorker，后处理 Worker 仍在旧版。后处理读取原始 `job.options` 时，旧校验器将 `aspectRatio="auto"` 按冒号拆为两个值，抛出 `ValidationError`，并以 `internal_ValidationError` 归为公开的 `service_unavailable`。固定画幅的时长自动对照可以通过。
 
 **How to apply:** 按 Job ID 结合输出审核账本和 Dev 后处理 Pod 日志查 `moderation execution failed`。账本只有输入审核条目、没有 `final_video`，且伴随 `polls=0` 时，优先查审核任务初始化与参数反序列化。分别检查 ApiService、PreprocessWorker 和 PostprocessWorker 的实际镜像，确认各自兼容任务保存的参数。用 Dev SLS 的 `reference spec resolved` 单独核对规格。原始堆栈与配对数据见工作区 `.local/pr554-pr912-dev-20261208-specs/moderation-rca/`。[旧 Options 校验器](https://github.com/world-sim-dev/athena-admin/blob/83a6be9bb9cb93667b072d1d101eb291652de437/ApiService/models/job.py#L148-L155) · [后续 Dev 发布范围](https://github.com/world-sim-dev/athena-admin/actions/runs/48036773042)
+
+## 2026-12-08 Dev fake 审核抽样与自适应规格验收
+
+**Why:** 修复版 PostprocessWorker 已运行后，部分 Dev fake 双自动任务进入阿里云输出审核并返回 `content_policy_violation`。Dev fake 有确定性的 Job ID 抽样逻辑。命中的 Job 会选择 `athena-dev-review.mp4` 作为送审产物。A01、A02 的 Athena 选档均为 6 秒、16:9。两条阿里云回执均记录画面高风险、`pornographic_adultContent_1002_lib` 命中 3 帧、语音无风险。冻结以 `MODERATION_OUTPUT_REJECT` 释放。此前旧 Worker 的 `service_unavailable` 来自参数反序列化，应依照各自审核账本确认。
+
+**How to apply:** 先在当前 ACK Pod 核对运行镜像。用 Stage 1 日志验证规格，按 Athena Job ID 回查 fake 抽样条件和输出审核 `final_video`，再按供应商 TaskId 核对对应回执。对规格成功路径用同样参数追加正常交付对照，并保留原拒绝单作退款证据。真实尺寸、实测时长与选档字段要分别核对。逐项 Dev 记录在 API 开放平台工作区 `.local/magi-artifact-dev-20261208/`。[后处理修复发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48051393880) · [Dev 抽样条件](https://github.com/world-sim-dev/athena-admin/blob/9c2a918b4d538539de421babb8bd4827fa2946ee/ApiService/services/job.py#L732-L742) · [测试片选择](https://github.com/world-sim-dev/athena-admin/blob/9c2a918b4d538539de421babb8bd4827fa2946ee/ApiExternal/providers/fake/__init__.py#L79-L83)
