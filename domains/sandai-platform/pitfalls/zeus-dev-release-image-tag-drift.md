@@ -14,3 +14,9 @@ links: [sandai-api-platform-development-entrypoints]
 **How to apply**　先在发布 job 的 `updating` 和 `ready` 事件取目标服务、镜像 tag 和 digest，再回读实际 Pod，按镜像 tag 查对应 Controller。GitHub Actions 的 `headSha` 标识工作流运行的提交，手动发布指定的镜像 tag 决定容器内的代码。同环境的 API、OpenAPI 和 Dispatcher 也可能运行不同版本，按验收入口核对对应服务。发布回执、实际 Pod、接口实测和本地回归各自保留证据。
 
 方舟规格回归使用同组织 API Key 调用 `GET /compatible/ark/api/v3/contents/generations/tasks/{id}`，选择已成功且成片短边与请求档位不同的任务，断言 `resolution` 等于请求档位。fake 历史任务可验证详情回包，从历史创建记录或请求回执确认原始参数。需要核对真实画幅和成片像素时，另取真实模型产物检查视频流。
+
+## 2026-12-08 重部署后回查同一批任务
+
+Dev OpenAPI 在北京时间 15:11 就绪。按 [Magi Dev 重部署](https://github.com/world-sim-dev/zeus/actions/runs/48007926540) 与 ACK 实际 Pod 镜像摘要确认，镜像源码包含 #570 的方舟改动和 #571 的 Batch 改动。15:14 用同组织临时 Key 读回同样的三条历史 fake 任务，创建时均请求 `1080p`，画幅为 `1:1`、`21:9` 和 `16:9`。三条详情均从 `480p` 改为 `1080p`，均为 HTTP 200 和 `succeeded`，都带视频地址，各自的 `duration` 保持一致。无 Key 查询仍返回 401。临时 Key 已禁用。
+
+复验按原 Task ID 对照 `resolution`、终态与视频地址，无需重新生成。该证据覆盖保存了请求档位的历史任务。旧数据缺少档位时的回退分支从 [#570 的 Controller 回归](https://github.com/world-sim-dev/zeus/pull/570/files) 回查。

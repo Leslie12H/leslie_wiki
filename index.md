@@ -2,7 +2,7 @@
 
 - 2026-12-08：[Batch 大体积内联 Base64 的 EOF 回归](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-08-大体积内联-base64-的-eof-回归) — 用跨块真格式素材和字段负例验证派发解析，再按模型权限与 Task 回执判断覆盖范围。
 
-- 2026-12-08：[Zeus Dev 验收从实际镜像标签追到源码](domains/sandai-platform/pitfalls/zeus-dev-release-image-tag-drift.md) — 对照工作流提交、手动镜像标签和 Pod 回读，以历史任务验证方舟分辨率回包。
+- 2026-12-08：[Zeus Dev 验收从实际镜像标签追到源码](domains/sandai-platform/pitfalls/zeus-dev-release-image-tag-drift.md) — 对照工作流提交、手动镜像标签和 Pod 回读，以同一批历史任务验证重部署前后的方舟分辨率回包。
 
 - 2026-12-08：[上传与生成引用的素材下限](domains/sandai-platform/refs/generation-input-limits-and-options.md#2026-12-08-上传与生成引用的素材下限) — 核对空文件、上传图片尺寸、音视频时长与组织模型覆盖的入口。
 
