@@ -9,7 +9,7 @@ links: [offline-batch-api-test-entrypoints, sandai-api-platform-development-entr
 
 # Batch 创建 429 与未结束批次上限
 
-**Why**　2026-12-08 上海生产的 `POST /v2/batches` 从北京时间 22:57:59 到 23:17:00 共出现 20 次上游 429，约每分钟一次。入口来源与目标组织 9 个批次的成功查询一致。只读回溯 `batch_job.create_time` 与 `finished_at`，确认首次和末次拒绝时该组织都已有 10 个运行批次，组织没有覆盖值，命中生产表现与代码默认上限一致。Zeus 把创建请求频控和运行批次上限映射到同一个 `429 rate_limit_exceeded`，单看响应无法区分。
+**Why**　2026-12-08 上海生产的 `POST /v2/batches` 同一调用来源在北京时间 21:05:39–21:53:41 收到 9 次 202，随后在 22:09:41–23:17:00 收到 34 次上游 429，期间该来源没有新的创建成功。该来源也成功查询了目标组织的 9 个批次。只读回溯 `batch_job.create_time` 与 `finished_at`，确认首次和末次拒绝时该组织都已有 10 个运行批次，组织没有覆盖值，命中生产表现与代码默认上限一致。Zeus 把创建请求频控和运行批次上限映射到同一个 `429 rate_limit_exceeded`，单看响应无法区分。
 
 **How to apply**　用已知 Task ID 在上海 Zeus 定位组织，再按同一区域查询组织 Batch 配额及历史窗口内仍运行的批次。对照 ALB 方法、路径、上游状态及同一调用来源的已知 Batch 查询，不用同站点稍后的 202 判断该组织已恢复。用 `batch_job_item.task_id` 关联 Athena `jobs.request_id`，核对实际模型、队列、开跑与结算；按事故时间读取已经发布的 `idle_queue_policy_releases`，窗口以实际模型为准。2026-12-08 该组织 43 条子任务均在 `test-magi-2-latest-prod` 的 `idle` 队列等待，当时处于该模型的放行窗口之外。完成窗口决定截止时间，批次结束后才释放活跃批次配额。
 
