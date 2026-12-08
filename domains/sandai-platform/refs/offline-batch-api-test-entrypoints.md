@@ -2,7 +2,7 @@
 name: offline-batch-api-test-entrypoints
 type: reference
 created: 2026-12-06
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [sandai, zeus, openapi, athena, batch, testing]
 links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-tiers, v2-creation-preparation-timeout]
 ---
@@ -214,3 +214,11 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **How to apply:** 在 ACK 的香港集群 `default` 命名空间查两套 OpenAPI Deployment 的实际 Pod 镜像，再回读各自 ConfigMap。海外于 2026-12-07 的检查还在 Ready Pod 中只读确认 `/app/config/openapi.properties` 的 `zeus.openapi.batch.access-policy=PUBLIC`。国内后续也在 Ready Pod 回读到相同值，对应环境变量未设置。按两份发布回执核对 OpenAPI、Dispatcher，以及本次共用的 PR head `bfba5f4`。重新验证时从 [环境映射](https://github.com/world-sim-dev/sandai-website/blob/main/packages/site-config/src/index.ts) 区分前端登录地址、带 Cookie Session 的控制台 API 和 Bearer OpenAPI，使用当前目标环境的测试组织。 [OpenAPI Staging 发布](https://github.com/world-sim-dev/zeus/actions/runs/47807321519) · [Batch Dispatcher Staging 发布](https://github.com/world-sim-dev/zeus/actions/runs/47810794819) · [海外 Staging 登录入口](https://platform-global-staging.sandaii.cn/app/login/)
 
 同日国内 Staging 在组织 `866561660757189` 的认证会话中确认 `magi-2-fake` 已列出。创建准入探针以无效幂等键收到 `400 invalid_parameter`，随后提交 1 条文生视频测试行并收到 HTTP 202，Batch ID `878629849126789`，创建 Trace ID `94e560216e5e04e5a943fce67301eb16`。同组织查询 HTTP 200，20:16 北京时间仍为 `running`，1 行运行中。创建和查询使用的两把临时 Key 均已停用并回读。这次沿用 `PUBLIC`，没有添加名单条目。要核对旧名单中是否已有该组织或负责人域名，需另行回查旧名单快照或对应后台。
+
+## 2026-12-08 大体积内联 Base64 的 EOF 回归
+
+**Why**　[Zeus #571](https://github.com/world-sim-dev/zeus/pull/571) 记录两条美西大体积内联 Base64 批次行在 `BatchFeeder` 的 `inspect` 阶段因 Moshi 1.15.2 的 `JsonValueSource.discard` 抛出 `EOFException`，被当作 I/O 故障重新排队，最终耗完整个窗口。修复主动消费当前媒体值，保持流式输入。隔离对照中去掉该消耗后，跨 8 KiB、多媒体与跨 2 MiB 的三个新增回归均因 EOF 失败，恢复改动后通过。
+
+**How to apply**　用真实格式的合成图片，生成与故障单行相近大小的内联 data URI。把文本与 `duration` 放在素材字段之后，提交一条合法行和一条 `duration=0` 的对照行。核对实际 Batch Dispatcher 的镜像，按 `custom_id` 回读终态和结果清单。行级参数错误证明扫描已读过大字段，模型权限拒绝证明已进入下一层。素材导入和 Athena 接单要用已开通模型的测试组织，再核对 `task_id` 与 Job 回执。
+
+2026-12-08 香港 Dev 用两条约 4.56 MB 的合成行实测。批次 `878901707687557` 创建 `202`，首次查状态约 3 秒后两条已终态，清单 `200`。非法时长报 `invalid_parameter`，合法输入进入模型权限检查并报 `permission_denied`。临时 Key 已禁用。镜像和部署以 [Magi Dev 发布回执](https://github.com/world-sim-dev/zeus/actions/runs/48001414826/job/147257515977) 及实际 Batch Dispatcher Pod 为准。
