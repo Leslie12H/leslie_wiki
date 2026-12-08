@@ -2,7 +2,7 @@
 name: sandai-magi-adaptive-pe-validation
 type: reference
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-08
 tags: [sandai-platform, magi, athena, prompt-enhancement, adaptive, testing]
 links: [sandai-api-platform-development-entrypoints, athena-reference-pe-empty-output]
 ---
@@ -13,7 +13,7 @@ links: [sandai-api-platform-development-entrypoints, athena-reference-pe-empty-o
 
 **How to apply:**
 
-1. 从 [Zeus PR #554](https://github.com/world-sim-dev/zeus/pull/554) 读取 V2 参数与变体开关，核对测试环境的实际镜像和模型配置。公开 V2 请求用 `duration=-1` 和 `aspectRatio=adaptive`，Athena 派发用 `-1` 和 `auto`。查当前 [Athena PR #889](https://github.com/world-sim-dev/athena-admin/pull/889) 的动态 Stage 1 Prompt 和 `auto_v2` schema。
+1. 从 [Zeus PR #554](https://github.com/world-sim-dev/zeus/pull/554) 读取 V2 参数与变体开关，核对测试环境的实际镜像和模型配置。公开 V2 请求用 `duration=-1` 和 `aspectRatio=adaptive`，Athena 派发用 `-1` 和 `auto`。Stage 1 的历史实现见 [Athena #889](https://github.com/world-sim-dev/athena-admin/pull/889)，`auto_v3` 与 PE 开关的契约见 [Athena #912](https://github.com/world-sim-dev/athena-admin/pull/912)。
 2. 用 Dev fake 提交同一提示词的合法档位、明确拒绝替代的越界要求，普通措辞的同类边界，以及固定维度与文字冲突的用例。2026-12-05 的本地请求集位于 `Apipltform/.local/pr554-adaptive-20261205/`。把提示词边界和直接传请求字段的边界分别跑。按公开任务 ID 对齐 Athena 作业，核对选档 checkpoint、是否扩写及是否派发。记录成功查询的选定时长、具体画幅和产物可领取状态，或同时记录公开错误与 Athena 错误码。
 3. PE 关闭时同时核对 Zeus 建单和 Athena 准入。2026-12-05 对 PR #554 的本地派发测试中，三种 OpenAPI 自动组合都可以带着 `enhancePrompt=false` 入队并传给 Athena；配套 Athena #889 的本地校验在自动档且 PE 关闭时拒绝。补跑回归时用当前实现重新确认实际拒绝发生在哪一层。[Zeus 派发测试](https://github.com/world-sim-dev/zeus/blob/d9b6cc5d6e12774da3025ab195a4c52d674f3ef4/modules/openapi/src/test/java/co/sandai/zeus/openapi/v2/generations/GenerationDispatchContractTest.java#L67-L72) · [Athena 准入](https://github.com/world-sim-dev/athena-admin/blob/dc99b25bcbf9589364e6aca3ba78804f4a4bce14/ApiService/validators/reference.py#L61-L80)
 4. 模拟上游返回明确的规格错误时，Athena 应保留错误码、停止扩写和派发。模拟上游返回越界成功值时，应被 `auto_v2` schema 拒绝。线上 PE 对原文的实际选择以运行回执为准。[参考 PE 工作流测试](https://github.com/world-sim-dev/athena-admin/blob/dc99b25bcbf9589364e6aca3ba78804f4a4bce14/ApiService/tests/test_reference_workflow.py#L1245-L1283)
@@ -21,3 +21,11 @@ links: [sandai-api-platform-development-entrypoints, athena-reference-pe-empty-o
 ## 2026-12-05 Dev fake 回查
 
 开放平台 V2 自动档的逐单回执和 PE 扩写见工作区 `Apipltform/.local/pr554-adaptive-20261205/`。自动选档成功覆盖六档画幅和 4–30 秒的取样。单边自动保留接口指定的固定维度。三种关闭 PE 的自动组合均在创建返回 202 后失败，固定规格关闭 PE 可成功。结构化边界参数在创建时返回 `400 / invalid_parameter`。文字中的严格越界要求受理后失败，公开错误为 `generation_failed`。台账用于回查已测语句、选档、PE 扩写、任务 ID、Trace ID 与临时权限清理记录。
+
+## 2026-12-08 联调版本与历史回归
+
+**Why:** Athena #912 的 [API 与预处理发布](https://github.com/world-sim-dev/athena-admin/actions/runs/47791262276) 曾成功。下一次 [Dev 全量发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48021298601) 的预处理滚动更新超时，随后 [Dev API 单角色发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48024167332) 成功，镜像来自另一条分支且不含 #912。Zeus 则有独立的 [Dev 四角色发布回执](https://github.com/world-sim-dev/zeus/actions/runs/48030793976)。因此某个 PR 的绿色发布检查无法证明当前两个服务的滚动版本已对齐。
+
+**How to apply:** 分别检查两仓库同环境的最后一次发布与逐角色回执。按部署选择的镜像标签和 digest 回查源码提交，比较目标 PR 与已发布提交的祖先关系。Worker 滚动超时可能留下不同修订的副本，需读实际 Pod 镜像和 Ready 状态。准入版本对齐后再回读 `reference_pe_spec_active_key`、Stage 2 配置、目标模型 schema，核对 Zeus 冻结表的派发通道、索引和测试组织模型目录。
+
+可先用历史成功任务回查三入口结果。固定档挑成片比例与请求不同的样本。自动档核对 Playground 原始输入、V2 与方舟的选档值及 V2 的成片实测字段。此次分页、单单回读和四入口用例表的指针为 `Apipltform/.local/pr554-pr912-dev-20261208/`。混合 Batch 对账分别检查自动行的预冻结与固定行的全额预扣。[Batch 计费与结果契约](https://github.com/world-sim-dev/zeus/blob/46644e3831c6d0fd6c683f519449309063b5b0dc/docs/openapi-v2-batches.md)
