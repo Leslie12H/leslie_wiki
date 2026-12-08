@@ -20,3 +20,9 @@ links: [sandai-api-platform-development-entrypoints]
 Dev OpenAPI 在北京时间 15:11 就绪。按 [Magi Dev 重部署](https://github.com/world-sim-dev/zeus/actions/runs/48007926540) 与 ACK 实际 Pod 镜像摘要确认，镜像源码包含 #570 的方舟改动和 #571 的 Batch 改动。15:14 用同组织临时 Key 读回同样的三条历史 fake 任务，创建时均请求 `1080p`，画幅为 `1:1`、`21:9` 和 `16:9`。三条详情均从 `480p` 改为 `1080p`，均为 HTTP 200 和 `succeeded`，都带视频地址，各自的 `duration` 保持一致。无 Key 查询仍返回 401。临时 Key 已禁用。
 
 复验按原 Task ID 对照 `resolution`、终态与视频地址，无需重新生成。该证据覆盖保存了请求档位的历史任务。旧数据缺少档位时的回退分支从 [#570 的 Controller 回归](https://github.com/world-sim-dev/zeus/pull/570/files) 回查。
+
+## 2026-12-08 Staging CN 的 1080p 六画幅
+
+[双 Staging 发布](https://github.com/world-sim-dev/zeus/actions/runs/48011962717) 的 OpenAPI 和 Batch Dispatcher 均上线含 #570 与 #571 的镜像，CN 与 Global 的实际 Pod 摘要一致。CN 使用真实 `magi-2` 各生成 4 秒的 `1080p` 样片，六条均成片，方舟详情全部返回 `1080p`。实际像素分别为 `1:1` 1440×1440、`3:4` 1248×1664、`4:3` 1664×1248、`21:9` 2206×946、`9:16` 1080×1920、`16:9` 1920×1080。
+
+`21:9` 样片的 `ratio` 字段省略，另外五条正常。`2206:946` 约分为 `1103:473`，无法命中支持的 `21:9` 枚举。该版本仅在成片像素精确匹配时用像素回填 `ratio`，也可以采用相同资产的产物显示比例元数据。要定位元数据为何未被采用，按任务 ID `878919621003845` 和回包 Trace `9c031257e29007226f0c88b22d0bb929` 回查对应资产。 [方舟 GET 规格契约](https://github.com/world-sim-dev/zeus/blob/3aa193a8565bac8966cf2e589915cf9db123c7dd/docs/openapi-ark.md)
