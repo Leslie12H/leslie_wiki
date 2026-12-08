@@ -1,3 +1,5 @@
+- 2026-12-08：[开放平台调用方排队超时后的任务状态核验](domains/sandai-platform/pitfalls/openapi-client-queue-timeout-vs-task-state.md) — 逐 ID 对齐平台当前状态、实际派发与客户等待截止，核对同组重试的重复成功。
+
 - 2026-12-08：[方舟创建在素材准备时断开，Zeus 记 503 而 ALB 记 499](domains/sandai-platform/pitfalls/ark-client-disconnect-503.md) — 用同一时窗对照应用与 ALB 状态，并按生产镜像核对断开分支。
 
 - 2026-12-08：[双 Staging 内联 Base64 回归](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-08-双-staging-内联-base64-回归) — 对照后置字段错误、模型角色和从合法内联行到 Task ID 的执行边界。
