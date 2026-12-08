@@ -2,7 +2,7 @@
 name: sandai-api-platform-moderation-failure-census-entrypoints
 type: reference
 created: 2026-11-20
-updated: 2026-12-05
+updated: 2026-12-08
 tags: [sandai, api-platform, zeus, athena, moderation, aliyun, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-output-moderation-receipts]
 ---
@@ -101,3 +101,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** 文本审核回执的命中词可能跨越原始提示词的标点、角色标记或时间码。字段直接搜索会漏掉这类命中，也可能误选提示词另一段的同名词。
 
 **How to apply:** 用精确任务号和审核项定位送审段，核对 `reference` 摘要及 Green DataId。先精确定位，再按繁简、标点和时间码建立可回映原文位置的规范化匹配，保留原文排版。用统一分词方法截取命中词前后的上下文。没有具体命中词时留空，供应商标签继续按回执记录。
+
+## 2026-12-08 图片标签和成片语音跨词误匹配
+
+**Why:** 在生产审核回执里，普通道具三视图可以被判为电视台标识，带安全帽及反光条的救援或工业防护服可以被判为作战服。成片语音的关键词也可跨越普通词的边界。仅看标签无法复核实际画面或语义。
+
+**How to apply:** 按失败项的 Green DataId 打开图片原回执，等预览完整加载后再核对内容。图像标签未带区域坐标时，仅描述可见物体和标签，保留具体触发区域未知。成片按视频 TaskId 进入语音详情，从供应商返回的关键词定位到完整转写和时间窗，区分语音和画面审核决定。误判状态在供应商正式确认前保留为疑似。[网宿道具图样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11102331&from=1796695450000&to=1796695600000) · [巨日录服装样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=10913586&from=1796655550000&to=1796655700000) · [巨日录语音样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=10956055&from=1796662150000&to=1796662450000)
