@@ -1,6 +1,6 @@
 - 2026-12-08：[Dev 自动画幅输出审核在旧 Worker 校验失败](domains/sandai-platform/pitfalls/content-review-unavailable.md#2026-12-08-旧后处理-worker-校验-auto-失败) — 用选档、审核账本和后处理 Pod 原始堆栈定位版本不一致。
 
-- 2026-12-08：[开放平台飞书需求测试归档入口](domains/sandai-platform/refs/feishu-demand-test-archive.md) — 从迭代索引进入独立验收页、用例与遗留问题。
+- 2026-12-08：[开放平台飞书需求测试归档入口](domains/sandai-platform/refs/feishu-demand-test-archive.md) — 从迭代索引进入独立验收页、用例与遗留问题。 含每周归档规范、Project 上线单及线上问题回查入口。
 
 - 2026-12-08：[开放平台调用方排队超时后的任务状态核验](domains/sandai-platform/pitfalls/openapi-client-queue-timeout-vs-task-state.md) — 逐 ID 对齐平台当前状态、实际派发与客户等待截止，核对同组重试的重复成功。 附组织有效并发为 1 时的排队和交接证据。
 
