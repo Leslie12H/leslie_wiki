@@ -1,3 +1,5 @@
+- 2026-12-08：[开放平台飞书需求测试归档入口](domains/sandai-platform/refs/feishu-demand-test-archive.md) — 从迭代索引进入独立验收页、用例与遗留问题。
+
 - 2026-12-08：[开放平台调用方排队超时后的任务状态核验](domains/sandai-platform/pitfalls/openapi-client-queue-timeout-vs-task-state.md) — 逐 ID 对齐平台当前状态、实际派发与客户等待截止，核对同组重试的重复成功。 附组织有效并发为 1 时的排队和交接证据。
 
 - 2026-12-08：[方舟创建在素材准备时断开，Zeus 记 503 而 ALB 记 499](domains/sandai-platform/pitfalls/ark-client-disconnect-503.md) — 用同一时窗对照应用与 ALB 状态，并按生产镜像核对断开分支。
