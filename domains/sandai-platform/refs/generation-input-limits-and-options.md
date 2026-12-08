@@ -2,7 +2,7 @@
 name: sandai-platform-generation-input-limits-and-options
 type: reference
 created: 2026-11-21
-updated: 2026-11-22
+updated: 2026-12-08
 tags: [sandai, openapi, staging, generation, validation]
 links: [sandai-api-platform-v2-input-validation-entrypoints, sandai-api-platform-development-entrypoints]
 ---
@@ -84,3 +84,9 @@ Athena [#809](https://github.com/world-sim-dev/athena-admin/pull/809) 是数量�
 
 - [Athena API Service 发布](https://github.com/world-sim-dev/athena-admin/actions/runs/45012619043) · [Athena 预处理发布](https://github.com/world-sim-dev/athena-admin/actions/runs/45012625674) · [国内生产 Schema](https://api.sandai.cn/openapi.json) · [美国生产 Schema](https://api.sand.ai/openapi.json)
 - 国内自有 v2 验收入口为工作区 `.local/prod-magi-10-5-5-20261122/`。用接受请求和 Zeus 日志定位任务 `873302218822981`，按 Athena Job `4590127` 核对参考 PE、推理和终态。试验模型和参数沿对应请求原件核对。
+
+## 2026-12-08 上传与生成引用的素材下限
+
+**Why**　公开生成文档将单文件规格指向上传文档。判断入口是否一致时，分别核对文件字节数、像素尺寸、媒体时长和请求体大小。上传成功只确认素材通过上传阶段的校验，生成仍可能按组织和模型复核已上传的文件。
+
+**How to apply**　先读[创建生成任务](https://platform.sandai.cn/docs/create-generation/#parts-结构)和[上传素材](https://platform.sandai.cn/docs/upload-asset/#素材限制)。从 Zeus 的 [ReferenceMedia 字节和时长校验](https://github.com/world-sim-dev/zeus/blob/dev/modules/domain/src/main/java/co/sandai/zeus/domain/asset/service/ReferenceMedia.java#L42-L69)及[图片校验](https://github.com/world-sim-dev/zeus/blob/dev/modules/domain/src/main/java/co/sandai/zeus/domain/asset/service/ImageAssetImporter.java#L32-L50)核对空文件和上传图片尺寸。比较[生成侧的配置作用域](https://github.com/world-sim-dev/zeus/blob/dev/docs/openapi-v2-generations.md#环境默认值与组织模型输入限制)，再沿 [Athena 参考素材校验](https://github.com/world-sim-dev/athena-admin/blob/main/ApiService/preprocessors/reference_validation.py)及[图片解码](https://github.com/world-sim-dev/athena-admin/blob/main/ApiService/preprocessors/media_images.py)查 HTTPS 外链的实际预处理规则。若要确认边界，复用同一份可解码的小尺寸样本，分别核对上传响应、通过 ID 或 HTTPS 生成时的响应和任务终态。2026-12-08 核对了公开文档和源码，边界样本待实测。组织覆盖的回读与实测见[按组织和模型核对参考图数量上限](organization-model-reference-image-limits.md)。

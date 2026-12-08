@@ -1,3 +1,5 @@
+- 2026-12-08：[上传与生成引用的素材下限](domains/sandai-platform/refs/generation-input-limits-and-options.md#2026-12-08-上传与生成引用的素材下限) — 核对空文件、上传图片尺寸、音视频时长与组织模型覆盖的入口。
+
 - 2026-12-07：[双 Staging Batch PUBLIC 部署与控制台入口](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-07-双-staging-public-部署与控制台入口) — 对照双环境 OpenAPI 与独立 Dispatcher 发布、海外容器挂载配置，定位旧前端退役后的登录入口，并补录国内指定组织单条 Batch 的 202/200 实测。
 - 2026-12-07：[Batch PUBLIC 配置和运行验收](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-07-batch-public-配置和运行验收) — 对齐 PR 分支发布、Pod 镜像摘要、滚动后有效配置与普通组织的无生成准入验证。 附 Dev PUBLIC 的运行时配置、实际 202 和模型权限回读。
 
