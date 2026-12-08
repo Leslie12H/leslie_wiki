@@ -24,7 +24,7 @@ links: [sandai-api-platform-development-entrypoints, athena-reference-pe-empty-o
 
 ## 2026-12-08 联调版本与历史回归
 
-**Why:** Athena #912 的 [API 与预处理发布](https://github.com/world-sim-dev/athena-admin/actions/runs/47791262276) 曾成功。下一次 [Dev 全量发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48021298601) 的预处理滚动更新超时，随后 [Dev API 单角色发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48024167332) 成功，镜像来自另一条分支且不含 #912。Zeus 则有独立的 [Dev 四角色发布回执](https://github.com/world-sim-dev/zeus/actions/runs/48030793976)。因此某个 PR 的绿色发布检查无法证明当前两个服务的滚动版本已对齐。
+**Why:** Athena #912 的 [API 与预处理发布](https://github.com/world-sim-dev/athena-admin/actions/runs/47791262276) 曾成功。下一次 [Dev 全量发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48021298601) 的预处理滚动更新超时，随后 [Dev API 单角色发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48024167332) 成功。2026-12-08 回读 ACK 发现预处理也已在超时后滚动完成，两个角色均就绪，但实际镜像来自另一条分支且不含 #912。Zeus 有独立的 [Dev 四角色发布回执](https://github.com/world-sim-dev/zeus/actions/runs/48030793976)。PR 发布检查需与当前副本的实际版本一起核对。
 
 **How to apply:** 分别检查两仓库同环境的最后一次发布与逐角色回执。按部署选择的镜像标签和 digest 回查源码提交，比较目标 PR 与已发布提交的祖先关系。Worker 滚动超时可能留下不同修订的副本，需读实际 Pod 镜像和 Ready 状态。准入版本对齐后再回读 `reference_pe_spec_active_key`、Stage 2 配置、目标模型 schema，核对 Zeus 冻结表的派发通道、索引和测试组织模型目录。
 
