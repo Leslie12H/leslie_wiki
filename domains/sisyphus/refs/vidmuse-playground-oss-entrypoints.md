@@ -2,7 +2,7 @@
 name: vidmuse-playground-oss-entrypoints
 type: reference
 created: 2026-11-18
-updated: 2026-12-06
+updated: 2026-12-08
 tags: [sisyphus, vidmuse, oss, deployment]
 links: [sisyphus, vidmuse-admin]
 ---
@@ -68,3 +68,11 @@ GitHub `production` 新增同名 Secrets 后，ACK Secret 仍可能保留旧值�
 **How to apply:** 对照结果步骤、等待的定位器文本和失败截图。用例在当前用户轮次内选择最后一条已完成、有正文、非工具调用的助手消息，再校验页面显示。[本轮失败截图](https://sisyphus.sandaii.cn/api/v1/runs/RUN-20261206-0026/artifacts/35262/content?project_id=1) · [修复 PR #87](https://github.com/world-sim-dev/sandai_test/pull/87)。
 
 2026-12-06，PR #87 合并提交为 `0caed44`，`main` 索引 revision `119` 已完成。单用例 `RUN-20261206-0028` 未指定分支或提交，实际选到 `0caed44`，线上结果为 1/1 通过。报告和步骤产物均可读取，确认草稿恢复、收到本轮回复并回到 `waiting`、最终回复可见。[Sisyphus 验收结果](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261206-0028?attempt=1&section=logs)。
+
+### 2026-12-08 卡片渲染与原始消息正文
+
+**Why:** `RUN-20261208-0022` 用的是 `0caed44`。目标用例已经收到本轮完成回复并回到 `waiting`，失败截图和无障碍快照均显示视觉母题正文及「等待用户确认中」。旧断言直接从原始助手消息取最长词组，选中了渲染成卡片的 `SingleSelectCard`；12 月 7 日另有同类失败选中默认折叠的过程消息。
+
+**How to apply:** 沿本轮用户消息边界读取已完成、有正文的助手消息，保留同轮候选，排除旧轮次、工具调用和未完成消息。从原文去掉卡片 MDX 和 Markdown 链接地址，再在追问对应的聊天区域匹配实际可见正文。离线 Chromium 覆盖文字与卡片混排、独立卡片、折叠消息以及旧回复隔离。合入后等 Sisyphus 用例索引完成，用默认选版单跑并核对实际 SHA。[失败执行](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261208-0022?attempt=1&section=logs) · [PR #88](https://github.com/world-sim-dev/sandai_test/pull/88)。
+
+2026-12-08，[PR #88](https://github.com/world-sim-dev/sandai_test/pull/88) 合入的 `63e37f1` 已完成索引 revision `120`。线上 `RUN-20261208-0023` 按默认选版自动使用该提交，目标 Chromium 用例 1/1 通过，JUnit、HTML 和步骤产物可读，草稿恢复、等待完成、正文可见均通过。[单用例验收](https://sisyphus.sandaii.cn/#/projects/1/execution/runs/RUN-20261208-0023?attempt=1&section=logs)。
