@@ -1,3 +1,5 @@
+- 2026-12-08：[Zeus Dev 验收从实际镜像标签追到源码](domains/sandai-platform/pitfalls/zeus-dev-release-image-tag-drift.md) — 对照工作流提交、手动镜像标签和 Pod 回读，以历史任务验证方舟分辨率回包。
+
 - 2026-12-08：[上传与生成引用的素材下限](domains/sandai-platform/refs/generation-input-limits-and-options.md#2026-12-08-上传与生成引用的素材下限) — 核对空文件、上传图片尺寸、音视频时长与组织模型覆盖的入口。
 
 - 2026-12-07：[双 Staging Batch PUBLIC 部署与控制台入口](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-07-双-staging-public-部署与控制台入口) — 对照双环境 OpenAPI 与独立 Dispatcher 发布、海外容器挂载配置，定位旧前端退役后的登录入口，并补录国内指定组织单条 Batch 的 202/200 实测。

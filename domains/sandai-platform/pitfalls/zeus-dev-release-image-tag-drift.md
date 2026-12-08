@@ -1,0 +1,16 @@
+---
+name: zeus-dev-release-image-tag-drift
+type: pitfall
+created: 2026-12-08
+updated: 2026-12-08
+tags: [sandai, zeus, openapi, ark, dev, deployment]
+links: [sandai-api-platform-development-entrypoints]
+---
+
+# Zeus Dev 验收从实际镜像标签追到源码
+
+**Why**　2026-12-08，方舟详情分辨率修复 [Zeus #570](https://github.com/world-sim-dev/zeus/pull/570) 已合入 `dev`。此前 [PR 分支镜像的 Dev 发布](https://github.com/world-sim-dev/zeus/actions/runs/47830234706) 已就绪。随后 [Batch 热修的 Dev 发布](https://github.com/world-sim-dev/zeus/actions/runs/48001414826) 从含 #570 的 `dev` 提交运行，实际部署使用独立填写的 Batch 分支镜像。该镜像源码仍按成片短边返回 `resolution`。在实际 Pod 上回查三条请求 `1080p` 的旧 fake 任务，详情均成功返回视频地址，`resolution` 均为 `480p`。
+
+**How to apply**　先在发布 job 的 `updating` 和 `ready` 事件取目标服务、镜像 tag 和 digest，再回读实际 Pod，按镜像 tag 查对应 Controller。GitHub Actions 的 `headSha` 标识工作流运行的提交，手动发布指定的镜像 tag 决定容器内的代码。同环境的 API、OpenAPI 和 Dispatcher 也可能运行不同版本，按验收入口核对对应服务。发布回执、实际 Pod、接口实测和本地回归各自保留证据。
+
+方舟规格回归使用同组织 API Key 调用 `GET /compatible/ark/api/v3/contents/generations/tasks/{id}`，选择已成功且成片短边与请求档位不同的任务，断言 `resolution` 等于请求档位。fake 历史任务可验证详情回包，从历史创建记录或请求回执确认原始参数。需要核对真实画幅和成片像素时，另取真实模型产物检查视频流。
