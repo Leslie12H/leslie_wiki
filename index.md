@@ -1,3 +1,5 @@
+- 2026-12-08：[方舟创建在素材准备时断开，Zeus 记 503 而 ALB 记 499](domains/sandai-platform/pitfalls/ark-client-disconnect-503.md) — 用同一时窗对照应用与 ALB 状态，并按生产镜像核对断开分支。
+
 - 2026-12-08：[双 Staging 内联 Base64 回归](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-08-双-staging-内联-base64-回归) — 对照后置字段错误、模型角色和从合法内联行到 Task ID 的执行边界。
 
 - 2026-12-08：[VidMuse 国内与海外常用入口](domains/vidmuse/refs/site-and-operations-directory.md) — 前端、后台、SLS、监控与测试的飞书索引。
