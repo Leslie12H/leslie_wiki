@@ -1,4 +1,4 @@
-- 2026-12-08：[从 VidMuse Thread ID 串起日志](domains/vidmuse/refs/thread-log-lineage-entrypoints.md) — 产品到 AION 的 ID 映射、Runner 与结构化执行日志、RTC/模型/推理关联和结果回写查证。
+- 2026-12-08：[从 VidMuse Thread ID 串起日志](domains/vidmuse/refs/thread-log-lineage-entrypoints.md) — 产品到 AION 的 ID 映射、Runner 与结构化执行日志、RTC/模型/推理关联和结果回写查证。附国内 Beta 建单 503 的原始状态与 generation ID 回查。
 
 - 2026-12-08：[Batch 大体积内联 Base64 的 EOF 回归](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-08-大体积内联-base64-的-eof-回归) — 用跨块真格式素材和字段负例验证派发解析，再按模型权限与 Task 回执判断覆盖范围。
 

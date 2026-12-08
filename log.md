@@ -4085,3 +4085,5 @@
 - 2026-12-08 ingest：补录 Batch 内联 Base64 跨块的 EOF 根因、修复前后回归与 Dev 行级验收入口。
 
 - 2026-12-08 ingest：记录从 VidMuse Thread ID 查询 Runner、RTC、AION 模型请求、开放平台与 Athena，以及核对回写的入口。
+
+- 2026-12-08 ingest：补充 VidMuse 国内 Beta 建单 503 的出站 Trace、适配器错误映射及 generation ID 回查边界。

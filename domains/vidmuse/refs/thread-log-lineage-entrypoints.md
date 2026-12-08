@@ -22,3 +22,9 @@ links: [vidmuse-aion, vidmuse-access-log-entrypoints, runner-log-scope-and-error
 5. **回到产品结果。** 核对供应商结果经 Manager 落盘或轮询、VidFlow/Manager 任务终态、Chat 消息或画布文档版本，以及当前素材能否访问。需要归因时记录最后确认成功的阶段、第一个可证失败的阶段、各次尝试及可见结果。按同一任务的原始字段关联，记录日志时间范围、轮转、分页或权限造成的证据缺口。
 
 2026-12-08 核对本地仓库保存的上游源码指针与已有 Wiki 记录。目标部署和当前 Logstore 索引以查询现场为准。
+
+## 2026-12-08 国内 Beta 建单返回 503
+
+**Why:** 同一 Trace 下，上游 HTTP 状态和 AION 适配器错误可能不同。2026-12-08 14:08:59.440（北京时间），Beta Manager 对 `api-staging-cn.sandaii.cn` 的 `POST /v2/generations` 收到 `503 Service Temporarily Unavailable`，随后路由器记录 `502 / provider_submission_unknown`。模型记录的 `upstream_task_id` 为空，积分预扣撤销成功。在香港预发布的应用日志中用同一 Trace、AION 请求号与故障短窗回查，未找到可关联的 generation ID。受理结果仍待证实。 [关联模型请求](https://beta-admin.vidmuse.cn/playground/thread/c65d902d-d8bc-4703-a911-728838d1cc52?tab=model-requests&activity_task=e4f511c7-8945-4aba-8314-f4a3c22ba936)
+
+**How to apply:** 从 Manager 按 AION 请求 ID 找提交 Trace，再在同一 Trace 下核对 `httpx` 的实际目标域名、路径和原始 HTTP 状态。样本 Trace 为 `fefbf48340e508edbb3187c7a21ec30c`。到该域名对应的 OpenAPI 应用查创建回执、`RequestOutcome` 和持久化记录。仅用受理回执或明确关联的记录确认 generation ID。入口归因要查访问日志的转发状态和后端地址。集群 ALB Controller 日志记录控制面事件，逐请求回查需要确认访问日志的实际投递位置。 [上海 Beta Manager 日志](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/vidmuse-cn-staging-manager?slsRegion=cn-shanghai) · [香港预发布 Zeus 应用日志](https://sls.console.aliyun.com/lognext/project/k8s-log-c4d615674e9994747af45004405e35503/logsearch/co_sandai_zeus_dev?slsRegion=cn-hongkong)
