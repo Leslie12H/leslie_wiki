@@ -475,7 +475,7 @@
 
 # leslie_wiki 目录
 
-- 2026-12-08：[Magi 自动规格联调与四入口冒烟](domains/sandai-platform/refs/magi-adaptive-pe-validation.md) — 按最后逐角色发布锁定版本，回读 PE 开关、参考视频时长错误分类和逐单冻结。
+- 2026-12-08：[Magi 自动规格联调与四入口冒烟](domains/sandai-platform/refs/magi-adaptive-pe-validation.md) — 按逐角色发布锁定版本，回读 PE 配对、固定维度优先级、参考视频拒单和逐单冻结。
 
 - 2026-12-04：[EVOLVE 与 Commerce 同时解析数据库域名失败](domains/maxwell/pitfalls/evolve-commerce-postgres-dns.md) — 用实际 Pod 日志和两个逻辑库对照，核对 PolarDB 入口与原逻辑库、EVOLVE Secret 和 Commerce 配置挂载，再验收积压恢复。
 

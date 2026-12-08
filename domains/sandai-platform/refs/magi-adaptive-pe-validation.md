@@ -35,3 +35,9 @@ links: [sandai-api-platform-development-entrypoints, athena-reference-pe-empty-o
 **Why:** [Athena Dev 后续联合发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48036773042) 在测试前完成 API 与预处理部署，发布提交 [`9c2a918b`](https://github.com/world-sim-dev/athena-admin/commit/9c2a918b4d538539de421babb8bd4827fa2946ee) 带有 `auto_v3` 两阶段实现。Dev fake 的自动时长在关闭 PE 后仍可交付，输出审核服务异常和选档拒单分别呈现不同终态。提示词只写与 2 秒参考视频等长时，开关 PE 均可返回 `user_duration_unsupported`。明确指定该素材为时长来源的复测曾返回 `material_duration_unsupported`，口径对请求表述及固定维度敏感。
 
 **How to apply:** 回读原始请求与当前发布版本。用同一素材、相同画幅和固定 PE 开关分别调整提示词并重复验证，以判断拒单是否由 Stage 1 对时长来源的分类产生。通过 Zeus Admin 的 `holdState`、`holdCloseReason`、`holdCredits` 和 `dueCredits` 以及用量 CSV 对账。遇到审核失败，分开记录公开失败码、实际输出审核和退款净额。合成素材、逐单 Trace 及本轮证据见工作区 `Apipltform/.local/pr554-pr912-dev-20261208/`。
+
+## 2026-12-08 自动规格的 PE 配对验证
+
+**Why:** 在同一条提示词、种子和入口下只切换 PE，可验证选档是否依赖增强。Dev fake 的时长单独自动用例中，提示词指定 8 秒、9:16 而请求固定 4:3，开、关 PE 都交付 8 秒、4:3。提示词指定 12 秒、1:1 而请求固定 21:9，开、关 PE 都交付 12 秒、21:9。相同 4 秒、4:3 的 V2 对照中，双自动在开、关 PE 时均到达输出审核错误，时长单独自动的两条都成功。
+
+**How to apply:** 保持提示词、种子、入口、材料和目标值相同，把双自动、仅时长自动和仅画幅自动分别在开关 PE 下配对，再单独测提示词与固定请求维度冲突。用审核记录的 Athena Job ID 定位 Stage 1 的 `reference spec resolved`，核对日志的 `duration` 与 `aspect_ratio`。审核异常时，公开 GET 可能缺少选档；保留失败阶段，按 Job 另查。验真实成片时用 `ffprobe` 同时检查容器时长、像素宽高和显示画幅。Dev fake 实测固定样本为 720×480、5.375 秒，显示画幅可为 16:9。配对测试回执见 `Apipltform/.local/pr554-pr912-dev-20261208-specs/`。
