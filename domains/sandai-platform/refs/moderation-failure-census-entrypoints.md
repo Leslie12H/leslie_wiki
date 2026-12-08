@@ -107,3 +107,5 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** 在生产审核回执里，普通道具三视图可以被判为电视台标识，带安全帽及反光条的救援或工业防护服可以被判为作战服。成片语音的关键词也可跨越普通词的边界。仅看标签无法复核实际画面或语义。
 
 **How to apply:** 按失败项的 Green DataId 打开图片原回执，等预览完整加载后再核对内容。图像标签未带区域坐标时，仅描述可见物体和标签，保留具体触发区域未知。成片按视频 TaskId 进入语音详情，从供应商返回的关键词定位到完整转写和时间窗，区分语音和画面审核决定。误判状态在供应商正式确认前保留为疑似。[网宿道具图样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11102331&from=1796695450000&to=1796695600000) · [巨日录服装样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=10913586&from=1796655550000&to=1796655700000) · [巨日录语音样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=10956055&from=1796662150000&to=1796662450000)
+
+同日另有两个不同任务的提示词分段被判为涉性。两个 Green DataId 都回读成功，送审分段的 SHA-256 一致。一个回执命中词可以无视大小写回查到中文动词与英文角色名的交界，另一个词未以连续字面出现在送审段。复核时逐个保留回执原词和可定位上下文，无法定位的原词注明未知，避免把第一个词的语境套给同一回执里的其他词。[任务点查样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11128175&from=1796699600000&to=1796699750000)
