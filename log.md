@@ -4123,3 +4123,5 @@
 - 2026-12-08 | ingest | 记录 Dev Playground 在目录提供自动时长时仍隐藏该选项的验证入口。
 
 - 2026-12-08 ingest：补充 VidMuse Monitoring Agent 取证超时复发与 Admin 空诊断时的原始 Run 核对入口。
+
+- 2026-12-08 ingest：记录上海生产 Batch 创建 429 的未结束批次上限及 Athena 闲时窗口回查。
