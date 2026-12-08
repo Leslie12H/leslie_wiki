@@ -111,3 +111,5 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 同日另有两个不同任务的提示词分段被判为涉性。两个 Green DataId 都回读成功，送审分段的 SHA-256 一致。一个回执命中词可以无视大小写回查到中文动词与英文角色名的交界，另一个词未以连续字面出现在送审段。复核时逐个保留回执原词和可定位上下文，无法定位的原词注明未知，避免把第一个词的语境套给同一回执里的其他词。[任务点查样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11128175&from=1796699600000&to=1796699750000)
 
 回执的 `riskWords` 可用 `&` 记录组合命中，组合的两个词可以落在不同句法位置。也可能同时返回多个标签及一串词，其中含大小写变体。逐个定位原词在送审段中的语境，保留组合及标签原值。回执未给词与标签的逐一映射时，报告同段共现，并保留单词与具体标签的对应关系未知。[组合词样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11102784&from=1796695500000&to=1796695650000) · [多标签样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11148918&from=1796702900000&to=1796703050000)
+
+图中文字命中「领导人姓名」时，先枚举当前任务所有已拒绝图片，任务的 `failed_item` 只指向主要失败项。逐个对照 Green DataId 的标签与原图姓名语境。若回执只有标签和分数，原图可疑同名仅作推断，具体 OCR 命中词及区域仍未知。文书只保留类型与必要的复核线索，避免保存或转贴个人证件号、联系电话及原图。[文书图点查样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11233910&from=1796716300000&to=1796716450000)
