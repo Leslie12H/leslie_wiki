@@ -64,7 +64,7 @@
 
 - 2026-12-04：[创建接口约 300 秒的素材准备超时](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md) — 用状态日志、请求 ID 和相邻窗口核对受理前 503 的阶段、耗时与影响范围。
 
-- 2026-12-04：[Monitoring Agent SLS 超时与运行预算](domains/vidmuse/admin/pitfalls/monitoring-sls-timeout-execution-budget.md) — Kubernetes/Worker 实证入口、恢复告警与调查终态、逐工具超时与预算归因。
+- 2026-12-04：[Monitoring Agent SLS 超时与运行预算](domains/vidmuse/admin/pitfalls/monitoring-sls-timeout-execution-budget.md) — Kubernetes/Worker 实证入口、恢复告警与调查终态、逐工具超时与预算归因。 补充 2026-12-08 复发及 Admin 诊断字段为空时的原始 Run 复核。
 
 - 2026-12-04：[请求导出中出现空字段名和素材路径异常](domains/sandai-platform/pitfalls/request-export-field-in-media-url.md) — 用字段校验与只读素材对照核实请求体异常，沿响应 ID 核对实际终态和 E2E。
 

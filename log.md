@@ -4121,3 +4121,5 @@
 
 - 2026-12-08 | ingest | 补充 Dev fake 审核抽样、产物切换与阿里云精确回执查证。
 - 2026-12-08 | ingest | 记录 Dev Playground 在目录提供自动时长时仍隐藏该选项的验证入口。
+
+- 2026-12-08 ingest：补充 VidMuse Monitoring Agent 取证超时复发与 Admin 空诊断时的原始 Run 核对入口。
