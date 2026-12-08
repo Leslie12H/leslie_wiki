@@ -1,3 +1,6 @@
+- 2026-12-08：[VidMuse 国内与海外常用入口](domains/vidmuse/refs/site-and-operations-directory.md) — 前端、后台、SLS、监控与测试的飞书索引。
+- 2026-12-08：[模型与开放平台国内与海外常用入口](domains/sandai-platform/refs/site-and-operations-directory.md) — 国内外门户、OpenAPI、后台、SLS、Grafana 和发布的飞书索引。
+
 - 2026-12-08：[Staging CN 方舟 1080p 六画幅](domains/sandai-platform/pitfalls/zeus-dev-release-image-tag-drift.md#2026-12-08-staging-cn-的-1080p-六画幅) — 按真实成片尺寸与详情回包验收分辨率档位，记录 21:9 的 ratio 省略。
 
 - 2026-12-08：[从 VidMuse Thread ID 串起日志](domains/vidmuse/refs/thread-log-lineage-entrypoints.md) — 产品到 AION 的 ID 映射、Runner 与结构化执行日志、RTC/模型/推理关联和结果回写查证。附国内 Beta 建单 503 的原始状态与 generation ID 回查。
