@@ -4083,3 +4083,5 @@
 - 2026-12-08 ingest：记录 Zeus Dev 方舟 #570 的手动镜像覆盖、Pod 核验和历史任务回查入口。
 
 - 2026-12-08 ingest：补录 Batch 内联 Base64 跨块的 EOF 根因、修复前后回归与 Dev 行级验收入口。
+
+- 2026-12-08 ingest：记录从 VidMuse Thread ID 查询 Runner、RTC、AION 模型请求、开放平台与 Athena，以及核对回写的入口。
