@@ -29,3 +29,9 @@ links: [sandai-api-platform-development-entrypoints, athena-reference-pe-empty-o
 **How to apply:** 分别检查两仓库同环境的最后一次发布与逐角色回执。按部署选择的镜像标签和 digest 回查源码提交，比较目标 PR 与已发布提交的祖先关系。Worker 滚动超时可能留下不同修订的副本，需读实际 Pod 镜像和 Ready 状态。准入版本对齐后再回读 `reference_pe_spec_active_key`、Stage 2 配置、目标模型 schema，核对 Zeus 冻结表的派发通道、索引和测试组织模型目录。
 
 可先用历史成功任务回查三入口结果。固定档挑成片比例与请求不同的样本。自动档核对 Playground 原始输入、V2 与方舟的选档值及 V2 的成片实测字段。此次分页、单单回读和四入口用例表的指针为 `Apipltform/.local/pr554-pr912-dev-20261208/`。混合 Batch 对账分别检查自动行的预冻结与固定行的全额预扣。[Batch 计费与结果契约](https://github.com/world-sim-dev/zeus/blob/46644e3831c6d0fd6c683f519449309063b5b0dc/docs/openapi-v2-batches.md)
+
+## 2026-12-08 四入口冒烟与错误码复查
+
+**Why:** [Athena Dev 后续联合发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48036773042) 在测试前完成 API 与预处理部署，发布提交 [`9c2a918b`](https://github.com/world-sim-dev/athena-admin/commit/9c2a918b4d538539de421babb8bd4827fa2946ee) 带有 `auto_v3` 两阶段实现。Dev fake 的自动时长在关闭 PE 后仍可交付，输出审核服务异常和选档拒单分别呈现不同终态。提示词只写与 2 秒参考视频等长时，开关 PE 均可返回 `user_duration_unsupported`。明确指定该素材为时长来源的复测曾返回 `material_duration_unsupported`，口径对请求表述及固定维度敏感。
+
+**How to apply:** 回读原始请求与当前发布版本。用同一素材、相同画幅和固定 PE 开关分别调整提示词并重复验证，以判断拒单是否由 Stage 1 对时长来源的分类产生。通过 Zeus Admin 的 `holdState`、`holdCloseReason`、`holdCredits` 和 `dueCredits` 以及用量 CSV 对账。遇到审核失败，分开记录公开失败码、实际输出审核和退款净额。合成素材、逐单 Trace 及本轮证据见工作区 `Apipltform/.local/pr554-pr912-dev-20261208/`。
