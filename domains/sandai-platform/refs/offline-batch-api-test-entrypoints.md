@@ -222,3 +222,9 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 **How to apply**　用真实格式的合成图片，生成与故障单行相近大小的内联 data URI。把文本与 `duration` 放在素材字段之后，提交一条合法行和一条 `duration=0` 的对照行。核对实际 Batch Dispatcher 的镜像，按 `custom_id` 回读终态和结果清单。行级参数错误证明扫描已读过大字段，模型权限拒绝证明已进入下一层。素材导入和 Athena 接单要用已开通模型的测试组织，再核对 `task_id` 与 Job 回执。
 
 2026-12-08 香港 Dev 用两条约 4.56 MB 的合成行实测。批次 `878901707687557` 创建 `202`，首次查状态约 3 秒后两条已终态，清单 `200`。非法时长报 `invalid_parameter`，合法输入进入模型权限检查并报 `permission_denied`。临时 Key 已禁用。镜像和部署以 [Magi Dev 发布回执](https://github.com/world-sim-dev/zeus/actions/runs/48001414826/job/147257515977) 及实际 Batch Dispatcher Pod 为准。
+
+### 2026-12-08 双 Staging 内联 Base64 回归
+
+[双 Staging 发布](https://github.com/world-sim-dev/zeus/actions/runs/48011962717) 后，实际 OpenAPI 与 Batch Dispatcher Pod 镜像包含 #571。两区均提交两条约 4.56 MB 的合成 PNG 内联行，一条用正常业务字段，另一条在图像后写 `duration=0`。创建均返回 202，读取结果清单均返回 200，两个时长负例都返回 `invalid_parameter`。
+
+CN 批次 `878919006915141` 的合法行达到 `running=1`。沿 `/api/v1/platform/credits/transactions?apiKeyId=…` 用提交时的 Key ID 匹配 Task `878919110457797`，用量明细为 `processing`，支持成功创建了生成任务。随后读批次仍在运行，结果清单暂只有非法时长行。Global 批次 `878921592391877` 两行很快到终态，合法输入行在模型角色校验报 `invalid_parameter`，错误指向不支持图片角色。该测试组织当次目录只列出文本 `magi-2-fake`，Global 的证据覆盖大字段扫描与行级错误处理。模型可用范围按实际目录和组织回读。

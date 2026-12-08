@@ -1,3 +1,5 @@
+- 2026-12-08：[双 Staging 内联 Base64 回归](domains/sandai-platform/refs/offline-batch-api-test-entrypoints.md#2026-12-08-双-staging-内联-base64-回归) — 对照后置字段错误、模型角色和从合法内联行到 Task ID 的执行边界。
+
 - 2026-12-08：[VidMuse 国内与海外常用入口](domains/vidmuse/refs/site-and-operations-directory.md) — 前端、后台、SLS、监控与测试的飞书索引。
 - 2026-12-08：[模型与开放平台国内与海外常用入口](domains/sandai-platform/refs/site-and-operations-directory.md) — 国内外门户、OpenAPI、后台、SLS、Grafana 和发布的飞书索引。
 

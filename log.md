@@ -4095,3 +4095,5 @@
 - 2026-12-08 ingest：补录方舟 Staging CN 的 1080p 六画幅成片回包与 21:9 的 ratio 省略。
 
 - 2026-12-08 ingest：登记 VidMuse 与模型及开放平台的飞书环境和运维入口索引。
+
+- 2026-12-08 ingest：记录 Staging Global 方舟档位复验及双区 Batch 内联大样本的扫描、角色限制与派发回读。
