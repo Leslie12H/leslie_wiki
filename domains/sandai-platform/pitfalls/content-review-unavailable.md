@@ -2,7 +2,7 @@
 name: sandai-platform-content-review-unavailable
 type: pitfall
 created: 2026-11-26
-updated: 2026-12-04
+updated: 2026-12-08
 tags: [sandai, openapi, athena, moderation, aliyun-green]
 links: [sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -33,3 +33,9 @@ Zeus 对外提示和失败码沿 [AthenaModerationProjection](https://github.com
 **Why:** 2026-12-04 上海和美西生产均运行 Zeus `488a41b`。在 Athena 各抽 250 个开放平台 Job，全部带审核策略和审核记录，两区均有提示词实际审核和成片拒绝。国内样本也出现带 `input_text`、`input_image`、`output_image` 豁免的任务，该组样本仍有成片拒绝。审核阶段启用和单项免审可同时存在。独立 `POST /v1/assets` 仍由 Zeus 同步审图片预览与视频封面。原生 v2 可以复用满足同服务、同规则及当前 URN 条件的已审图片。Playground 的原始二进制素材上传由独立处理器接收，随生成任务进入 Athena 审核。 [生成准入与免审范围](https://github.com/world-sim-dev/zeus/blob/488a41b94b395556afaf11f0b131b1125343929f/modules/domain/src/main/java/co/sandai/zeus/domain/platform/generation/MagiGenerationAdmission.java#L53-L108) · [素材上传及审核复用](https://github.com/world-sim-dev/zeus/blob/488a41b94b395556afaf11f0b131b1125343929f/docs/openapi-v2-generations.md#L29-L35)
 
 **How to apply:** 在 Prometheus 对齐生产镜像 SHA。在 Zeus SLS 按三个生成入口取已受理任务 ID，再按 Athena `jobs.request_id` 关联 `job_moderation.job_id`，对读 `jobs.options.extra.moderation.skip_scopes`、阶段 `enabled`、`items/prompt`、`items/final_video` 的状态。只有进入输出审核的 Job 才有输出记录。输入豁免范围、输出豁免范围和审核供应商降级各看实际记录。独立素材上传核对其路由处理器和线上的对应镜像。只读回执见 API 工作区 `.local/openapi-moderation-runtime-20261204.json` 和 `.local/openapi-moderation-detail-20261204.json`。
+
+## 2026-12-08 旧后处理 Worker 校验 auto 失败
+
+**Why:** Dev 自动画幅用例全部通过 Stage 1 选档，输出审核在发起供应商请求前失败。后续 auto_v3 发布覆盖 ApiService 和 PreprocessWorker，后处理 Worker 仍在旧版。后处理读取原始 `job.options` 时，旧校验器将 `aspectRatio="auto"` 按冒号拆为两个值，抛出 `ValidationError`，并以 `internal_ValidationError` 归为公开的 `service_unavailable`。固定画幅的时长自动对照可以通过。
+
+**How to apply:** 按 Job ID 结合输出审核账本和 Dev 后处理 Pod 日志查 `moderation execution failed`。账本只有输入审核条目、没有 `final_video`，且伴随 `polls=0` 时，优先查审核任务初始化与参数反序列化。分别检查 ApiService、PreprocessWorker 和 PostprocessWorker 的实际镜像，确认各自兼容任务保存的参数。用 Dev SLS 的 `reference spec resolved` 单独核对规格。原始堆栈与配对数据见工作区 `.local/pr554-pr912-dev-20261208-specs/moderation-rca/`。[旧 Options 校验器](https://github.com/world-sim-dev/athena-admin/blob/83a6be9bb9cb93667b072d1d101eb291652de437/ApiService/models/job.py#L148-L155) · [后续 Dev 发布范围](https://github.com/world-sim-dev/athena-admin/actions/runs/48036773042)
