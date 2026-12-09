@@ -119,3 +119,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** Athena 的输入音频中高风险拒绝可能只给总体风险等级，独立音频回执提供切片、转写和关键词。成片语音切片则沿视频 TaskId 回查。
 
 **How to apply:** 从 Athena 失败音频项取供应商 `task_id` 和 `review_id`。进入 Green 的「机器审核增强版 → 语音审核 → 结果查询」，按 TaskId 精确查并用 DataId 对齐。点「详情」核对时间窗、转写和「片段返回参数」中的 `riskTips`、`riskWords`。返回的 `&` 组合按完整转写解释。素材编号先按 Athena 审核项排序，在相同类型内计数。[Green 语音审核结果](https://yundun.console.aliyun.com/?p=cts#/audioReview/resultQuery/cn-shanghai) · [Athena 参考音频案例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11324926&from=1796727800000&to=1796727970000)
+
+## 2026-12-09 古地图道具参考图命中中国地图
+
+**Why:** 同一套道具画面可在不同任务占用不同参考图序号。回执的中国地图标签和置信度不足以确定具体地理边界或规则。
+
+**How to apply:** 按每条任务的失败图位及 Green DataId 逐条对齐回执和预览，再比对道具画面。古地图卷轴案例中，回执能确认命中地图类标签；图片有地图轮廓，供应商未给触发区域，不能据此判定具体边界违规或误判。[古地图道具样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11709813&from=1796800400000&to=1796800550000)
