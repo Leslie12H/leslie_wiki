@@ -1,3 +1,5 @@
+- 2026-12-09：[Musi 定时任务暂停与已读恢复验收入口](domains/vidmuse/refs/musi-schedule-inactivity-validation.md) — 用扫描 Job、同一批任务 ID 和真实前端已读回执核对暂停与恢复。
+
 - 2026-12-09：[方舟模型校验 400 提前结束外链复测](domains/sandai-platform/pitfalls/ark-model-validation-before-media.md) — 用请求阶段核对素材下载，补充同一输入改用 1080p 的生产复测。
 
 - 2026-12-09：[Worker 前处理失败后协调器无法回报](domains/sandai-platform/pitfalls/athena-worker-preprocess-error-orphan-no-token.md) — 关联 Worker 接单、素材 DNS 异常与协调器丢弃回执，定位 Athena 的 pending 状态滞留。
