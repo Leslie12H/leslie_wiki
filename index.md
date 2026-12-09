@@ -1,3 +1,5 @@
+- 2026-12-09：[Athena 共享 OSS 拒绝访问造成推理集群同步降产](domains/sandai-platform/pitfalls/athena-shared-oss-access-denied.md) — 按终态复算、跨集群 Job 上传日志和权限审计对照，含双区恢复核对。
+
 - 2026-12-09：[外链历史 503 复测需核对当次下载原因](domains/sandai-platform/pitfalls/ark-historical-503-dev-replay-pr559.md) — PR #559 Dev 验收，覆盖原始读流截断、DNS、TLS 对照与调用方断开。
 
 - 2026-12-09：[Staging 指定模型与方舟 ratio 复验](domains/sandai-platform/pitfalls/zeus-dev-release-image-tag-drift.md#2026-12-09-指定模型复验与-ratio-修复) — CN 和 Global 真实模型六画幅回包，附模型恢复与双区发布后复验。
