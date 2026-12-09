@@ -36,3 +36,7 @@ Dev OpenAPI 在北京时间 15:11 就绪。按 [Magi Dev 重部署](https://gith
 [双区 Staging 发布](https://github.com/world-sim-dev/zeus/actions/runs/48218292740) 的 OpenAPI 镜像包含 [固定比例优先回显](https://github.com/world-sim-dev/zeus/commit/038a93a0e2cea69d006dcbdd7cf63542969c47a6)；后续 [CN Platform 单独发布](https://github.com/world-sim-dev/zeus/actions/runs/48226937314) 对应不同镜像，不能据此推断 OpenAPI 已换版本。按用户指定用 CN `test-magi-2` 生成六种固定画幅，六条均成功回传 `1080p` 及各自请求的 `ratio`。`21:9` 成片仍为 2206×946，详情已返回 `21:9`，任务 `879260915768645`。
 
 Global 测试组织登录有效，目录当时只有 `magi-2-fake`。按指定模型 `magi-2` 实发 `1080p 16:9` 后，建单返回 HTTP 400 `InvalidEndpointOrModel.NotFound`，字段为 `model`，Trace `445fa47d749652534141afab6408bdc6`。该镜像在产品模型配置缺失或停用时返回此错误，组织访问策略在模型解析之后处理。复查沿目标环境实际模型目录与同一组织的正常创建入口进行。 [模型解析](https://github.com/world-sim-dev/zeus/blob/038a93a0e2cea69d006dcbdd7cf63542969c47a6/modules/domain/src/main/java/co/sandai/zeus/domain/modelconfig/ModelConfigService.java)
+
+### 2026-12-09 Global 真实模型恢复后复验
+
+[双区后续部署](https://github.com/world-sim-dev/zeus/actions/runs/48249194074) 将两区 OpenAPI 更新到 `b8335a40`，实际 Pod 读回与发布摘要一致。随后 Global 同组织目录可见 `magi-2`，使用真实模型以 `1080p` 分别生成 `16:9`、`1:1`、`3:4`、`4:3`、`21:9`、`9:16`，六条均交付，方舟 GET 的 `resolution` 和 `ratio` 与请求一致。Global `21:9` 任务 `879264325835717`、CN `test-magi-2` 的对照任务 `879264321912517` 均实际为 2206×946，详情均返回 `1080p` 和 `21:9`。这次复验以新的实际镜像、模型目录和生成回执为依据。
