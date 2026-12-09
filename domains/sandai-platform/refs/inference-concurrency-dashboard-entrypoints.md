@@ -2,7 +2,7 @@
 name: sandai-inference-concurrency-dashboard-entrypoints
 type: reference
 created: 2026-11-23
-updated: 2026-12-02
+updated: 2026-12-09
 tags: [sandai, inference, grafana, concurrency, prometheus]
 links: [sandai-api-platform-openapi-quota-entrypoints]
 ---
@@ -809,3 +809,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why:** 2026-12-01 的固定批次在跨表分批读取期间出现状态集中变化。发布尝试已退出、原片暂缺、审核终态和客户收到失败是不同的证据。协调器清理临时目录可发生在原片已交接之后。
 
 **How to apply:** 冻结任务 ID，在一条 SQL 快照中同时读取 Athena Job 状态、当前 session 的原片登记和输出审核结论。再按请求 ID 对照相同时间附近的双区 Zeus 公开终态并比较实际成员。审核拒绝、审核服务错误均可能结束原任务；按错误码分别计数。核无原片时检查活跃及删除登记，并将引用视频排除。若缺少对象或发布节点保留证据，只报告当前原片登记缺口及失败尝试数量。工作区证据指针为 `.local/athena-artifact-2014-20261201/`、`.local/publisher-old-20261201/` 和 `.local/undeliverable-21h-20261201/`。
+
+### 2026-12-09 单 Job 重跑与首次 Worker 日志中断
+
+**Why**　任务一直显示 running 时，同一个 Athena Job 仍可能换 Worker 重跑。jobs.started_at 保留首轮时间，数据库 progress 也可能为零，即使下一次实际 GPU 进度已在推送日志。
+
+**How to apply**　用平台任务号找到 Athena Job，按 Job ID 对比前处理结束、GPU 开跑、Celery 任务后缀和 Worker session。若新的 Celery 任务紧跟 POST /jobs/{id}/refresh-status 的成功回执，用请求 Trace 与 Worker 领取时间核对重新发起执行。因 refresh-status 也可只读回状态和校验产物，看到接口本身还要验证新的消费与开跑。首次 Worker 的去噪日志、cgroup 内存峰值及后续日志缺口只作为定位线索。判定 OOM 需同一 Pod 的退出原因、内核事件或重启证据。 [Athena 样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11844880&from=1796820090000&to=1796825100000) · [刷新入口](https://github.com/world-sim-dev/athena-admin/blob/e6454730b1faec1bf642f4a4511a4ee3e3f590bf/ApiService/controllers/job.py#L395-L410)
