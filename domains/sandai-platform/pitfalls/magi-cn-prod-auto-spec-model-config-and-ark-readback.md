@@ -14,3 +14,11 @@ links: [magi-adaptive-pe-validation, sandai-api-platform-development-entrypoints
 **How to apply**　先把线上 OpenAPI 镜像与 [发布版自动规格契约](https://github.com/world-sim-dev/zeus/blob/ac2dec57a8470d62f94f3e8ac6e6e8d3e672529a/docs/openapi-v2-generations.md#启用自动时长与画幅) 对齐，再只读核对目标模型变体的 `durations` 是否含 -1 和 `aspectRatios` 是否含 adaptive。创建成功后用同一个 Task ID 核对 Athena 选档、公开详情和实片。方舟固定档的 `resolution` 是请求档位，`ratio` 回传指定画幅。原生 v2 提供 `output.aspectRatio`、实际宽高和成片播放时长。
 
 - 2026-12-09 六档 1080p 固定画幅均生成成功，方舟详情返回全部六档画幅，其中历史容易漏回的 21:9 也正确返回。该条成片实测 2206×946。复测步骤和逐单 Request ID 位于 API 工作区 `.local/prod-cn-magi-specs-20261209/REPORT.md`。 [方舟详情契约](https://github.com/world-sim-dev/zeus/blob/ac2dec57a8470d62f94f3e8ac6e6e8d3e672529a/docs/openapi-ark.md#查询视频任务)
+
+## 2026-12-09 晚间生产 PE 开关配对复测
+
+**Why**　北京时间 21:38 回查时，生产 `magi-2` 的两个模型变体已开放自动时长和自适应画幅。公开模型、运行镜像、已生效的变体及实际 Athena 作业都可独立验证。前一轮 400 是配置开放前的历史观测。
+
+**How to apply**　为单独自动时长、单独自适应画幅及双自动各准备一对输入，保持提示词、种子、分辨率和固定维度一致，只切换 PE。在方舟和原生 v2 分别运行。由公开 Task ID 查 Athena 作业的 `promptEnhancement`、`extra.expansionMode`、扩写存在性及选档值，再核对终态详情、签名文件可读性和 ffprobe 像素宽高。固定字段与提示词冲突时，以实际回传是否保留固定值判断。
+
+- 本轮两入口共 12 条自动请求及一条方舟固定对照均出片。PE 开启的六条均有扩写，关闭的六条均完成选档，三种组合在每对中的选档一致。方舟回传 1080p，原生 v2 回传比例及实测宽高。逐单证据和可复用请求位于 API 工作区 `.local/prod-cn-magi-adaptive-pe-20261209/REPORT.md`。 [Magi 自动规格验收入口](../refs/magi-adaptive-pe-validation.md) · [查询字段契约](https://github.com/world-sim-dev/zeus/blob/ac2dec57a8470d62f94f3e8ac6e6e8d3e672529a/docs/openapi-v2-generations.md#查询)
