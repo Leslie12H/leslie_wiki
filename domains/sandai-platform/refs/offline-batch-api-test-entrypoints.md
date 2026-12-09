@@ -240,3 +240,5 @@ Global `magi-2` 在同日恢复可用后补测同一对 4.56 MB 内联行。批�
 **Why:** 行级 image_unavailable 和空 task_id 可定位到生成建单前的图片准备。外链读取失败可直接映射为该错误，素材依赖异常在 Batch 重试耗尽后也可写成同一错误。用户回包不足以认定图片 URL 不可用。
 
 **How to apply:** 按 custom_id、失败的毫秒时间与组织筛选生产 Batch 行账本。custom_id 的唯一键包含 batch_id。对齐同批任务号、原输入字节区间与行错误，再从逐行素材日志核对来源和步骤。只有同一行或同一 Trace 的回执能区分下载和写入 OSS。同期同组织的在线请求可用来比对故障模式。遇到结果 5 行同时失败的样例时，以 [共享 OSS 故障](../pitfalls/athena-shared-oss-access-denied.md) 做横向对照，并保留逐行未归因状态。可回查 [Batch 错误收敛逻辑](https://github.com/world-sim-dev/zeus/blob/90ce58dd95bb4dcabec9f0909976e68474d6d35d/modules/openapi/src/main/java/co/sandai/zeus/openapi/v2/batches/BatchFeeder.java#L142-L175)。
+
+2026-12-09 结合事故时点的 Prometheus kube_pod_info，把 Batch Dispatcher Pod IP 与 [OSS 原始访问日志](https://sls.console.aliyun.com/lognext/project/oss-log-1552113873580453-cn-shanghai/logsearch/oss-log-store?slsRegion=cn-shanghai) 的 client_ip 对齐，并用 kube_pod_container_info 核对当时生效的镜像。OSS 的 time 字段是请求完成时间。以该字段核对三轮响应和账本完成时刻，并统计同一结算窗口内其他批次行，防止将同 Pod 的并发 PUT 逐条硬配给 custom_id。上海样例在最终失败同秒确认 Dispatcher 对共享桶 PutObject 403 AccessDenied，示例 OSS RequestId 为 6B191668144AF83334F36C33。应用记录的 15 秒和 30 秒退避与三轮 OSS 响应时间一致。Bucket 权限变化的具体事件仍沿归属账号 ActionTrail 取证。

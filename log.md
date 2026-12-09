@@ -4154,3 +4154,5 @@
 - 2026-12-09：记录开放平台成片上传失败时，用 Athena 终态及 OSS AccessDeniedDetail 定位实际写入权限的复核方法。
 
 - 2026-12-09：记录 Batch 行级 image_unavailable 的双路径映射及与共享 OSS 故障的逐行证据边界。
+
+- 2026-12-09：补 Batch Dispatcher 历史 Pod IP 到 OSS PutObject 403 的原始回执关联及三轮重试验收。
