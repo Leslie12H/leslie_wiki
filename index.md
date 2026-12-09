@@ -1,4 +1,4 @@
-- 2026-12-09：[Magi-2 飞书机器人填表接入](domains/sandai-platform/refs/magi-feishu-bot-table-write.md) — 核对话题工具、专用飞书 CLI、应用 scope 和目标表授权。
+- 2026-12-09：[Magi-2 飞书机器人填表接入](domains/sandai-platform/refs/magi-feishu-bot-table-write.md) — 核对话题工具、专用飞书 CLI、应用 scope 和目标表授权，附原生接口与视图内回填验收。
 
 - 2026-12-09：[平台大用量聚合提速后仍需单独验收状态分页](domains/sandai-platform/pitfalls/platform-usage-phase0-aggregate-vs-pagination.md) — PR #574 的 Dev 冒烟、百万级聚合和状态深分页回归对照。
 
