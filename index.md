@@ -1,3 +1,5 @@
+- 2026-12-09：[方舟模型校验 400 提前结束外链复测](domains/sandai-platform/pitfalls/ark-model-validation-before-media.md) — 用生产模型规格、请求阶段和错误码反查核对是否进入素材下载。
+
 - 2026-12-09：[Worker 前处理失败后协调器无法回报](domains/sandai-platform/pitfalls/athena-worker-preprocess-error-orphan-no-token.md) — 关联 Worker 接单、素材 DNS 异常与协调器丢弃回执，定位 Athena 的 pending 状态滞留。
 
 - 2026-12-08：[Batch 创建 429 与未结束批次上限](domains/sandai-platform/pitfalls/batch-create-429-active-limit-idle-window.md) — 用上海入口、组织历史批次数和实际模型闲时策略定位 429。
