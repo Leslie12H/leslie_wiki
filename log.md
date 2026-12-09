@@ -4125,3 +4125,4 @@
 - 2026-12-08 ingest：补充 VidMuse Monitoring Agent 取证超时复发与 Admin 空诊断时的原始 Run 核对入口。
 
 - 2026-12-08 ingest：记录上海生产 Batch 创建 429 的未结束批次上限及 Athena 闲时窗口回查。
+- 2026-12-09 ingest：记录 Athena Worker 前处理失败后协调器丢弃错误、Job 滞留的查证方法。

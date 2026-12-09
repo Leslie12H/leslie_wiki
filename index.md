@@ -1,3 +1,5 @@
+- 2026-12-09：[Worker 前处理失败后协调器无法回报](domains/sandai-platform/pitfalls/athena-worker-preprocess-error-orphan-no-token.md) — 关联 Worker 接单、素材 DNS 异常与协调器丢弃回执，定位 Athena 的 pending 状态滞留。
+
 - 2026-12-08：[Batch 创建 429 与未结束批次上限](domains/sandai-platform/pitfalls/batch-create-429-active-limit-idle-window.md) — 用上海入口、组织历史批次数和实际模型闲时策略定位 429。
 
 - 2026-12-08：[Playground 自动时长需要消费目录的特殊值](domains/sandai-platform/pitfalls/playground-adaptive-duration-schema.md) — 用目录与页面对照检查自动选项和冻结提示。
