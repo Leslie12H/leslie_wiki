@@ -1,3 +1,5 @@
+- 2026-12-09：[平台大用量聚合提速后仍需单独验收状态分页](domains/sandai-platform/pitfalls/platform-usage-phase0-aggregate-vs-pagination.md) — PR #574 的 Dev 冒烟、百万级聚合和状态深分页回归对照。
+
 - 2026-12-09：[Musi 定时任务暂停与已读恢复验收入口](domains/vidmuse/refs/musi-schedule-inactivity-validation.md) — 用扫描 Job、同一批任务 ID 和真实前端已读回执核对暂停与恢复。
 
 - 2026-12-09：[方舟模型校验 400 提前结束外链复测](domains/sandai-platform/pitfalls/ark-model-validation-before-media.md) — 用请求阶段核对素材下载，补充同一输入改用 1080p 的生产复测。
