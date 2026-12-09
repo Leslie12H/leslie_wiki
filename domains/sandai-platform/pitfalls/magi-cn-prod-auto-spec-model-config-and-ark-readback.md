@@ -22,3 +22,9 @@ links: [magi-adaptive-pe-validation, sandai-api-platform-development-entrypoints
 **How to apply**　为单独自动时长、单独自适应画幅及双自动各准备一对输入，保持提示词、种子、分辨率和固定维度一致，只切换 PE。在方舟和原生 v2 分别运行。由公开 Task ID 查 Athena 作业的 `promptEnhancement`、`extra.expansionMode`、扩写存在性及选档值，再核对终态详情、签名文件可读性和 ffprobe 像素宽高。固定字段与提示词冲突时，以实际回传是否保留固定值判断。
 
 - 本轮两入口共 12 条自动请求及一条方舟固定对照均出片。PE 开启的六条均有扩写，关闭的六条均完成选档，三种组合在每对中的选档一致。方舟回传 1080p，原生 v2 回传比例及实测宽高。逐单证据和可复用请求位于 API 工作区 `.local/prod-cn-magi-adaptive-pe-20261209/REPORT.md`。 [Magi 自动规格验收入口](../refs/magi-adaptive-pe-validation.md) · [查询字段契约](https://github.com/world-sim-dev/zeus/blob/ac2dec57a8470d62f94f3e8ac6e6e8d3e672529a/docs/openapi-v2-generations.md#查询)
+
+## 2026-12-09 美西生产 PE 开关配对复测
+
+**Why**　北京时间 21:59–22:01 在美西入口用同一套样本回归，模型标识是 `magi-2`，Athena 项目为 `magi-prod-global`。美西两个生产变体均允许自动时长与自适应画幅。13 个生成任务均受理并交付成片。
+
+**How to apply**　用各区独立 QA 凭据、相同入参和 PE 配对进行复验。取证时先核对区域实际模型配置与 Athena 项目，再比较建单、选档、提示词是否扩写、公开查询与成片。2026-12-09 的两区样本逐条对齐，13 对终态、选定时长和画幅、接口规格及实片尺寸、播放时长均一致。方舟的 21:9 对照回传 1080p，成片为 2206×946。美西逐单回执和执行器在 API 工作区 `.local/prod-us-magi-adaptive-pe-20261209/REPORT.md`。 [方舟查询契约](https://github.com/world-sim-dev/zeus/blob/ac2dec57a8470d62f94f3e8ac6e6e8d3e672529a/docs/openapi-ark.md#查询视频任务)
