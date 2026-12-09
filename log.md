@@ -4158,3 +4158,5 @@
 - 2026-12-09：补 Batch Dispatcher 历史 Pod IP 到 OSS PutObject 403 的原始回执关联及三轮重试验收。
 
 - 2026-12-09：补充生产 Batch 入口、Zeus 批次与行、Athena idle Job 和 Grafana group 的受理对账口径。
+
+- 2026-12-09 ingest：记录 CN 生产 magi-2 自动规格准入、1080p 档位与六种画幅详情回传。
