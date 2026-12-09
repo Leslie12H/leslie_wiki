@@ -2,7 +2,7 @@
 name: sandai-api-platform-moderation-failure-census-entrypoints
 type: reference
 created: 2026-11-20
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [sandai, api-platform, zeus, athena, moderation, aliyun, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-output-moderation-receipts]
 ---
@@ -113,3 +113,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 回执的 `riskWords` 可用 `&` 记录组合命中，组合的两个词可以落在不同句法位置。也可能同时返回多个标签及一串词，其中含大小写变体。逐个定位原词在送审段中的语境，保留组合及标签原值。回执未给词与标签的逐一映射时，报告同段共现，并保留单词与具体标签的对应关系未知。[组合词样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11102784&from=1796695500000&to=1796695650000) · [多标签样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11148918&from=1796702900000&to=1796703050000)
 
 图中文字命中「领导人姓名」时，先枚举当前任务所有已拒绝图片，任务的 `failed_item` 只指向主要失败项。逐个对照 Green DataId 的标签与原图姓名语境。若回执只有标签和分数，原图可疑同名仅作推断，具体 OCR 命中词及区域仍未知。文书只保留类型与必要的复核线索，避免保存或转贴个人证件号、联系电话及原图。[文书图点查样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11233910&from=1796716300000&to=1796716450000)
+
+## 2026-12-09 独立参考音频的 Green 回执入口
+
+**Why:** Athena 的输入音频中高风险拒绝可能只给总体风险等级，独立音频回执提供切片、转写和关键词。成片语音切片则沿视频 TaskId 回查。
+
+**How to apply:** 从 Athena 失败音频项取供应商 `task_id` 和 `review_id`。进入 Green 的「机器审核增强版 → 语音审核 → 结果查询」，按 TaskId 精确查并用 DataId 对齐。点「详情」核对时间窗、转写和「片段返回参数」中的 `riskTips`、`riskWords`。返回的 `&` 组合按完整转写解释。素材编号先按 Athena 审核项排序，在相同类型内计数。[Green 语音审核结果](https://yundun.console.aliyun.com/?p=cts#/audioReview/resultQuery/cn-shanghai) · [Athena 参考音频案例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11324926&from=1796727800000&to=1796727970000)
