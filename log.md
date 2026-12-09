@@ -4160,3 +4160,5 @@
 - 2026-12-09：补充生产 Batch 入口、Zeus 批次与行、Athena idle Job 和 Grafana group 的受理对账口径。
 
 - 2026-12-09 ingest：记录 CN 生产 magi-2 自动规格准入、1080p 档位与六种画幅详情回传。
+
+- 2026-12-09 | ingest | 回核 Magi 自动档的 PE 模式、画幅映射和可接受时长并集。

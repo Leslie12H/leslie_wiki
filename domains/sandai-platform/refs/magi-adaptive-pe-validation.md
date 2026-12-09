@@ -2,7 +2,7 @@
 name: sandai-magi-adaptive-pe-validation
 type: reference
 created: 2026-12-05
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [sandai-platform, magi, athena, prompt-enhancement, adaptive, testing]
 links: [sandai-api-platform-development-entrypoints, athena-reference-pe-empty-output]
 ---
@@ -41,3 +41,9 @@ links: [sandai-api-platform-development-entrypoints, athena-reference-pe-empty-o
 **Why:** 在同一条提示词、种子和入口下只切换 PE，可验证选档是否依赖增强。Dev fake 的时长单独自动用例中，提示词指定 8 秒、9:16 而请求固定 4:3，开、关 PE 都交付 8 秒、4:3。提示词指定 12 秒、1:1 而请求固定 21:9，开、关 PE 都交付 12 秒、21:9。相同 4 秒、4:3 的 V2 对照中，双自动在开、关 PE 时均到达输出审核错误，时长单独自动的两条都成功。
 
 **How to apply:** 保持提示词、种子、入口、材料和目标值相同，把双自动、仅时长自动和仅画幅自动分别在开关 PE 下配对，再单独测提示词与固定请求维度冲突。用审核记录的 Athena Job ID 定位 Stage 1 的 `reference spec resolved`，核对日志的 `duration` 与 `aspect_ratio`。审核异常时，公开 GET 可能缺少选档；保留失败阶段，按 Job 另查。验真实成片时用 `ffprobe` 同时检查容器时长、像素宽高和显示画幅。Dev fake 实测固定样本为 720×480、5.375 秒，显示画幅可为 16:9。配对测试回执见 `Apipltform/.local/pr554-pr912-dev-20261208-specs/`。
+
+## 2026-12-09 回核 Zeus 自动档配置契约
+
+**Why:** 2026-12-08 Dev M1 配了默认 design 和长提示词 minimal 规则。双自动、仅时长自动、仅画幅自动的关 PE 用例实际都以 none 进入 Athena Stage 1，长提示词同样如此。纯文本与参考生的 adaptive 在下游都成为 auto。M1 同时配置了 4–15 秒的固定区间和 -1，固定 8 秒与自动时长都受理。Admin 对仅有 -1、没有固定区间或正时长档位的配置返回 HTTP 400。
+
+**How to apply:** 从 [模式合并](https://github.com/world-sim-dev/zeus/blob/46644e3831c6d0fd6c683f519449309063b5b0dc/modules/domain/src/main/java/co/sandai/zeus/domain/modelconfig/ModelOptionResolver.java#L102-L119) 和 [派发 DTO](https://github.com/world-sim-dev/zeus/blob/46644e3831c6d0fd6c683f519449309063b5b0dc/modules/infra/src/main/java/co/sandai/zeus/infra/infer/dto/InferPipelineDTO.java#L40-L43) 确认实际下发值。按 [变体选择](https://github.com/world-sim-dev/zeus/blob/46644e3831c6d0fd6c683f519449309063b5b0dc/modules/domain/src/main/java/co/sandai/zeus/domain/modelconfig/ModelVariant.java#L31-L48) 和 [Admin 配置校验](https://github.com/world-sim-dev/zeus/blob/46644e3831c6d0fd6c683f519449309063b5b0dc/modules/domain/src/main/java/co/sandai/zeus/domain/modelconfig/ModelConfigValidator.java#L162-L188) 回查同一变体的离散档和固定区间。开放 -1 时保留原本可选的正时长，或显式配回目标区间。证据在工作区 `.local/magi-artifact-dev-20261208/`，对应 A02、A04、A06、A07、A12、E06 和 F01。
