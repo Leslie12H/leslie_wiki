@@ -1,3 +1,5 @@
+- 2026-12-09：[外链历史 503 复测需核对当次下载原因](domains/sandai-platform/pitfalls/ark-historical-503-dev-replay-pr559.md) — PR #559 Dev 验收，覆盖原始读流截断、DNS、TLS 对照与调用方断开。
+
 - 2026-12-09：[Staging 指定模型与方舟 ratio 复验](domains/sandai-platform/pitfalls/zeus-dev-release-image-tag-drift.md#2026-12-09-指定模型复验与-ratio-修复) — CN 六画幅及 21:9 回包，Global 模型解析拒绝，附单独 Platform 发布的版本核对入口。
 
 - 2026-12-09：[Magi-2 飞书机器人填表接入](domains/sandai-platform/refs/magi-feishu-bot-table-write.md) — 核对话题工具、专用飞书 CLI、应用 scope 和目标表授权，附原生接口与视图内回填验收。
