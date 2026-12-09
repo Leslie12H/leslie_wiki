@@ -2,7 +2,7 @@
 name: offline-batch-api-test-entrypoints
 type: reference
 created: 2026-12-06
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [sandai, zeus, openapi, athena, batch, testing]
 links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-tiers, v2-creation-preparation-timeout]
 ---
@@ -228,3 +228,7 @@ links: [sandai-api-platform-development-entrypoints, openapi-video-scheduling-ti
 [双 Staging 发布](https://github.com/world-sim-dev/zeus/actions/runs/48011962717) 后，实际 OpenAPI 与 Batch Dispatcher Pod 镜像包含 #571。两区均提交两条约 4.56 MB 的合成 PNG 内联行，一条用正常业务字段，另一条在图像后写 `duration=0`。创建均返回 202，读取结果清单均返回 200，两个时长负例都返回 `invalid_parameter`。
 
 CN 批次 `878919006915141` 的合法行达到 `running=1`。沿 `/api/v1/platform/credits/transactions?apiKeyId=…` 用提交时的 Key ID 匹配 Task `878919110457797`，用量明细为 `processing`，支持成功创建了生成任务。随后读批次仍在运行，结果清单暂只有非法时长行。Global 批次 `878921592391877` 两行很快到终态，合法输入行在模型角色校验报 `invalid_parameter`，错误指向不支持图片角色。该测试组织当次目录只列出文本 `magi-2-fake`，Global 的证据覆盖大字段扫描与行级错误处理。模型可用范围按实际目录和组织回读。
+
+### 2026-12-09 指定模型下的 Batch 结果边界
+
+CN 使用 `test-magi-2`、`1080p` 重跑两条同体积约 4.56 MB 的内联样本，批次 `879260914990405` 返回 202。合法行创建生成任务 `879261002292485`，用量明细在本次回查时为 `processing`。非法时长行快速得到 `invalid_parameter`。前一日相同大小的 CN 样本在本次回查已终态，合法行保留已创建的 Task `878919110457797`，结算错误为 `batch_expired`。按 Task ID 区分已通过解析与未在完成窗口内出片，不能只凭 `batch_expired` 反推发生了 EOF。

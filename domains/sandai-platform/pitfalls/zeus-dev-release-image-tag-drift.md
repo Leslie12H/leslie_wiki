@@ -2,7 +2,7 @@
 name: zeus-dev-release-image-tag-drift
 type: pitfall
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [sandai, zeus, openapi, ark, dev, deployment]
 links: [sandai-api-platform-development-entrypoints]
 ---
@@ -30,3 +30,9 @@ Dev OpenAPI 在北京时间 15:11 就绪。按 [Magi Dev 重部署](https://gith
 ## 2026-12-08 Staging Global 的 1080p fake 对照
 
 同一 [双 Staging 发布](https://github.com/world-sim-dev/zeus/actions/runs/48011962717) 后，Global 测试组织当次仅有 `magi-2-fake`，用其两种可选画幅 `16:9`、`9:16` 各生成 4 秒。两条任务分别为 `878921592600773` 与 `878921595295941`，均成功，详情均返回 `1080p`，实际 fake 视频均为 720×480，详情省略 `ratio`。历史 `720p` 任务 `872950286054533` 回查也返回 `720p`。这组对照能证明分辨率字段读取的请求档位，真实画幅的成片证据见同日 CN 用例。
+
+## 2026-12-09 指定模型复验与 ratio 修复
+
+[双区 Staging 发布](https://github.com/world-sim-dev/zeus/actions/runs/48218292740) 的 OpenAPI 镜像包含 [固定比例优先回显](https://github.com/world-sim-dev/zeus/commit/038a93a0e2cea69d006dcbdd7cf63542969c47a6)；后续 [CN Platform 单独发布](https://github.com/world-sim-dev/zeus/actions/runs/48226937314) 对应不同镜像，不能据此推断 OpenAPI 已换版本。按用户指定用 CN `test-magi-2` 生成六种固定画幅，六条均成功回传 `1080p` 及各自请求的 `ratio`。`21:9` 成片仍为 2206×946，详情已返回 `21:9`，任务 `879260915768645`。
+
+Global 测试组织登录有效，目录当时只有 `magi-2-fake`。按指定模型 `magi-2` 实发 `1080p 16:9` 后，建单返回 HTTP 400 `InvalidEndpointOrModel.NotFound`，字段为 `model`，Trace `445fa47d749652534141afab6408bdc6`。该镜像在产品模型配置缺失或停用时返回此错误，组织访问策略在模型解析之后处理。复查沿目标环境实际模型目录与同一组织的正常创建入口进行。 [模型解析](https://github.com/world-sim-dev/zeus/blob/038a93a0e2cea69d006dcbdd7cf63542969c47a6/modules/domain/src/main/java/co/sandai/zeus/domain/modelconfig/ModelConfigService.java)
