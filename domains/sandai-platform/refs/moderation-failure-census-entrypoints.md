@@ -145,3 +145,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** 单看回执词无法判断语境或跨词匹配。对比同一审核回执的原文片段，才能进行误判初筛。
 
 **How to apply:** 在 Grafana 关键词排行的「命中附近原文」查看所选入口、同一统计窗口内的一条脱敏样例及送审来源。按 Green DataId 对齐提示词和独立音频；视频语音按供应商 TaskId 和风险切片对齐。联立词优先选在同一回执原文定位到各词的记录，距离较远时保留各词附近片段。只有部分词可定位时标注部分命中词未定位；无法定位时显示状态。脱敏后再发布短片段，原始正文和任务关联明细留在受控取数阶段。样例用于初筛，做单案结论时继续核对当次回执及同一任务的其他审核项。
+
+## 2026-12-09 原始成片上传失败的终态归因
+
+**Why:** Athena 审核已通过的任务还可能在上传成片时失败。OSS 错误正文的 bucket acl 是通用提示，具体被拒动作和权限类型应从回执的 AccessDeniedDetail 中读取。
+
+**How to apply:** 按平台任务号关联 Athena jobs 和 job_moderation，核对输入审核、失败项和 state.failed_reason。如写入 output_original.mp4 被拒，按 OSS RequestId 对齐 AuthAction、PolicyType、NoPermissionType。oss:PutObject 与 ImplicitDeny 组合指向该身份缺少覆盖本次写入的 Allow。生产任务所访问的目标桶、工作负载实际身份及资源组授权应各自回读，桶名用于定位。记录任务链接和请求号指针，错误正文中的诊断密文、凭据和用户素材留在访问受控的原系统。[Athena 样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11751860&from=1796805920000&to=1796806700000) · [阿里云 RAM 无权限排查](https://help.aliyun.com/zh/ram/support/how-to-troubleshoot-an-access-denied-error)
