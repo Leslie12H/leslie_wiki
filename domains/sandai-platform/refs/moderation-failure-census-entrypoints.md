@@ -125,3 +125,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** 同一套道具画面可在不同任务占用不同参考图序号。回执的中国地图标签和置信度不足以确定具体地理边界或规则。
 
 **How to apply:** 按每条任务的失败图位及 Green DataId 逐条对齐回执和预览，再比对道具画面。古地图卷轴案例中，回执能确认命中地图类标签；图片有地图轮廓，供应商未给触发区域，不能据此判定具体边界违规或误判。[古地图道具样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11709813&from=1796800400000&to=1796800550000)
+
+## 2026-12-09 自定义词库联立词的任务计数
+
+**Why:** 审核回执按送审片段记录。同一任务可能有多个拒绝段，也可能在同段命中多个联立词。供应商结果还可能混有直连验证记录。关键词出现在送审正文，只能用于找候选。
+
+**How to apply:** 冻结北京时间范围，按角色词分页查 [Green 文本审核结果](https://yundun.console.aliyun.com/?p=cts#/textReview/resultQuery/cn-shanghai) 和可按转写检索的 [独立语音审核结果](https://yundun.console.aliyun.com/?p=cts#/audioReview/resultQuery/cn-shanghai)。用各关键词的返回总数、实际覆盖条数和去重计数检验分页。保留 `riskWords`、`customizedWords` 的原始分组，按规则表区分指定组合、其他联立词和仅角色名单词。同样的角色在正文出现但回执无相应命中时，排除在任务归因之外。依 Green DataId 关联 Athena 已拒绝项和任务内容审核终态；缺 DataId 时补核短时间窗与送审段 SHA-256。按平台 Task ID 去重，保留每词的多标签归属。未关联任务的回执按回执条数报告。独立语音全文查询的覆盖以该入口为准，成片音轨沿视频回执另外核对。
