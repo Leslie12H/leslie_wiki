@@ -4156,3 +4156,5 @@
 - 2026-12-09：记录 Batch 行级 image_unavailable 的双路径映射及与共享 OSS 故障的逐行证据边界。
 
 - 2026-12-09：补 Batch Dispatcher 历史 Pod IP 到 OSS PutObject 403 的原始回执关联及三轮重试验收。
+
+- 2026-12-09：补充生产 Batch 入口、Zeus 批次与行、Athena idle Job 和 Grafana group 的受理对账口径。

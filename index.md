@@ -58,7 +58,7 @@
 
 - 2026-12-06：[Athena 前处理滚动发布时的素材租约冲突](domains/sandai-platform/pitfalls/athena-reference-lease-rollout-errors.md) — 用异常类型、Pod 批次和重试处理解释控制面回滚日志。
 
-- 2026-12-06：[开放平台闲时队列完成量](domains/sandai-platform/refs/openapi-idle-queue-hourly-completions.md) — 双区每小时完成图、Athena 队列与 Zeus 公开终态口径和策略回查。
+- 2026-12-06：[开放平台闲时队列完成量](domains/sandai-platform/refs/openapi-idle-queue-hourly-completions.md) — 双区每小时完成图、Athena 队列与 Zeus 公开终态口径和策略回查。 补充真实 Batch 受理批次、JSONL 行数与 Grafana idle Job 对账。
 
 - 2026-12-06：[Higgsfield 盘中告警 Job 达到重试上限](domains/sandai-platform/refs/higgsfield-sla-history.md#盘中告警-job-达到重试上限) — 按同一轮次对齐 SLA 计算、通知状态与 Pod 日志，含飞书 10014 和独立定时任务的暂停回读。
 
