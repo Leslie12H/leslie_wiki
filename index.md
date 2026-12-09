@@ -1,3 +1,5 @@
+- 2026-12-09：[Staging 成片成功后详情 503 与 OSS 签名失败](domains/sandai-platform/pitfalls/staging-video-regional-endpoint-signing-failed.md) — 双区对齐后台选档、PE 和成片元数据，按 Task ID 追查公开详情取链失败。
+
 - 2026-12-09：[CN 生产 Magi 自动规格准入与方舟回传](domains/sandai-platform/pitfalls/magi-cn-prod-auto-spec-model-config-and-ark-readback.md) — 对齐运行版本、模型变体、公开详情与实片，核对自动请求 400 和 21:9 回传。
 
 - 2026-12-09：[Athena 共享 OSS 拒绝访问造成推理集群同步降产](domains/sandai-platform/pitfalls/athena-shared-oss-access-denied.md) — 按终态复算、跨集群 Job 上传日志和权限审计对照，含双区恢复核对。
