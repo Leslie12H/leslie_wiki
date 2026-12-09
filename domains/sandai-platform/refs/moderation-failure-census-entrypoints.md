@@ -136,6 +136,12 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 
 **Why:** 生产 Athena 审核终态和审核项能提供任务关联键，但 2026-12-09 固定取数窗口的已拒绝项未保存关键词回执。直接用平台失败标签会把标签当成词。需要用 Green 原始回执匹配明确命中词，同时显示有词覆盖率。
 
-**How to apply:** [Grafana 关键词占比](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-moderation-keyword-share/a17f694) 首版为两区生产生成任务固定快照，按 Athena 拒绝终态时间归窗。分母是同期去重的 `content_policy_violation` 任务，分子是同一词关联到的已拒任务，联立词保留整体。按 DataId 对齐提示词、图片和参考音频；视频以明确语音风险筛出候选并按 TaskId 分页回读语音切片。图片标签单独解释；多词命中允许比例合计超过 100%。只发布经过脱敏的汇总词和计数，任务关联留在受控的取数阶段。首版验收逐个核对全部、国内和海外的总数、排序及覆盖率。
+**How to apply:** [Grafana 关键词占比](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-moderation-keyword-share/a17f694) 首版为两区生产生成任务固定快照，按 Athena 拒绝终态时间归窗。分母是同期去重的 `content_policy_violation` 任务，分子是同一词关联到的已拒任务，联立词保留整体。按 DataId 对齐提示词、图片和参考音频；视频以明确语音风险筛出候选并按 TaskId 分页回读语音切片。图片标签单独解释；多词命中允许比例合计超过 100%。首版发布经过脱敏的汇总词和计数，任务关联留在受控的取数阶段。首版验收逐个核对全部、国内和海外的总数、排序及覆盖率。
 
 持续刷新需要由服务端使用授权身份读取 [Green GetScanResult](https://help.aliyun.com/zh/document_detail/3065341.html) 或从 Athena 审核客户端持久化必要回执。以稳定任务 ID、审核项和命中词幂等入库，跟踪供应商查询水位、分页覆盖和任务关联失败。关键词文本不要放进 Prometheus 标签。Grafana 查询只读汇总层。快照看板当前没有启用持续采集。
+
+## 2026-12-09 按词查看送审原文
+
+**Why:** 单看回执词无法判断语境或跨词匹配。对比同一审核回执的原文片段，才能进行误判初筛。
+
+**How to apply:** 在 Grafana 关键词排行的「命中附近原文」查看所选入口、同一统计窗口内的一条脱敏样例及送审来源。按 Green DataId 对齐提示词和独立音频；视频语音按供应商 TaskId 和风险切片对齐。联立词优先选在同一回执原文定位到各词的记录，距离较远时保留各词附近片段。只有部分词可定位时标注部分命中词未定位；无法定位时显示状态。脱敏后再发布短片段，原始正文和任务关联明细留在受控取数阶段。样例用于初筛，做单案结论时继续核对当次回执及同一任务的其他审核项。
