@@ -234,3 +234,9 @@ CN 批次 `878919006915141` 的合法行达到 `running=1`。沿 `/api/v1/platfo
 CN 使用 `test-magi-2`、`1080p` 重跑两条同体积约 4.56 MB 的内联样本，批次 `879260914990405` 返回 202。合法行创建生成任务 `879261002292485`，用量明细在本次回查时为 `processing`。非法时长行快速得到 `invalid_parameter`。前一日相同大小的 CN 样本在本次回查已终态，合法行保留已创建的 Task `878919110457797`，结算错误为 `batch_expired`。按 Task ID 区分已通过解析与未在完成窗口内出片，不能只凭 `batch_expired` 反推发生了 EOF。
 
 Global `magi-2` 在同日恢复可用后补测同一对 4.56 MB 内联行。批次 `879264288852933` 返回 202，非法时长行按预期返回 `invalid_parameter`，合法图片行进入 `running=1`，按提交 Key 的用量明细定位任务 `879264387537797`，回查为 `processing`。该正例覆盖内联素材导入和建单，成片终态继续沿 Batch 详情与结果清单回查。
+
+## 2026-12-09 image_unavailable 的 Batch 行级归因
+
+**Why:** 行级 image_unavailable 和空 task_id 可定位到生成建单前的图片准备。外链读取失败可直接映射为该错误，素材依赖异常在 Batch 重试耗尽后也可写成同一错误。用户回包不足以认定图片 URL 不可用。
+
+**How to apply:** 按 custom_id、失败的毫秒时间与组织筛选生产 Batch 行账本。custom_id 的唯一键包含 batch_id。对齐同批任务号、原输入字节区间与行错误，再从逐行素材日志核对来源和步骤。只有同一行或同一 Trace 的回执能区分下载和写入 OSS。同期同组织的在线请求可用来比对故障模式。遇到结果 5 行同时失败的样例时，以 [共享 OSS 故障](../pitfalls/athena-shared-oss-access-denied.md) 做横向对照，并保留逐行未归因状态。可回查 [Batch 错误收敛逻辑](https://github.com/world-sim-dev/zeus/blob/90ce58dd95bb4dcabec9f0909976e68474d6d35d/modules/openapi/src/main/java/co/sandai/zeus/openapi/v2/batches/BatchFeeder.java#L142-L175)。
