@@ -2,7 +2,7 @@
 name: sandai-platform-content-review-unavailable
 type: pitfall
 created: 2026-11-26
-updated: 2026-12-08
+updated: 2026-12-10
 tags: [sandai, openapi, athena, moderation, aliyun-green]
 links: [sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -45,3 +45,9 @@ Zeus 对外提示和失败码沿 [AthenaModerationProjection](https://github.com
 **Why:** 修复版 PostprocessWorker 已运行后，部分 Dev fake 双自动任务进入阿里云输出审核并返回 `content_policy_violation`。Dev fake 有确定性的 Job ID 抽样逻辑。命中的 Job 会选择 `athena-dev-review.mp4` 作为送审产物。A01、A02 的 Athena 选档均为 6 秒、16:9。两条阿里云回执均记录画面高风险、`pornographic_adultContent_1002_lib` 命中 3 帧、语音无风险。冻结以 `MODERATION_OUTPUT_REJECT` 释放。此前旧 Worker 的 `service_unavailable` 来自参数反序列化，应依照各自审核账本确认。
 
 **How to apply:** 先在当前 ACK Pod 核对运行镜像。用 Stage 1 日志验证规格，按 Athena Job ID 回查 fake 抽样条件和输出审核 `final_video`，再按供应商 TaskId 核对对应回执。对规格成功路径用同样参数追加正常交付对照，并保留原拒绝单作退款证据。真实尺寸、实测时长与选档字段要分别核对。逐项 Dev 记录在 API 开放平台工作区 `.local/magi-artifact-dev-20261208/`。[后处理修复发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48051393880) · [Dev 抽样条件](https://github.com/world-sim-dev/athena-admin/blob/9c2a918b4d538539de421babb8bd4827fa2946ee/ApiService/services/job.py#L732-L742) · [测试片选择](https://github.com/world-sim-dev/athena-admin/blob/9c2a918b4d538539de421babb8bd4827fa2946ee/ApiExternal/providers/fake/__init__.py#L79-L83)
+
+## 素材上传的预览审核
+
+**Why:** 2026-12-10 在美国生产用 POST /v1/assets 上传一个扩展名为 .mp4 的可解码 QuickTime 录像。Zeus 日志将素材识别为 MOV，并在 MODERATION 阶段记录 ModerationException。客户端收到 HTTP 503 / 00006，响应无 Asset ID。日志中的内部素材 ID 用同组织 API Key 查询返回 HTTP 404 / 00005。视频预览审核失败可以发生在素材 ID 分配之后、写入素材记录之前。审核供应商的具体错误仍未知。
+
+**How to apply:** 保留原文件并用 ffprobe 检查实际封装，记录地区、请求时间、Request ID、Trace ID 和业务码。按准确标识查区域 Zeus 的 /app/logs/zeus-digest.log，核对 route、mediaType、stage、errorType 和内部 assetId。日志给出内部 ID 时，可用同一组织的 Key 调用 GET /v1/assets/{id} 复核可访问性。若需判断容器是否影响预览，按实际镜像回看预览审核分支，再用受控的同画面、同编码换封装样本对照。单次 503 可定位该请求的失败阶段，供应商或容器根因需要相应证据。[视频上传预览审核实现](https://github.com/world-sim-dev/zeus/blob/90ce58dd95bb4dcabec9f0909976e68474d6d35d/modules/openapi/src/main/java/co/sandai/zeus/openapi/v1/asset/MagiAssetUpload.java#L59-L74) · [素材读回接口](https://platform.sand.ai/docs/get-asset/)
