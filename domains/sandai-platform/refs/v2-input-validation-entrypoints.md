@@ -2,7 +2,7 @@
 name: sandai-api-platform-v2-input-validation-entrypoints
 type: reference
 created: 2026-10-26
-updated: 2026-12-04
+updated: 2026-12-10
 tags: [sandai, openapi, v2, validation, testing, quota]
 links: [sandai-api-platform-openapi-quota-entrypoints, sandai-api-platform-global-acceptance-20261026]
 ---
@@ -158,3 +158,9 @@ Zeus Dev 管理后台任务详情的总体审核状态 `PASS` 可覆盖逐项审
 **Why**　Ark 的成功查询根据交付资产的像素短边生成 `resolution`。宽高约分后的值须在支持的画幅集合内才生成 `ratio`，交付资产的显示画幅元数据存在且资产 ID 匹配时可覆盖该值。某些生产画幅使用的像素尺寸与名义比例有小幅取整差异，导致无显示画幅元数据时省略 `ratio`。输出像素尺寸、创建时档位和 Ark 查询字段各有口径。
 
 **How to apply**　按任务 ID 在 Zeus 只读回查 `task.aspect_ratio`、交付视频 ID、对应资产宽高及 `extra_infer_args.outputVideoMetadata`，再用 Athena `jobs.request_id` 对齐实际入参和产物宽高。依据当时生产 OpenAPI 镜像提交定位 [Ark 查询字段生成](https://github.com/world-sim-dev/zeus/blob/dev/modules/openapi/src/main/java/co/sandai/zeus/openapi/compatible/ark/ArkGenerationController.java) 与 [原生 v2 响应字段](https://github.com/world-sim-dev/zeus/blob/dev/modules/openapi/src/main/java/co/sandai/zeus/openapi/v2/generations/GenerationResponse.java)。原生 v2 和 Ark 的返回字段分别核查。能取得调用方原始 GET 回包时，以那份回包核实实际接口与字段。2026-12-04 的定向回查入口见工作区 `.local/three-task-ratio-20261204/`。
+
+## 2026-12-10 按请求时长复算 Magi 推理和 E2E
+
+**Why**　生成请求时长、产物元数据时长和执行耗时各有来源。以产物时长反选 15 秒请求会漏掉编码后时长偏离的成片。Athena 的 `options.duration` 是推理收到的归一化值，面向调用方复核原始入参时沿 Zeus 入参契约和任务记录查证。
+
+**How to apply**　按 Athena `public.jobs.created_at` 索引分片检查国内和美西项目，筛 `options.duration`，从 `outputs` 的主视频 `meta.duration` 取产物时长。推理取 Worker 回报的 `state.dit_job_duration`，监控中的运行阶段另取 `completed_at - started_at`。按项目和 `jobs.request_id` 关联 Zeus 任务 ID，按 ID 还原创建时间并匹配对应地区 SLS 的首个 `task_finished result=success` 毫秒时间。用同一批成功任务聚合两个均值，核对缺失、重复和截止边界。美西全文索引不命中终态时，用短时间分片在 `content` 列中解析，检查每片查询完整和回包计数。工作区 `.local/latency-15s-20261210/` 保留该次查询与汇总。
