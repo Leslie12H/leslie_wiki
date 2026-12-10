@@ -170,3 +170,9 @@ Zeus Dev 管理后台任务详情的总体审核状态 `PASS` 可覆盖逐项审
 **Why**　`state.preprocess_duration` 覆盖审核、参考素材校验和提示词增强等整个前处理阶段。PE 处理耗时另用 `pp_prompt_enhancement` 执行函数的起止事件。参考 PE 函数内可能准备参考素材、执行多个模型调用或命中已有检查点，单次上游调用和整个步骤分别计时。
 
 **How to apply**　沿 Athena `ApiService/preprocess.py` 的 `job_run_step` 复核日志起止。在上海 `inference-prod` 用 `job process_func start` 和 `job process_func run success` 提取应用时间。日志内列有其他预处理器，因此需确认活动 `pre_processor_id` 与任务记录中 `pp_prompt_enhancement` 的步骤 ID 一致。按 Athena Job ID、步骤 ID、Pod、PID 和线程关联同次执行，计算每个 Job 首次成功的步骤耗时。用 `options.promptEnhancement` 以及步骤状态核对开启、关闭、计时覆盖和重试。扫描分片以 SLS 的完整状态和明细计数验收，分片边界前后的事件一起配对。2026-12-10 的复算入口在工作区 `.local/latency-15s-20261210/pe/`。
+
+### 输出审核和全链路耗时分布
+
+**Why**　产物移交后会调度审核等后处理步骤，Athena 终态之后还有结果通知和公开状态落库。分布需要为各段固定起止，并用同一批任务对齐。
+
+**How to apply**　首个后处理步骤的 `state.queued_at` 到 Athena `completed_at` 是 Athena 后处理区间。延伸到 Zeus 首次公开成功可纳入结果同步与公开。输出审核从 `job_moderation.output_review.started_at` 算到输出阶段已完成且通过时的 `updated_at`，按 Job ID 抽样和 SLS `moderation stage decided` 的 `duration_ms` 对账。全链路从 Zeus 建单开始，以 Athena 建单、Athena 开始运行、首个后处理入队为主界线。用单独配对的 PE 步骤起止，从 Athena 建单到开始运行的区间拆出 PE 和其余前处理及等待。PE 关闭在全样本阶段分布中贡献零秒，开启但缺起止的任务需要记录覆盖缺口。逐任务把时间段相加对账 E2E，审核作为后处理子项。各段分位数从各自样本分布计算，E2E 分位数从每个任务的总时长计算。2026-12-10 的复算入口见工作区 `.local/latency-15s-20261210/postprocess/` 和 `.local/latency-15s-20261210/e2e/`。
