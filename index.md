@@ -1,4 +1,4 @@
-- 2026-12-10：[Zeus 国内和美国 Staging 生成与余额验收](domains/sandai-platform/refs/zeus-dual-staging-generation-and-balance.md) — 双区回读安全标识、分辨率和种子，对账余额并复核 GET 请求体差异。
+- 2026-12-10：[Zeus 国内和美国 Staging 生成与余额验收](domains/sandai-platform/refs/zeus-dual-staging-generation-and-balance.md) — 双区回读安全标识、分辨率和种子，对账余额并在 Spring MVC 隔离复现 GET 请求体未校验。
 
 - 2026-12-10：[Zeus PR #576 Dev 安全标识与输出规格验收](domains/sandai-platform/refs/zeus-pr576-dev-safety-identifier-output.md) — 对照 Dev 镜像与 PR head，跨 V2 和方舟核对安全标识、null 契约和 seed 边界。
 
