@@ -1,5 +1,7 @@
 - 2026-12-10：[素材上传的预览审核](domains/sandai-platform/pitfalls/content-review-unavailable.md#素材上传的预览审核) — 按区域 Zeus 日志定位上传 503 的审核阶段，并用同组织回读确认内部素材 ID 的可访问性。
 
+- 2026-12-10：[Athena 未匹配路由的 404 触发推理 API 告警](domains/sandai-platform/pitfalls/athena-unmatched-404-inference-alert.md) — 拆分 HTTP 状态和路由，沿 ALB 复核探测流量并对照建单与交付。
+
 - 2026-12-09：[方舟单首帧开启提示词增强时的空文本提交失败](domains/sandai-platform/pitfalls/ark-first-frame-empty-prompt-with-pe.md) — 从受理后 422 回查持久化提示词及两版校验器，并用同组合生产成片验证 4 秒。
 
 - 2026-12-09：[Staging 成片成功后详情 503 与 OSS 签名失败](domains/sandai-platform/pitfalls/staging-video-regional-endpoint-signing-failed.md) — 双区对齐后台选档、PE 和成片元数据，按 Task ID 追查公开详情取链失败。
