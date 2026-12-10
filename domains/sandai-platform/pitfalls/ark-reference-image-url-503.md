@@ -2,7 +2,7 @@
 name: sandai-ark-reference-image-url-503
 type: pitfall
 created: 2026-11-27
-updated: 2026-12-04
+updated: 2026-12-10
 tags: [sandai-platform, openapi, ark, reference-media, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-openapi-task-config-dashboard]
 ---
@@ -64,3 +64,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-openapi-task-config-
 **Why:** 2026-12-04 08:55–09:10（北京时间），两张同一 CloudFront 域名的参考图在上海各匹配到 3 笔独立创建 503。六笔均记录 `stage=DOWNLOAD` 和 `downloadReason=SSLHandshakeException`，请求耗时 85–155 ms。后来从本机完整 GET 两张图均返回 200，抽查的四个 CDN 地址也通过 TLS 1.2 和 1.3 证书验证。生产日志只保留异常类型，故障时的 TLS alert、对端 IP 和证书链仍需另查。
 
 **How to apply:** 用故障窗口、`sourceHost` 和 `sourcePath` 的文件名回查真实请求。输入索引只定位该请求里的位置，相同路径可能出现在不同位置。保留生产失败记录，再用带 SNI 和域名校验的独立 TLS 握手及两张图的完整 GET 检查当前可用性。本机复测可用只证明所测时刻和出口。脱敏请求对照见 API 工作区 `.local/star-35-trace-20261204/url-evidence.json`。
+
+## 美西方舟创建等待超时后的受理核对
+
+**Why**　2026-12-10 美西一次方舟创建排查中，Zeus 请求 `3d1d157fcf1445b4a8ec2bf1daba079a` 记录耗时 74.994 秒，18:16:02.832（北京时间）返回 200。原始提示词、5 秒、1080p、16:9、开启音频与单个参考视频的登记字节数均和调用方样本吻合。素材在 18:14:50.526 登记，Zeus 在 18:16:03.079 派发并于 18:24:47.743 记录成功。按完成时间减耗时得到应用起点 18:14:47.838，与调用方标记的 18:15:42.751 相差 54.913 秒。调用方时间的定义与请求 ID 未核实。登记记录创建在 OSS PUT 之前，不能用登记时间当下载或上传结束。 [Athena Job 12285369](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=12285369) · [生效版本的参考素材传输顺序](https://github.com/world-sim-dev/zeus/blob/ac2dec57a8470d62f94f3e8ac6e6e8d3e672529a/modules/domain/src/main/java/co/sandai/zeus/domain/asset/service/ReferenceMediaImporter.java#L83-L100)
+
+**How to apply**　在美西 Zeus 记录创建完成时间、耗时、HTTP 状态和任务 ID。调用方缺响应头时，按时间窗用 Athena 的原始提示词、生成配置和输入登记字节数交叉识别候选，再沿 Zeus 查首次终态。用调用方原始异常、耗时、开始或截止时间以及 ALB 请求记录做最终关联。区分创建接口等待、上游下载或转存耗时和受理后的推理，避免因客户端超时直接重发已受理的创建。成功请求的摘要只有总耗时，具体传输耗时需要同请求的链路数据。 [美西 Zeus 日志](https://sls.console.aliyun.com/lognext/project/k8s-log-c7c0ede6c71484f8da34a829954c50cd9/logsearch/co_sandai_zeus_prod?slsRegion=us-west-1) · [生效版本的成功和失败日志](https://github.com/world-sim-dev/zeus/blob/ac2dec57a8470d62f94f3e8ac6e6e8d3e672529a/modules/common/src/main/java/co/sandai/zeus/common/log/RequestOutcome.java#L567-L593)
