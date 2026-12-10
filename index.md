@@ -736,6 +736,7 @@
 ## Domains(业务系统)
 
 ### vidmuse — [业务全景](domains/vidmuse/README.md)
+- 2026-12-10：[默认 MV Runner 启动失败与告警覆盖](domains/vidmuse/pitfalls/mv-shared-skills-startup-and-alert-coverage.md) — 按生产 Plugin ID 复核业务终态、共享 Skills 启动失败及 HTTP 500 告警与定时执行的证据边界。
 - [Beta 首页 MAGI-2 示例复跑与候选数量](domains/vidmuse/pitfalls/beta-homepage-magi-2-comparison.md) — 核对预填长提示词与原图、一次提交触发多候选、正式受理回读与逐候选验收。
 - [Workflow Catalog、Thread 与 Plugin](domains/vidmuse/refs/workflow-catalog-thread-plugin.md) — 返回体限额、Git revision 发布、缓存/Job 重建验收、路径执行和字符串 null 过滤排查指针
 - [aion](domains/vidmuse/systems/aion.md) — agent/runtime/media generation 后端平台
