@@ -176,3 +176,5 @@ Zeus Dev 管理后台任务详情的总体审核状态 `PASS` 可覆盖逐项审
 **Why**　产物移交后会调度审核等后处理步骤，Athena 终态之后还有结果通知和公开状态落库。分布需要为各段固定起止，并用同一批任务对齐。
 
 **How to apply**　首个后处理步骤的 `state.queued_at` 到 Athena `completed_at` 是 Athena 后处理区间。延伸到 Zeus 首次公开成功可纳入结果同步与公开。输出审核从 `job_moderation.output_review.started_at` 算到输出阶段已完成且通过时的 `updated_at`，按 Job ID 抽样和 SLS `moderation stage decided` 的 `duration_ms` 对账。全链路从 Zeus 建单开始，以 Athena 建单、Athena 开始运行、首个后处理入队为主界线。用单独配对的 PE 步骤起止，从 Athena 建单到开始运行的区间拆出 PE 和其余前处理及等待。PE 关闭在全样本阶段分布中贡献零秒，开启但缺起止的任务需要记录覆盖缺口。逐任务把时间段相加对账 E2E，审核作为后处理子项。各段分位数从各自样本分布计算，E2E 分位数从每个任务的总时长计算。2026-12-10 的复算入口见工作区 `.local/latency-15s-20261210/postprocess/` 和 `.local/latency-15s-20261210/e2e/`。
+
+全链路瀑布将 `jobs.started_at` 至首个后处理入队命名为「Athena 执行至后处理入队」。撰写模型性能结论时，单独列出 Worker 的 `state.dit_job_duration`。前者包含执行链路到产物交接的时间，后者围绕 Worker 的模型流水线计时。逐 Job 保留两套计时的有符号差值，用于复核边界和异步回报影响。差值进入对账统计，E2E 瀑布继续使用原始阶段边界。2026-12-10 的差值分布与时序说明见工作区 `.local/latency-15s-20261210/e2e/summary.json`。
