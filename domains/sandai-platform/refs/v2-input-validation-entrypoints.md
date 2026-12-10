@@ -164,3 +164,9 @@ Zeus Dev 管理后台任务详情的总体审核状态 `PASS` 可覆盖逐项审
 **Why**　生成请求时长、产物元数据时长和执行耗时各有来源。以产物时长反选 15 秒请求会漏掉编码后时长偏离的成片。Athena 的 `options.duration` 是推理收到的归一化值，面向调用方复核原始入参时沿 Zeus 入参契约和任务记录查证。
 
 **How to apply**　按 Athena `public.jobs.created_at` 索引分片检查国内和美西项目，筛 `options.duration`，从 `outputs` 的主视频 `meta.duration` 取产物时长。推理取 Worker 回报的 `state.dit_job_duration`，监控中的运行阶段另取 `completed_at - started_at`。按项目和 `jobs.request_id` 关联 Zeus 任务 ID，按 ID 还原创建时间并匹配对应地区 SLS 的首个 `task_finished result=success` 毫秒时间。用同一批成功任务聚合两个均值，核对缺失、重复和截止边界。美西全文索引不命中终态时，用短时间分片在 `content` 列中解析，检查每片查询完整和回包计数。工作区 `.local/latency-15s-20261210/` 保留该次查询与汇总。
+
+### 同批任务的 PE 步骤计时
+
+**Why**　`state.preprocess_duration` 覆盖审核、参考素材校验和提示词增强等整个前处理阶段。PE 处理耗时另用 `pp_prompt_enhancement` 执行函数的起止事件。参考 PE 函数内可能准备参考素材、执行多个模型调用或命中已有检查点，单次上游调用和整个步骤分别计时。
+
+**How to apply**　沿 Athena `ApiService/preprocess.py` 的 `job_run_step` 复核日志起止。在上海 `inference-prod` 用 `job process_func start` 和 `job process_func run success` 提取应用时间。日志内列有其他预处理器，因此需确认活动 `pre_processor_id` 与任务记录中 `pp_prompt_enhancement` 的步骤 ID 一致。按 Athena Job ID、步骤 ID、Pod、PID 和线程关联同次执行，计算每个 Job 首次成功的步骤耗时。用 `options.promptEnhancement` 以及步骤状态核对开启、关闭、计时覆盖和重试。扫描分片以 SLS 的完整状态和明细计数验收，分片边界前后的事件一起配对。2026-12-10 的复算入口在工作区 `.local/latency-15s-20261210/pe/`。
