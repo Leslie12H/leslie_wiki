@@ -1,3 +1,5 @@
+- 2026-12-10：[Magi-2 查单先核对后台浏览器路径与编号类型](domains/sandai-platform/pitfalls/magi2-task-lookup-browser-path-and-asset-id.md) — 复现浏览器启动失败，按 Zeus 路由区分素材上传编号与生成任务号。
+
 - 2026-12-10：[Mac 查询 Athena Disagg 部署历史日志](domains/sandai-platform/refs/athena-disagg-logtail-macos.md) — 核对当前命令和只读鉴权，按部署标签分页导出 CI 或生产 SLS 日志。
 
 - 2026-12-10：[Zeus Dev 余额接口验收分开核对网关与应用状态](domains/sandai-platform/pitfalls/zeus-openapi-balance-dev-contract-checks.md) — 对照公网和应用端口验证文档下线，复核 GET 请求体、余额和组织限流。
