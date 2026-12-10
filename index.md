@@ -1,3 +1,5 @@
+- 2026-12-10：[Mac 查询 Athena Disagg 部署历史日志](domains/sandai-platform/refs/athena-disagg-logtail-macos.md) — 核对当前命令和只读鉴权，按部署标签分页导出 CI 或生产 SLS 日志。
+
 - 2026-12-10：[素材上传的预览审核](domains/sandai-platform/pitfalls/content-review-unavailable.md#素材上传的预览审核) — 按区域 Zeus 日志定位上传 503 的审核阶段，并用同组织回读确认内部素材 ID 的可访问性。
 
 - 2026-12-10：[Athena 未匹配路由的 404 触发推理 API 告警](domains/sandai-platform/pitfalls/athena-unmatched-404-inference-alert.md) — 拆分 HTTP 状态和路由，沿 ALB 复核探测流量并对照建单与交付。
