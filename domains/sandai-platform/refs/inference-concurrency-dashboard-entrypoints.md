@@ -768,6 +768,12 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 
 **How to apply:** 先按 Zeus Task ID 匹配 Athena 的 `jobs.request_id`。将 Zeus `prompt`、`enhancedPrompt` 与 Athena `prompt`、`steps[].enhanced_prompt` 逐字核对，再沿 `state.reference_preparation.pe_result_urn` 查 `artifacts` 的 PE 产物，按 `prompt_sha256` 验证全文。参考素材用 Zeus 输入顺序及 Athena `inputs[].patch.meta.reference.original_input_position`、`source_urn` 对齐。原始素材看 `inputs[].url`，实际推理素材优先看存在的 `patch.url`，同一 URN 表示复用对象。区分短时 Admin 签名、Athena 对象链接及成片和缩略图，用小范围 GET 验证可读性，知识库只保留查询入口和口径。
 
+#### 同文回放的推理机器与 PE 生效值
+
+**Why**　2026-12-10 国内 Ark 兼容入口的同文样本保留了非空的 PE 类型，但任务的 PE 开关为关闭。用例表的标签、模型目录的默认值和任务实际运行配置分别来自不同记录。
+
+**How to apply**　从 [Athena 任务详情](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail) 按公开请求 ID 对齐 Job，在有界创建时间内逐字匹配原始 `jobs.prompt`，按请求 ID 去重，另核对分镜、参考素材和 seed。实际执行读 `state.inference_group`、`state.machine_id`，用 Worker 日志的 Job ID 和 Pod 交叉查证。分离式部署的协调器 Pod 只证明协调链路，执行节点需再沿对应角色日志确认。PE 生效值读 `options.promptEnhancement`，用前处理步骤、增强文本与参考 PE 产物核对执行。当前模型默认值回读[生产模型目录](https://platform.sandai.cn/api/v1/platform/models)，历史调用方是否显式传值以入站请求为准。
+
 #### 06 SLS 数据源改名后的变量解析
 
 **Why:** 2026-12-01 北京时间 17:36–18:36，06 国内 P90 趋势与汇总卡显示空态，红色状态提示 `Datasource was not found`。同窗直连原上海 SLS UID 返回 14,831 个成功样本。上海数据源改了显示名称，原 `phase_sls` 正则仍匹配旧名称，Grafana 前端选不到数据源。
