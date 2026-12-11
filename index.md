@@ -1,3 +1,5 @@
+- 2026-12-11：[文本审核 Plus 的灰度验收方法](domains/sandai-platform/refs/text-moderation-plus-dev-verification.md) — 对齐部署镜像摘要、供应商词库结果、边界分片和组织豁免前后对照。
+
 - 2026-12-10：[Zeus 双区生产余额与生成字段验收](domains/sandai-platform/refs/zeus-dual-production-generation-and-balance.md) — 核对余额 20 RPM、文档下线及在线字段，通过单条 Batch 对照识别美国离线清单缺字段。
 
 - 2026-12-11：[源站误设 Content-Encoding 为 utf-8 导致参考图 URL 被拒](domains/sandai-platform/pitfalls/zeus-png-url-http-utf8-content-encoding.md) — 对照完整 GET、原始 PNG 字节、部署版本和下载错误映射。
