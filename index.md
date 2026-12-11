@@ -1,5 +1,7 @@
 - 2026-12-11：[同文回放的推理机器与 PE 生效值](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#同文回放的推理机器与-pe-生效值) — 按原始提示词重新计数，用实际执行组和 Worker 回执确认机器，结合生效开关与前处理核对 PE。
 
+- 2026-12-11：[Magi-2 提高参考素材数量须贯通 Zeus、Athena API 和 Worker](domains/sandai-platform/pitfalls/magi-2-reference-count-limit-layers.md) — 核对组织模型限制、参考 PE 与自动规格准入、Worker VAE 数量限制及灰度顺序。
+
 - 2026-12-11：[文本审核 Plus 的灰度验收方法](domains/sandai-platform/refs/text-moderation-plus-dev-verification.md) — 对齐部署镜像、供应商词库、多处滑窗边界、混合命中豁免和集成基线对照。
 
 - 2026-12-10：[Zeus 双区生产余额与生成字段验收](domains/sandai-platform/refs/zeus-dual-production-generation-and-balance.md) — 核对余额 20 RPM、文档下线及在线字段，通过单条 Batch 对照识别美国离线清单缺字段。
