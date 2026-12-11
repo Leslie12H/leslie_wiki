@@ -34,6 +34,7 @@
 
 - 2026-12-09：[Staging 指定模型与方舟 ratio 复验](domains/sandai-platform/pitfalls/zeus-dev-release-image-tag-drift.md#2026-12-09-指定模型复验与-ratio-修复) — CN 和 Global 真实模型六画幅回包，附模型恢复与双区发布后复验。
 
+- 2026-12-11：[Magi-2 图片审核回执与机器人按审核项路由](domains/sandai-platform/pitfalls/magi-image-receipt-misclassification-and-bot-routing.md) — 按 Athena 失败项和 Green DataId 对齐古装文书图片回执、哈希和机器人线上回放。
 - 2026-12-09：[Magi-2 飞书机器人填表接入](domains/sandai-platform/refs/magi-feishu-bot-table-write.md) — 核对话题工具、专用飞书 CLI、应用 scope 和目标表授权，附原生接口与视图内回填验收。
 
 - 2026-12-09：[平台大用量聚合提速后仍需单独验收状态分页](domains/sandai-platform/pitfalls/platform-usage-phase0-aggregate-vs-pagination.md) — PR #574 的 Dev 冒烟、百万级聚合和状态深分页回归对照。
