@@ -810,7 +810,7 @@
 - [影游 Agent Benchmark 综合评测报告 9.19 对照入口](domains/maxwell/refs/nextplay-benchmark-report-20260919.md) — 2026-09-19 报告结论（D4/D5 集中失败、四模型互补、补分敏感）与下一轮协议清单；EVOLVE 三层对照（协议/评分/执行）
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
-- 2026-12-11：[接口自动化的生产环境与覆盖率](domains/sisyphus/pitfalls/api-integration-production-environment-and-coverage.md) — 核对 Dev 定时与海外生产手动执行、实际出站环境以及同测试版本的权限跳过差异。
+- 2026-12-11：[接口自动化的生产环境与覆盖率](domains/sisyphus/pitfalls/api-integration-production-environment-and-coverage.md) — 核对 Dev 定时与海外生产执行、同测试版本的权限跳过差异，以及生产定时策略和飞书通知回执的验收方法。
 - 2026-12-06：[停止后继续对话的用例口径](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-06-停止后继续对话的用例口径) — 普通追问、消息轮次与页面显示验收，附卡片 MDX、折叠过程消息误判及定时选版核对。
 - 2026-12-04：[仓库内部名称变更导致套件无法派发](domains/sisyphus/pitfalls/repository-name-breaks-suite-dispatch.md) — 核对 GitHub 仓库身份、套件绑定和 Push Webhook 接收端匹配，保留仓库 ID 和索引。
 - 2026-12-04：[Sisyphus 定时测试暂停和恢复范围](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-04-暂停定时测试和恢复范围) — 按项目回读暂停，保留原启用集合，附 OSS 已恢复及后续回复确认码断言的现场证据。
