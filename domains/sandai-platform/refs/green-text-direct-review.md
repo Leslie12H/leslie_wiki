@@ -2,7 +2,7 @@
 name: sandai-platform-green-text-direct-review
 type: reference
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-11
 tags: [sandai-platform, aliyun-green, moderation, text]
 links: [sandai-platform-content-review-unavailable, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -22,3 +22,9 @@ links: [sandai-platform-content-review-unavailable, sandai-inference-concurrency
 2026-11-30 验证了长提示词输入拒绝的回查路径。Zeus 的 `MODERATION_INPUT_REJECT` 只能定位到输入审核。按 Zeus 派单事件关联 Athena Job ID，再查同 Job 的 `moderation stage decided`，确认 `stage`、`item` 和 `reason`。例如 `stage=input`、`item=prompt`、`reason=regional` 标明首段提示词被拒。`regional` 的定义参见 [Green 多语言服务标签](https://help.aliyun.com/zh/document_detail/613935.html)。
 
 用任务详情的原始提示词，按当次 Athena 实现的字符边界计算分段 SHA-256。[Athena 输入审核分段实现](https://github.com/world-sim-dev/athena-admin/blob/main/ApiService/services/moderation.py) 是回查入口。2026-11-30 的实测首段为 600 字符，偏移 0。按决策时间和标签缩小 [Green 上海文本历史回执](https://yundun.console.aliyun.com/?p=cts#/textReview/resultQuery/cn-shanghai) 的查询范围，对回执的 `Content` 计算同样的哈希。内容哈希、时间和标签都吻合且候选唯一时，再关联 `RequestId`、`DataId` 和 `Reason.riskWords`。哈希缺失或候选并列时，保留关联不确定性。逐镜抽取文本的审核结论不能外推到整份任务原文的分段结果。
+
+### 后续文本分段被拒时核对素材审核状态
+
+**Why** 2026-12-11 国内 V2 样例已返回 `202`，随即在 Athena 输入审核阶段失败。任务含参考图，审核账本显示拒绝项为 `prompt:1800`，原因 `regional`。参考图在终态仍为 `pending`。 [Athena Job 12795838](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=12795838&from=1796986150000&to=1796986260000)
+
+**How to apply** 用 Zeus 任务 ID 关联 `jobs.request_id`。交叉检查 `jobs.state.failed_item`、`job_moderation.input_review.items` 和各项的状态。`prompt:<offset>` 的后缀为零基字符偏移。优先读该次 `input_review` 的 `text_chunk_size` 和 `text_chunk_overlap`，缺字段时用实际分段键序列和 Athena 代码验证旧版默认值。此样例为 600 字符无重叠，`prompt:1800` 对应第 1,801–2,400 个字符。`pending` 表示该项未形成审核结论。需要具体命中词时，再按上文核对供应商回执。 [分段代码](https://github.com/world-sim-dev/athena-admin/blob/main/ApiService/services/moderation.py#L70-L99) · [Green 标签](https://help.aliyun.com/zh/document_detail/613935.html)
