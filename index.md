@@ -1,4 +1,4 @@
-- 2026-12-11：[V2 长提示词后续分段被拒与素材审核状态](domains/sandai-platform/refs/green-text-direct-review.md#后续文本分段被拒时核对素材审核状态) — 按输入账本和当次分段配置定位字符范围，分别核对文本拒绝与参考图待审核。
+- 2026-12-11：[V2 长提示词后续分段被拒与素材审核状态](domains/sandai-platform/refs/green-text-direct-review.md#后续文本分段被拒时核对素材审核状态) — 按输入账本定位分段与参考图状态，再用 DataId 和正文哈希核对 Green 原始命中词。
 
 - 2026-12-11：[同文回放的推理机器与 PE 生效值](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#同文回放的推理机器与-pe-生效值) — 按原始提示词重新计数，用实际执行组和 Worker 回执确认机器，结合生效开关与前处理核对 PE。
 
