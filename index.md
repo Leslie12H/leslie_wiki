@@ -1,5 +1,7 @@
 - 2026-12-10：[Zeus 双区生产余额与生成字段验收](domains/sandai-platform/refs/zeus-dual-production-generation-and-balance.md) — 核对余额 20 RPM、文档下线及在线字段，通过单条 Batch 对照识别美国离线清单缺字段。
 
+- 2026-12-11：[源站误设 Content-Encoding 为 utf-8 导致参考图 URL 被拒](domains/sandai-platform/pitfalls/zeus-png-url-http-utf8-content-encoding.md) — 对照完整 GET、原始 PNG 字节、部署版本和下载错误映射。
+
 - 2026-12-10：[美西方舟创建等待超时后的受理核对](domains/sandai-platform/pitfalls/ark-reference-image-url-503.md#美西方舟创建等待超时后的受理核对) — 比对原始提示词、配置和素材字节数，按应用起点、200 回执及公开终态排查创建超时。
 
 - 2026-12-10：[Zeus 国内和美国 Staging 生成与余额验收](domains/sandai-platform/refs/zeus-dual-staging-generation-and-balance.md) — 双区回读安全标识、分辨率和种子，对账余额并在 Spring MVC 隔离复现 GET 请求体未校验。
