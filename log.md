@@ -4238,3 +4238,5 @@
 - 2026-12-12 ingest：补充按参考视频时长和同任务排队扣除定位生产 E2E P90 抬升的方法。
 
 - 2026-12-12 ingest：补充共享池按 CP16 组宽度折算并发槽及 Athena 排队对账方法。
+
+- 2026-12-12 ingest：更新方舟生成创建超时的 production PreparationReason 查证方法。

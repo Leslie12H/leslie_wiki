@@ -1,3 +1,5 @@
+- 2026-12-12：[用 preparationReason 核对创建超时](domains/sandai-platform/pitfalls/ark-client-disconnect-503.md#用-preparationreason-核对创建超时) — 用当前镜像与生产日志区分素材准备预算和调用连接提前关闭。
+
 - 2026-12-12：[共享池 Ready 心跳与推理并发槽](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#共享池-ready-心跳与推理并发槽) — 对齐国内与海外在途、CP16 双节点宽度及同秒实际执行。
 
 - 2026-12-12：[按参考视频时长复核生产 E2E P90](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#按参考视频时长复核生产-e2e-p90) — 按 Zeus 公开成功与 Athena 关联参考素材，逐单扣除推理排队后复算 P90。
