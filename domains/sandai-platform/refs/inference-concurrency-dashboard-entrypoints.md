@@ -828,3 +828,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why**　2026-12-12 国内生产出现成功交付 P90 上涨。方舟兼容接口的同一组织先放量，随后带长参考视频的 1080p 成片集中交付。只按目标成片时长或 GPU 组分层，仍可能把参考视频规格变化解释成同规格推理变慢。Redis 等待确实增加，逐单扣除后可以检验它是否足以解释 P90 的抬升。
 
 **How to apply**　先固定 [06 在线成功交付 P90](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107&var-entry_region=cn&var-e2e_stat=p90) 的入口、30 分钟窗口和结束时间。按 Zeus 首次公开成功时间复算精确分位数，用受理日志确认组织及流量起点，再按 Job ID 关联 Athena。对照目标时长、实际成片时长、参考视频类型及时长。参考时长可在视频条目的 `inputs[].patch.meta.reference.duration` 读到，回读时核对字段覆盖，并和图片数量及 PE 生效值一起分组。按同一任务扣除推理入队至开跑的实测等待后重算分位数，再用 Worker 就绪快照和模型队列水位查供给与等待。生产数值以对应当次查询为准。该次复核的本地证据入口为 API 工作区 `.local/prod-e2e-p90-20261212/`。
+
+### 共享池 Ready 心跳与推理并发槽
+
+**Why**　2026-12-12 国内长视频流量升高时，单组织在途低于同模型 Ready Worker，Athena 的普通队列仍有积压。国内和海外入口共享推理资源。生产 CP16 的 S5000 组按 GPU 节点分别上报 Ready，同一作业由两台节点协同执行。把每条 Ready 心跳当成一个可接单执行槽会高估可用并发。
+
+**How to apply**　固定同一采样时点，对齐 [06 同模型 Ready](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=1)、[双入口已派发在途](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=136) 和 [模型队列水位](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=137)。按机组使用同窗实际 Job 的 rank 0–7 和 8–15 在不同节点的证据，核对 [CP16 两节点配置](https://github.com/world-sim-dev/athena/blob/3cf74fd397cf3cdfb858274ddda634c380b959e3/athena/disagg/configs/400b/monolithic-w8a8-cp16-s5000.yaml)，再用节点数除以每个执行组需要的节点数。保持该结果为理论槽位估算。按同一时刻的 GPU 开跑和模型计时重建执行占用。选有队列等待的 Job 用 Worker 领取和 GPU 开跑日志确认等待位置。S5000 缺可用 GPU 遥测时，应先对照 CP16 任务和双节点拓扑。此次同窗证据在 API 工作区 `.local/prod-e2e-p90-20261212/queue-*.json`。

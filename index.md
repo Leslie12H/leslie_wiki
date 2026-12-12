@@ -1,3 +1,5 @@
+- 2026-12-12：[共享池 Ready 心跳与推理并发槽](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#共享池-ready-心跳与推理并发槽) — 对齐国内与海外在途、CP16 双节点宽度及同秒实际执行。
+
 - 2026-12-12：[按参考视频时长复核生产 E2E P90](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#按参考视频时长复核生产-e2e-p90) — 按 Zeus 公开成功与 Athena 关联参考素材，逐单扣除推理排队后复算 P90。
 
 - 2026-12-12：[普通时长措辞命中 regional](domains/sandai-platform/refs/moderation-failure-census-entrypoints.md#2026-12-12-时长措辞命中-regional-标签) — 对齐 Green 原词、送审分段哈希和提示词的时长语境。
