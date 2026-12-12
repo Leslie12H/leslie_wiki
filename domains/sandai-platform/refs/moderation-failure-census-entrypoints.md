@@ -2,7 +2,7 @@
 name: sandai-api-platform-moderation-failure-census-entrypoints
 type: reference
 created: 2026-11-20
-updated: 2026-12-09
+updated: 2026-12-12
 tags: [sandai, api-platform, zeus, athena, moderation, aliyun, sls]
 links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-output-moderation-receipts]
 ---
@@ -151,3 +151,9 @@ links: [sandai-api-platform-development-entrypoints, sandai-api-platform-aliyun-
 **Why:** Athena 审核已通过的任务还可能在上传成片时失败。OSS 错误正文的 bucket acl 是通用提示，具体被拒动作和权限类型应从回执的 AccessDeniedDetail 中读取。
 
 **How to apply:** 按平台任务号关联 Athena jobs 和 job_moderation，核对输入审核、失败项和 state.failed_reason。如写入 output_original.mp4 被拒，按 OSS RequestId 对齐 AuthAction、PolicyType、NoPermissionType。oss:PutObject 与 ImplicitDeny 组合指向该身份缺少覆盖本次写入的 Allow。生产任务所访问的目标桶、工作负载实际身份及资源组授权应各自回读，桶名用于定位。记录任务链接和请求号指针，错误正文中的诊断密文、凭据和用户素材留在访问受控的原系统。[Athena 样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11751860&from=1796805920000&to=1796806700000) · [阿里云 RAM 无权限排查](https://help.aliyun.com/zh/ram/support/how-to-troubleshoot-an-access-denied-error)
+
+## 2026-12-12 时长措辞命中 regional 标签
+
+**Why**　上海生产任务 `880281631804421` 对应 Athena Job `13063064`。输入文本审核拒绝 `prompt:1800`，供应商字段为 `regional`、`high`、`regional_Controversial`。Green 原词「续一秒」能精确定位于提示词中的「严格持续一秒」。该词在原文用于描述镜头持续时间，官方是否认定误判仍待确认。
+
+**How to apply**　以失败项 `review_id` 查 Green 文本原回执，同时核对平台分段与送审文本的 SHA-256。2026-12-12 该条用 DataId 与短时间窗按标签查询各取得一个匹配，两种查询返回同一回执。对外转述仅保留必要短语、原始命中词与风险标签。 [Athena 作业详情](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=13063064&from=1797048840000&to=1797049020000) · [Green 文本审核结果](https://yundun.console.aliyun.com/?p=cts#/textReview/resultQuery/cn-shanghai)

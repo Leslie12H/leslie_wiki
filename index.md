@@ -1,3 +1,5 @@
+- 2026-12-12：[普通时长措辞命中 regional](domains/sandai-platform/refs/moderation-failure-census-entrypoints.md#2026-12-12-时长措辞命中-regional-标签) — 对齐 Green 原词、送审分段哈希和提示词的时长语境。
+
 - 2026-12-11：[批量长任务的成片审核与耗时拆解](domains/sandai-platform/refs/athena-output-video-moderation-entrypoints.md#批量长任务的成片审核与耗时拆解) — 用 Green 原回执查画面命中标签和帧偏移，沿 Zeus、Athena 与 Worker 时间点核对主要耗时。
 
 - 2026-12-11：[V2 长提示词后续分段被拒与素材审核状态](domains/sandai-platform/refs/green-text-direct-review.md#后续文本分段被拒时核对素材审核状态) — 按输入账本定位分段与参考图状态，再用 DataId 和正文哈希核对 Green 原始命中词。
