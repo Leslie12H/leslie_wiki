@@ -1,3 +1,5 @@
+- 2026-12-12：[按参考视频时长复核生产 E2E P90](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#按参考视频时长复核生产-e2e-p90) — 按 Zeus 公开成功与 Athena 关联参考素材，逐单扣除推理排队后复算 P90。
+
 - 2026-12-12：[普通时长措辞命中 regional](domains/sandai-platform/refs/moderation-failure-census-entrypoints.md#2026-12-12-时长措辞命中-regional-标签) — 对齐 Green 原词、送审分段哈希和提示词的时长语境。
 
 - 2026-12-11：[批量长任务的成片审核与耗时拆解](domains/sandai-platform/refs/athena-output-video-moderation-entrypoints.md#批量长任务的成片审核与耗时拆解) — 用 Green 原回执查画面命中标签和帧偏移，沿 Zeus、Athena 与 Worker 时间点核对主要耗时。

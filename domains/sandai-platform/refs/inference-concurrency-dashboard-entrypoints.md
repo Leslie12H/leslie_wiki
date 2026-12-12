@@ -2,7 +2,7 @@
 name: sandai-inference-concurrency-dashboard-entrypoints
 type: reference
 created: 2026-11-23
-updated: 2026-12-09
+updated: 2026-12-12
 tags: [sandai, inference, grafana, concurrency, prometheus]
 links: [sandai-api-platform-openapi-quota-entrypoints]
 ---
@@ -821,3 +821,10 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why**　任务一直显示 running 时，同一个 Athena Job 仍可能换 Worker 重跑。jobs.started_at 保留首轮时间，数据库 progress 也可能为零，即使下一次实际 GPU 进度已在推送日志。
 
 **How to apply**　用平台任务号找到 Athena Job，按 Job ID 对比前处理结束、GPU 开跑、Celery 任务后缀和 Worker session。若新的 Celery 任务紧跟 POST /jobs/{id}/refresh-status 的成功回执，用请求 Trace 与 Worker 领取时间核对重新发起执行。因 refresh-status 也可只读回状态和校验产物，看到接口本身还要验证新的消费与开跑。首次 Worker 的去噪日志、cgroup 内存峰值及后续日志缺口只作为定位线索。判定 OOM 需同一 Pod 的退出原因、内核事件或重启证据。 [Athena 样例](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=11844880&from=1796820090000&to=1796825100000) · [刷新入口](https://github.com/world-sim-dev/athena-admin/blob/e6454730b1faec1bf642f4a4511a4ee3e3f590bf/ApiService/controllers/job.py#L395-L410)
+
+
+### 按参考视频时长复核生产 E2E P90
+
+**Why**　2026-12-12 国内生产出现成功交付 P90 上涨。方舟兼容接口的同一组织先放量，随后带长参考视频的 1080p 成片集中交付。只按目标成片时长或 GPU 组分层，仍可能把参考视频规格变化解释成同规格推理变慢。Redis 等待确实增加，逐单扣除后可以检验它是否足以解释 P90 的抬升。
+
+**How to apply**　先固定 [06 在线成功交付 P90](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107&var-entry_region=cn&var-e2e_stat=p90) 的入口、30 分钟窗口和结束时间。按 Zeus 首次公开成功时间复算精确分位数，用受理日志确认组织及流量起点，再按 Job ID 关联 Athena。对照目标时长、实际成片时长、参考视频类型及时长。参考时长可在视频条目的 `inputs[].patch.meta.reference.duration` 读到，回读时核对字段覆盖，并和图片数量及 PE 生效值一起分组。按同一任务扣除推理入队至开跑的实测等待后重算分位数，再用 Worker 就绪快照和模型队列水位查供给与等待。生产数值以对应当次查询为准。该次复核的本地证据入口为 API 工作区 `.local/prod-e2e-p90-20261212/`。
