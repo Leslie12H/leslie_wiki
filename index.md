@@ -1,4 +1,4 @@
-- 2026-12-14：[Dev 发放分类与财务对账字段的契约核对](domains/sandai-platform/refs/admin-balance-grant-entrypoints.md#dev-发放分类与财务对账字段的契约核对) — 核对镜像 tag、发放和撤销主流程，再用参数白名单与正反筛选验证凭证字段。
+- 2026-12-14：[Dev 发放分类与财务对账字段的契约核对](domains/sandai-platform/refs/admin-balance-grant-entrypoints.md#dev-发放分类与财务对账字段的契约核对) — 对照实际镜像验证发放、撤销、台账及修订后的旧字段拒绝行为。
 
 - 2026-12-14：[参考图校验和提示词增强前的读图等待](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#参考图校验和提示词增强前的读图等待) — 按步骤 ID 和完整对象路径区分读图长尾与增强模型实际耗时。
 
