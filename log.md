@@ -4258,3 +4258,5 @@
 - 2026-12-14 ingest：记录 Monitoring MCP 故障 SYN 到达目标机后由 Cilium 按 world-ipv4 身份拒绝的匹配证据。
 
 - 2026-12-14 ingest：以存活探针确认旧节点缺 Cilium 链，记录身份映射差异与排空前置条件。
+
+- 2026-12-14 ingest：记录 ACK 自动扩一台、Cilium 身份发布与目标内核回读、MCP 15/15 验收及单副本迁移边界。

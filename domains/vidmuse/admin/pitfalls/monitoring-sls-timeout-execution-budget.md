@@ -78,3 +78,9 @@ links: [monitoring-model-catalog-unavailable, monitoring-report-preflight-budget
 - 北京时间 17:40:17 的排空评估显示，`172.17.243.218` 上有三项单副本 Deployment：`alicloud-monitor-controller`、`new-api-c-master`、`prod-analyze-feedback-deployment`。其中监控控制器有硬 node affinity。`172.16.149.43` 仍承载可用 MCP 后端及 CoreDNS。直接排空任一节点都有业务影响。
 
 **How to apply:** 将变更范围放在 ACK 节点池。先在 `172.17.243.218` 所属节点池按现行支持配置新增一台验证节点，保持旧节点承载流量。验收新 Pod 的 `CiliumEndpoint`、目标 BPF IP cache 和到两个 MCP 后端的健康请求，再安排单副本迁移和逐台替换。节点能力文件、内核缓存与 Cilium 系统 CRD 属于运行时管理状态。[ACK Terway 变更边界](https://www.alibabacloud.com/help/en/ack/ack-managed-and-ack-dedicated/user-guide/work-with-terway) · [ACK 节点移除](https://www.alibabacloud.com/help/en/ack/ack-managed-and-ack-dedicated/user-guide/remove-a-node)
+
+## 2026-12-14 ACK 新节点验证
+
+- 北京时间 17:43:36，`vidmuse-runner-pool` 原有两台节点且采用自动伸缩。验证 Job 只匹配该节点池，并排除两台既有节点的 hostname。Pod 事件 `TriggeredScaleUp` 记录伸缩组从 2 台到 3 台，请求只需 1 台按量实例。保持节点池原有伸缩模式和上下限。 [ACK 伸缩活动](https://cs.console.aliyun.com/#/k8s/cluster/c7c0ede6c71484f8da34a829954c50cd9/v2/nodePool/np25f4d4315b154453b29c69d49f22abec/info?tab=scaleActivities&region=us-west-1)
+- 本轮唯一新增节点为 `us-west-1.172.16.185.165`（`i-rj9fxo854uka1reva91s`，us-west-1a），通过 Node Ready、Terway 两容器 Ready 和实际 CNI 读回。新节点使用 `datapathv2` 和 `cilium-cni`，`has_cilium_chainer=true`。探针 `172.16.185.174` 的 CiliumEndpoint 身份为 `15509`，目标节点 `172.17.7.248` 的用户态及内核 IP cache 回读一致。探针对两个 MCP Pod IP 及 MCP Service 各取得 5/5，合计 15/15。入口 revision 25 有两个 Ready 副本。 [新节点实例](https://ecs.console.aliyun.com/server/i-rj9fxo854uka1reva91s/detail?regionId=us-west-1)
+- 北京时间 17:46:11，`172.17.243.218` 上的九个非 DaemonSet Pod 都仍在运行。三个单副本 Deployment 的节点选择与硬亲和均匹配新节点。其中 `new-api-c-master` 使用 `Recreate`，单副本重建有可用性窗口，需要确认迁移安排后再操作。其余两项为 RollingUpdate。探针完成连接后继续存活约 10 分钟，方便读取 endpoint，之后按原有自动伸缩策略管理新节点。
