@@ -1,3 +1,5 @@
+- 2026-12-14：[Dev 发放分类与财务对账字段的契约核对](domains/sandai-platform/refs/admin-balance-grant-entrypoints.md#dev-发放分类与财务对账字段的契约核对) — 核对镜像 tag、发放和撤销主流程，再用参数白名单与正反筛选验证凭证字段。
+
 - 2026-12-14：[参考图校验和提示词增强前的读图等待](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#参考图校验和提示词增强前的读图等待) — 按步骤 ID 和完整对象路径区分读图长尾与增强模型实际耗时。
 
 - 2026-12-12：[用 preparationReason 核对创建超时](domains/sandai-platform/pitfalls/ark-client-disconnect-503.md#用-preparationreason-核对创建超时) — 用当前镜像与生产日志区分素材准备预算和调用连接提前关闭。

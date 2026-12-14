@@ -2,7 +2,7 @@
 name: sandai-platform-admin-balance-grant-entrypoints
 type: reference
 created: 2026-11-22
-updated: 2026-11-25
+updated: 2026-12-14
 tags: [sandai, zeus, admin, billing, balance-grant]
 links: [sandai-platform-recharge-settlement-entrypoints, sandai-api-platform-admin-rpm-change-verification-entrypoints]
 ---
@@ -49,3 +49,9 @@ links: [sandai-platform-recharge-settlement-entrypoints, sandai-api-platform-adm
 **How to apply**　从双区运行的 OpenAPI 与 Platform 镜像 tag 定位 [任务扣费服务](https://github.com/world-sim-dev/zeus/blob/c8482c6229cbf6a1b830bda113dd9c3b45244a4a/modules/domain/src/main/java/co/sandai/zeus/domain/credit/refund/TaskCreditChargeService.java#L72-L113)。在目标组织内，只考虑未删除、未过期且有余额的批次。越早到期越先扣，没有到期时间的排最后，到期时刻相同时先扣较小的余额批次 ID。单笔可用余额不足时继续扣下一批。普通实付充值和运营赠送的有效期要沿各自入账服务回读；批次来源类型没有单独排序权重。逐任务对账优先回查实际扣费回执记录的批次及扣减金额。
 
 2026-11-25 两地 OpenAPI 与 Platform 的运行镜像对应扣费服务实现相同。此结论按生产镜像和源码核对，未发起扣费。
+
+## Dev 发放分类与财务对账字段的契约核对
+
+**Why** 2026-12-14 香港 Dev 的实际镜像包含 [Zeus Admin #43](https://github.com/world-sim-dev/zeus-admin/pull/43)。常规免费试用和线下实付发放、批次回查与撤销均可用。单独提交 `externalRef`，或提交 `paidAmountMinor` 与 `currency`，发放均返回 400。用不同的 `externalRef` 查询台账均返回同一批次。Dev Zeus 的发放字段白名单与台账接收参数均未覆盖这些字段，中央 BFF 仍允许透传。 [发放参数白名单](https://github.com/world-sim-dev/zeus/blob/492ac43082a315d510ea4d344b9bfbc911f457cc/modules/admin/src/main/java/co/sandai/zeus/admin/organization/AdminOrganizationController.java#L137-L146) · [台账查询参数](https://github.com/world-sim-dev/zeus/blob/492ac43082a315d510ea4d344b9bfbc911f457cc/modules/admin/src/main/java/co/sandai/zeus/admin/organization/AdminCreditGrantController.java#L18-L26)
+
+**How to apply** 用发布记录中解析出的镜像 tag 核对实际祖先，工作流所在分支的提交与部署的镜像 tag 可能不同。先以页面实际参数验收试用默认有效期、线下实付永久有效和两类分类入账，再分开测凭证号、实付金额和币种。用存在和不存在的凭证号分别请求分类台账，回读条目 ID 以识别未生效的筛选。用同一 `operationId` 核对金额变更返回冲突、原参数返回原回执。Dev 样例仅改理由时返回原回执，理由属于审计字段。对独立测试组织按原批次失效或撤销，回读总余额与流水。 [发放幂等比较](https://github.com/world-sim-dev/zeus/blob/492ac43082a315d510ea4d344b9bfbc911f457cc/modules/domain/src/main/java/co/sandai/zeus/domain/credit/grant/OrganizationCreditGrantService.java#L378-L384)
