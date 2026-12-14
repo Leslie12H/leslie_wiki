@@ -90,3 +90,9 @@ links: [monitoring-model-catalog-unavailable, monitoring-report-preflight-budget
 - 北京时间 17:52:02，通过 ACK 的调度设置将 `us-west-1.172.17.243.218` 标为不可调度，回读 `spec.unschedulable=true`，节点继续 Ready。替代节点 `us-west-1.172.16.185.165` 上创建了只绑定该节点的限时保留探针，17:53:02 对两个 MCP 后端及 ClusterIP Service 各 5/5。探针约在 18:13 结束。 [目标节点池](https://cs.console.aliyun.com/#/k8s/cluster/c7c0ede6c71484f8da34a829954c50cd9/v2/nodePool/np25f4d4315b154453b29c69d49f22abec/info?region=us-west-1)
 - Zeus 原有 8 个就绪 Service 端点。先临时扩到 9，验证备用 Pod `prod-vidmuse-zeus-deployment-65c7d6f688-jnzdh` 在替代节点 Ready 且进入 Service。随后按原 Pod UID 对旧节点上的 `prod-vidmuse-zeus-deployment-65c7d6f688-j8bhr` 做 Eviction dry-run 并执行一次优雅驱逐。确认剔除旧 Pod 后仍有 8 个健康端点，再将 Deployment 恢复为 8 副本。北京时间 17:57:11 回读 8/8 Ready、8 个 Service 端点，新节点上的替代副本仍 Ready。MCP 入口 revision 25 保持两个 Ready 副本。 [Zeus Deployment](https://cs.console.aliyun.com/#/k8s/cluster/c7c0ede6c71484f8da34a829954c50cd9/v2/workload/deployment/detail/vidmuse/prod-vidmuse-zeus-deployment?region=us-west-1&ns=vidmuse)
 - 北京时间 17:57:29，旧节点仍有 7 个非 DaemonSet 业务 Pod 在运行。三项单副本都仍就绪，其中 `new-api-c-master` 是 `Recreate`。多副本迁移以先补服务端点、再按 UID 驱逐、最后恢复原副本数为顺序。单副本的维护窗口仍待确认。
+
+## 2026-12-14 旧节点排空与业务恢复
+
+- 获准切换后，先按已有 RollingUpdate 策略滚动迁出两个单副本。`alicloud-monitor-controller` 和 `prod-analyze-feedback-deployment` 分别于北京时间 18:16:56 和 18:17:24 在 `172.16.185.165` 就绪。然后通过 ACK `DrainNodes` 仅排空 `172.17.243.218`，18:18:07 提交回执成功。
+- 排空阶段 `new-api-c-master` 曾观察到 0 个可用副本，18:19:00 回读为 1/1，新副本位于 `172.16.185.165`。`new-api-c` Service 复核有 3 个就绪端点。18:19:13 复核旧节点没有活动非 DaemonSet Pod，仅余 8 个 DaemonSet Pod，仍为 Ready 且禁止调度。逐项检查的 8 个 Deployment 均达到期望可用数。 [已排空节点](https://cs.console.aliyun.com/#/next/clusters/c7c0ede6c71484f8da34a829954c50cd9/node/detail/us-west-1.172.17.243.218?region=us-west-1)
+- 18:19:27 从替代节点的新探针 `172.16.185.180` 访问两个 MCP 后端和 Service 各 5/5，合计 15/15。MCP 入口 revision 25 有两个 Ready 副本。18:20 复查另一故障节点 `172.16.149.43` 仍可调度，承载可用 MCP 后端 `172.16.149.48:19092` 和一个 CoreDNS 副本。排空与 ECS 移除是两项独立操作，本次验收覆盖指定旧节点的业务排空。
