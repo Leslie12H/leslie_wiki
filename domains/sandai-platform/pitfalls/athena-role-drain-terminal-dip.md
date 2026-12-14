@@ -2,7 +2,7 @@
 name: athena-role-drain-terminal-dip
 type: pitfall
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-14
 tags: [sandai, inference, worker, grafana, athena]
 links: [sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -37,3 +37,9 @@ links: [sandai-inference-concurrency-dashboard-entrypoints]
 同期两次 Grafana ERROR 规则触发可由相应日志核实。12:01，控制面规则计入 13 条 ERROR，其中 11 条为预处理飞书消息上报，2 条为 `prefix_type`。12:32，Worker 规则计入 162 条 ERROR，分别来自 `cp16-prod-zw`（154 条）和 `cp16-prod-jke`（8 条）。后续验证告警覆盖时，应从生产 Worker 注册的集群或环境标签出发，逐个将已发生的故障 Job 与规则实际筛到的错误对账。[Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai)
 
 同一窗口内，ARMS 中国区告警发送历史只记录一条通知成功，即 12:32:04 的上海积分退回积压，开放平台飞书告警群有对应卡片。卡片提示积压。按该规则回放 12:32 的 Prometheus，待处理 1 笔、失败 0 笔，最早申请时间 11:51:18。Prometheus 指标只有汇总数。上海 Zeus 日志中，本窗口唯一一条退款延期为客户任务 `877443906888645`，11:51:18 记录 `task_credit_refund_deferred`、`reason=LOCAL_CAPACITY`。对应 Athena Job `9408738` 在 11:51:18.039 因 `ROLE_DRAINED` 失败。这条送达的通知反映了本次故障至少一单的退款延迟，距该单失败约 41 分钟。[Athena 任务 9408738](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=9408738)
+
+## 2026-12-14 海光协调器换 Pod 后的分段恢复
+
+**Why**　北京时间 23:39 起，海光执行组 `hygon-bw1000` 原协调器停止出现入队记录。23:45 的 Athena Ready 快照从上一采样的 303 台降至 0，机器看板同期仍收到约 2,559 张卡的遥测。23:40–23:45 没有成功终态，23:46 集中写入 130 条较早开跑的任务。样本 [14213809](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=14213809) 于 23:39:26 留下缩略图上传日志，23:45:50 写成功终态。[海光成功率](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inf-stages-v2-draft?viewPanel=223&var-worker_group=hygon-bw1000&from=1797262500000&to=1797263520000) · [整组资源](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-machine-resources?var-cluster=hygon-bw1000&from=1797262500000&to=1797263520000)
+
+**How to apply**　对齐物理 GPU 遥测、逻辑 Worker Ready、协调器入队、发布日志、Athena 终态和新单 GPU 开跑。按 Pod 后缀及 ReplicaSet 区分替换与模板切换。此例新协调器沿用同一 ReplicaSet，23:48:35 记录 Redis 连接超时，23:49 恢复派发，新启任务最早于 23:50:25 写成功。恢复时分别核对旧单补报、新单成功和仍占并发的旧单。原 Pod 被替换的触发操作需 Kubernetes 或发布平台审计确认。[Worker 日志](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai)
