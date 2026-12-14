@@ -96,3 +96,9 @@ links: [monitoring-model-catalog-unavailable, monitoring-report-preflight-budget
 - 获准切换后，先按已有 RollingUpdate 策略滚动迁出两个单副本。`alicloud-monitor-controller` 和 `prod-analyze-feedback-deployment` 分别于北京时间 18:16:56 和 18:17:24 在 `172.16.185.165` 就绪。然后通过 ACK `DrainNodes` 仅排空 `172.17.243.218`，18:18:07 提交回执成功。
 - 排空阶段 `new-api-c-master` 曾观察到 0 个可用副本，18:19:00 回读为 1/1，新副本位于 `172.16.185.165`。`new-api-c` Service 复核有 3 个就绪端点。18:19:13 复核旧节点没有活动非 DaemonSet Pod，仅余 8 个 DaemonSet Pod，仍为 Ready 且禁止调度。逐项检查的 8 个 Deployment 均达到期望可用数。 [已排空节点](https://cs.console.aliyun.com/#/next/clusters/c7c0ede6c71484f8da34a829954c50cd9/node/detail/us-west-1.172.17.243.218?region=us-west-1)
 - 18:19:27 从替代节点的新探针 `172.16.185.180` 访问两个 MCP 后端和 Service 各 5/5，合计 15/15。MCP 入口 revision 25 有两个 Ready 副本。18:20 复查另一故障节点 `172.16.149.43` 仍可调度，承载可用 MCP 后端 `172.16.149.48:19092` 和一个 CoreDNS 副本。排空与 ECS 移除是两项独立操作，本次验收覆盖指定旧节点的业务排空。
+
+## 2026-12-14 第二台旧节点排空与 MCP/CoreDNS 复验
+
+- 北京时间 18:23:56 将 `172.16.149.43` 标为不可调度，确认 MCP 和 CoreDNS 各 2/2，再各临时扩为 3。新副本均位于 `172.16.185.165`，MCP 是 `172.16.185.181:19092`，CoreDNS 是 `172.16.185.179:53`。18:25 从两个实际 MCP 入口所在节点分别直连已验证两个后端和对应 Service。MCP HTTP 合计 30/30，DNS 对 MCP Service 名称的 UDP 与 TCP 查询各 18/18。排空前两个 Deployment 和 Service 均为 3/3，CoreDNS PDB 允许驱逐 1 个，MCP PDB 允许驱逐 2 个。
+- 18:26:33，ACK `DrainNodes` 接受对 `172.16.149.43` 的排空。18:26:55 回读该节点为 0 个非 DaemonSet Pod。分别将排空期间由控制器额外补建的 MCP 和 CoreDNS Pod 标低删除成本，然后把两项 Deployment 恢复为 2，确保保留排空前已验证的两个端点。[第二台旧节点](https://cs.console.aliyun.com/#/next/clusters/c7c0ede6c71484f8da34a829954c50cd9/node/detail/us-west-1.172.16.149.43?region=us-west-1)
+- 18:28:31，逐项回读的 9 个 Deployment 均达到期望可用数，`new-api-master` 在 `172.16.185.165` 以 1/1 恢复。18:29:02 确认 MCP 和 CoreDNS 均为 2/2，Service 各 2 个已验证端点。MCP 后端为 `172.16.185.181` 和 `172.17.17.212`，CoreDNS 后端为 `172.16.185.179` 和 `172.17.229.133`。排空后同样两台入口源复测均成功，HTTP 30/30、DNS UDP 18/18、DNS TCP 18/18。第二台节点仍为 Ready、不可调度，仅保留 8 个 DaemonSet Pod。

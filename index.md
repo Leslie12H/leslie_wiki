@@ -134,7 +134,7 @@
 
 - 2026-12-04：[创建接口约 300 秒的素材准备超时](domains/sandai-platform/pitfalls/v2-creation-preparation-timeout.md) — 用状态日志、请求 ID 和相邻窗口核对受理前 503 的阶段、耗时与影响范围。
 
-- 2026-12-04：[Monitoring Agent SLS 超时与运行预算](domains/vidmuse/admin/pitfalls/monitoring-sls-timeout-execution-budget.md) — Kubernetes/Worker 实证入口、恢复告警与调查终态、逐工具超时与预算归因。 补充 2026-12-08 复发及 Admin 诊断字段为空时的原始 Run 复核。 补充 2026-12-14 逐跳 TCP 复现、入口调度恢复、隔离节点复测、正式报告回执、目标抓包、Cilium 入站丢弃证据、源节点 chainer 差异、单节点扩容验收、旧节点停止调度、Zeus 分步迁移与首台旧节点排空验收。
+- 2026-12-04：[Monitoring Agent SLS 超时与运行预算](domains/vidmuse/admin/pitfalls/monitoring-sls-timeout-execution-budget.md) — Kubernetes/Worker 实证入口、恢复告警与调查终态、逐工具超时与预算归因。 补充 2026-12-08 复发及 Admin 诊断字段为空时的原始 Run 复核。 补充 2026-12-14 逐跳 TCP 复现、入口调度恢复、隔离节点复测、正式报告回执、目标抓包、Cilium 入站丢弃证据、源节点 chainer 差异、单节点扩容验收、Zeus 分步迁移、两台旧节点排空和 MCP/CoreDNS 替代端点验收。
 
 - 2026-12-04：[请求导出中出现空字段名和素材路径异常](domains/sandai-platform/pitfalls/request-export-field-in-media-url.md) — 用字段校验与只读素材对照核实请求体异常，沿响应 ID 核对实际终态和 E2E。
 
