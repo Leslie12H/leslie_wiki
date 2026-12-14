@@ -49,3 +49,14 @@ links: [monitoring-model-catalog-unavailable, monitoring-report-preflight-budget
 - 北京时间 15:24 和 15:28，`arms-prom` 探针从 `us-west-1.172.16.149.43`（先后两个源 Pod IP）和 `us-west-1.172.17.243.218` 访问 `172.17.17.212:19092` 均为 0/5 且 TCP 建连超时，访问另一个后端 `172.16.149.48:19092` 均为 5/5。对照源 `us-west-1.172.16.176.41` 到两个后端各 5/5。[生产 ACK 入口 Deployment](https://cs.console.aliyun.com/#/k8s/cluster/c7c0ede6c71484f8da34a829954c50cd9/v2/workload/deployment/detail/vidmuse/vidmuse-monitoring-mcp-edge?region=us-west-1&ns=vidmuse) 仍为 revision 25，两个副本均 Ready。具体丢包点仍缺双端抓包证据。
 - [正式报告复测 Trace](https://agent.sandaii.cn/threads?businessId=b020d1a5-f7c1-400b-8ade-f6132ebd5138&threadId=thr_01M9SPZVZDNXC4TF4M6K757VSJ&tab=trace) 对应已恢复事故 `sls-incident-fbce4929f75544a1e6bf8483e86dfd3296565b4a` 和 Run `run-93c766d5e39ab0b33667f07eced5dbcc`。报告准备前的 18 次 MCP 调用均完成传输。三次 `monitoring_prepare_incident_report` 均在传输期限内响应，前两次返回 `report_preflight_rejected`，第三次在 9.47 秒返回 `prepared`。Admin 于北京时间 15:29:42 保存非空报告，事故分析状态为 `analysis_completed`，`proof_status=supported`，`root_cause_verified=false`。
 - Admin 的只读 `verify_monitoring_incident_dashboard_backfill` 首次仅 `runtime_readiness` 失败，当次未保留阻塞码。随后两次读到 `ready=true`，最后一次完整验收退出码 0，事故恢复状态、调查结论、遥测证据、运行时就绪、dashboard-only 策略及历史通知围栏均通过。此次没有新增飞书发送回执。
+
+## 2026-12-14 后续定位与修复方案
+
+**Why:** 旧节点访问同一 Pod IP 的 TCP 握手失败，需要检查 SYN 和 SYN-ACK 各自经过的网络路径。ACK 网络诊断用实际配置模拟路径，适合定位显式配置错误，动态丢包要用同一五元组的实际观测定位。
+
+**How to apply:**
+
+1. 保留入口调度隔离。复用已获 NetworkPolicy 允许的限次探针，重新读取本轮 Pod IP、节点名、ENI ID 和 vSwitch。对 `TCP 19092` 分别做失败路径、同源成功路径和健康源对照。使用当下仍 Running 的 Pod IP 运行 [ACK 网络诊断](https://www.alibabacloud.com/help/en/ack/ack-managed-and-ack-dedicated/user-guide/network-diagnostics)。该操作会运行诊断采集器。
+2. 用同一五元组和时间窗在源、目的 Pod 网络命名空间和对应 ENI 路径观察 SYN/SYN-ACK，并先用健康路径验证抓包点可见。结合 Terway 策略丢弃事件判断 Pod 到 ENI 的异常。若抓包将范围缩到云侧，核对 ENI IP 绑定、实际安全组规则、vSwitch ACL 和正反向路由。[ACK 抓包 SOP](https://help.aliyun.com/en/ack/ack-managed-and-ack-dedicated/support/pod-troubleshooting) · [VPC Flow Log](https://www.alibabacloud.com/help/en/vpc/vpc-flow-logs)
+3. 有规则命中或配置差异时，修具体规则和配置。故障确认局限在旧节点时，在变更窗口补足容量并验证新节点，再检查 PDB、本地卷与调度约束，逐台 cordon、drain 和替换。新节点复现同路径时，保留节点和 ENI 证据，交 ACK/VPC 支持检查公共网络路径。[ACK 节点移除](https://www.alibabacloud.com/help/en/ack/ack-managed-and-ack-dedicated/user-guide/remove-a-node)
+4. 修复后复查节点到每个 MCP Pod IP 和 ClusterIP 的连通矩阵，验收至少覆盖新 Pod IP 与跨可用区路径。再让一份入口副本使用验证过的节点，从真实 Worker 验证工具和报告回写，确认稳定后解除临时调度约束。出现同类 TCP 超时或副本不足时，恢复已验证的入口 placement。
