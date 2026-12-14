@@ -835,6 +835,12 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 
 **How to apply**　先固定 [06 在线成功交付 P90](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=107&var-entry_region=cn&var-e2e_stat=p90) 的入口、30 分钟窗口和结束时间。按 Zeus 首次公开成功时间复算精确分位数，用受理日志确认组织及流量起点，再按 Job ID 关联 Athena。对照目标时长、实际成片时长、参考视频类型及时长。参考时长可在视频条目的 `inputs[].patch.meta.reference.duration` 读到，回读时核对字段覆盖，并和图片数量及 PE 生效值一起分组。按同一任务扣除推理入队至开跑的实测等待后重算分位数，再用 Worker 就绪快照和模型队列水位查供给与等待。生产数值以对应当次查询为准。该次复核的本地证据入口为 API 工作区 `.local/prod-e2e-p90-20261212/`。
 
+#### 30 秒参考视频的单任务去噪耗时
+
+2026-12-14 上海生产样本 [Athena Job 13987454](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=13987454&from=1797230448933&to=1797233079982) 请求生成 30 秒 1080p，输入为 8 张图片和一段 29.907 秒参考视频，视频条目开启 `use_audio`。从 Zeus 受理到公开成功约 33 分 51 秒，Athena 推理等待约 1 秒。`hygon-bw1000` 的 Worker 模型计时约 30 分 16 秒，其中基础去噪 24 分 57 秒、超分 4 分 46 秒。沿 [Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/athena?slsRegion=cn-shanghai) 核对同一 Job 的 16 步递增进度和 Step3/Step4 耗时。
+
+核对长尾时，加上参考视频总时长、数量和参考图数量。该次比较固定北京时间 13:45 至 16:00 创建的上海生产成功样本，锁定同模型与采样步数、30 秒 1080p 请求及 1920×1080、29.5–30.5 秒成片，并排除目标 Job。同执行组无参考视频的模型耗时中位数为 8 分 35 秒（147 单），参考视频至少 25 秒时为 28 分 43 秒（65 单），进一步限制为 8 张图和一段 28–32 秒视频时为 29 分 47 秒（8 单）。分层对照用于解释输入构成和定位慢段。量化单项输入影响仍需同素材、同配置的对照回放。
+
 ### 共享池 Ready 心跳与推理并发槽
 
 **Why**　2026-12-12 国内长视频流量升高时，单组织在途低于同模型 Ready Worker，Athena 的普通队列仍有积压。国内和海外入口共享推理资源。生产 CP16 的 S5000 组按 GPU 节点分别上报 Ready，同一作业由两台节点协同执行。把每条 Ready 心跳当成一个可接单执行槽会高估可用并发。
