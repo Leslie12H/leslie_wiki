@@ -1,3 +1,4 @@
+- 2026-12-14：[Zeus 国内与海外 Staging 发放和 Key IP 白名单验收](domains/sandai-platform/refs/zeus-staging-credit-grants-and-key-ip-acceptance.md) — 核对站点级撤销权限、分类台账与回收对账，以及三类 OpenAPI 入口的白名单生效和临时 Key 回收。
 - 2026-12-14：[Dev 发放分类与财务对账字段的契约核对](domains/sandai-platform/refs/admin-balance-grant-entrypoints.md#dev-发放分类与财务对账字段的契约核对) — 对照实际镜像验证发放、撤销、台账及修订后的旧字段拒绝行为。
 
 - 2026-12-14：[参考图校验和提示词增强前的读图等待](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#参考图校验和提示词增强前的读图等待) — 按步骤 ID 和完整对象路径区分读图长尾与增强模型实际耗时。
