@@ -4256,3 +4256,5 @@
 - 2026-12-14 ingest：记录 Monitoring MCP 跨节点丢包的取证边界、逐节点替换条件及解除隔离验收。
 
 - 2026-12-14 ingest：记录 Monitoring MCP 故障 SYN 到达目标机后由 Cilium 按 world-ipv4 身份拒绝的匹配证据。
+
+- 2026-12-14 ingest：以存活探针确认旧节点缺 Cilium 链，记录身份映射差异与排空前置条件。

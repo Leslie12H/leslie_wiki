@@ -69,3 +69,12 @@ links: [monitoring-model-catalog-unavailable, monitoring-report-preflight-budget
 - 对照源 `172.16.180.168` 位于 `us-west-1.172.16.176.41`，3 次均得到 HTTP 200，宿主机和目标 Pod 均看到握手请求和响应。故障范围缩小到目标节点看见 SYN 后、目标 Pod 收到 SYN 前的路径。定位具体钩子或规则需要继续查宿主机接口及 Terway 数据面。
 - 北京时间 17:31:27 第二轮复现。`172.16.149.55` 和 `172.17.251.237` 的 6 次连接全部失败，目标宿主机见到 12 个 SYN（含重传）。目标节点 `terway-eniip-kl688` 的 Cilium monitor 对目标 endpoint `3374` 记录 12 条 `Policy denied`，源身份均为 `world-ipv4`，目标身份 `10425`，丢弃点 `bpf_lxc.c:2138`。目标 Pod 仅抓到健康对照的 3 个 SYN 和 3 个 SYN-ACK，探针得到 3/3 HTTP 200。采集点报告的内核丢包计数均为 0。
 - 独立回读 NetworkPolicy `vidmuse-monitoring-mcp-ingress`，现行策略允许 `arms-prom` 命名空间进入 TCP 19092，并核对了该命名空间的实际标签。本轮证实故障探针的直接失败点是目的节点 Cilium 入站策略按 `world-ipv4` 拒绝。尚未确定源 Pod 的身份是因未发布、未下发还是因数据面查找失败而不可用。后续应在复现探针仍 Running 时对比其源端 endpoint 身份、目标代理用户态 IP cache 和目标内核 BPF IP cache。[Cilium IP cache 排障](https://docs.cilium.io/en/stable/operations/troubleshooting/)
+
+## 2026-12-14 存活探针确认旧节点未加入 Cilium 链
+
+**Why:** 集群 `eni-config` 已设置 `network_policy_provider=ebpf`、`disable_network_policy=false`。两个故障源节点仍处于 `veth` 且 `has_cilium_chainer=false`，实际 CNI 配置只有 Terway，策略容器没有 Cilium socket。健康对照同样是 `veth`，但同时加载 `cilium-cni`、运行 Cilium agent，且 `has_cilium_chainer=true`。四台节点的 Terway 镜像均为 `v1.17.7`。该版本会保留旧节点的 chainer 状态，`veth + ebpf + has_cilium_chainer=false` 进入策略容器健康检查分支。常规重启会读取同一生成态标记。[Terway v1.17.7 保留旧节点行为](https://github.com/AliyunContainerService/terway/blob/683a32970b772b598defcd0b1ba438566c0d818f/cmd/terway-cli/cni_linux.go#L34-L87) · [策略引擎启动分支](https://github.com/AliyunContainerService/terway/blob/683a32970b772b598defcd0b1ba438566c0d818f/cmd/terway-cli/policy.go#L104-L129)
+
+- 北京时间 17:36–17:39 用同命名空间的存活 Pod 对照。`172.16.185.120` 与 `172.17.3.11` 没有 CiliumEndpoint，目标 `172.17.7.248` 上用户态和内核 IP cache 均无其 /32。健康源 `172.16.180.168` 有 identity `1950`，在 CiliumEndpoint、目标用户态和 BPF IP cache 三处一致。两台旧源的 Pod 均可访问另一个 MCP 后端。这一差异发生在源节点身份发布，目标 Cilium 之前抓到的 `world-ipv4` 是后果。
+- 北京时间 17:40:17 的排空评估显示，`172.17.243.218` 上有三项单副本 Deployment：`alicloud-monitor-controller`、`new-api-c-master`、`prod-analyze-feedback-deployment`。其中监控控制器有硬 node affinity。`172.16.149.43` 仍承载可用 MCP 后端及 CoreDNS。直接排空任一节点都有业务影响。
+
+**How to apply:** 将变更范围放在 ACK 节点池。先在 `172.17.243.218` 所属节点池按现行支持配置新增一台验证节点，保持旧节点承载流量。验收新 Pod 的 `CiliumEndpoint`、目标 BPF IP cache 和到两个 MCP 后端的健康请求，再安排单副本迁移和逐台替换。节点能力文件、内核缓存与 Cilium 系统 CRD 属于运行时管理状态。[ACK Terway 变更边界](https://www.alibabacloud.com/help/en/ack/ack-managed-and-ack-dedicated/user-guide/work-with-terway) · [ACK 节点移除](https://www.alibabacloud.com/help/en/ack/ack-managed-and-ack-dedicated/user-guide/remove-a-node)
