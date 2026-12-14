@@ -60,3 +60,12 @@ links: [monitoring-model-catalog-unavailable, monitoring-report-preflight-budget
 2. 用同一五元组和时间窗在源、目的 Pod 网络命名空间和对应 ENI 路径观察 SYN/SYN-ACK，并先用健康路径验证抓包点可见。结合 Terway 策略丢弃事件判断 Pod 到 ENI 的异常。若抓包将范围缩到云侧，核对 ENI IP 绑定、实际安全组规则、vSwitch ACL 和正反向路由。[ACK 抓包 SOP](https://help.aliyun.com/en/ack/ack-managed-and-ack-dedicated/support/pod-troubleshooting) · [VPC Flow Log](https://www.alibabacloud.com/help/en/vpc/vpc-flow-logs)
 3. 有规则命中或配置差异时，修具体规则和配置。故障确认局限在旧节点时，在变更窗口补足容量并验证新节点，再检查 PDB、本地卷与调度约束，逐台 cordon、drain 和替换。新节点复现同路径时，保留节点和 ENI 证据，交 ACK/VPC 支持检查公共网络路径。[ACK 节点移除](https://www.alibabacloud.com/help/en/ack/ack-managed-and-ack-dedicated/user-guide/remove-a-node)
 4. 修复后复查节点到每个 MCP Pod IP 和 ClusterIP 的连通矩阵，验收至少覆盖新 Pod IP 与跨可用区路径。再让一份入口副本使用验证过的节点，从真实 Worker 验证工具和报告回写，确认稳定后解除临时调度约束。出现同类 TCP 超时或副本不足时，恢复已验证的入口 placement。
+
+## 2026-12-14 目标节点与 Pod 同时抓包
+
+通过 [目标 ECS 实例](https://ecs.console.aliyun.com/server/i-rj9j6whcpft5e47mk7ig/detail?regionId=us-west-1) 的云助手，使用机器已有的 `tcpdump` 同时观察宿主机 `any` 和目标 Pod 的网络命名空间。先核对节点和容器 IP，按目标 IP、目标端口和测试源端口过滤 SYN、SYN-ACK 与 RST，只输出包头摘要。源端在已有 NetworkPolicy 放行的 `arms-prom` 用限时 Job 从三台节点各发 3 次请求，成功对照用于验证两处抓包点。 [ACK 抓包 SOP](https://help.aliyun.com/en/ack/ack-managed-and-ack-dedicated/support/pod-troubleshooting)
+
+- 北京时间 17:27:57 开始采集。`us-west-1.172.16.149.43` 上的 `172.16.185.120`（41411–41413）与 `us-west-1.172.17.243.218` 上的 `172.17.251.237`（41421–41423）各发起 3 次连接。目标宿主机 `172.17.7.248` 对每个故障源各看到 6 个 SYN，包含重传。目标 Pod `172.17.17.212:19092` 的抓包里没有这 6 条连接的 SYN，宿主机也没有看到对应 SYN-ACK。
+- 对照源 `172.16.180.168` 位于 `us-west-1.172.16.176.41`，3 次均得到 HTTP 200，宿主机和目标 Pod 均看到握手请求和响应。故障范围缩小到目标节点看见 SYN 后、目标 Pod 收到 SYN 前的路径。定位具体钩子或规则需要继续查宿主机接口及 Terway 数据面。
+- 北京时间 17:31:27 第二轮复现。`172.16.149.55` 和 `172.17.251.237` 的 6 次连接全部失败，目标宿主机见到 12 个 SYN（含重传）。目标节点 `terway-eniip-kl688` 的 Cilium monitor 对目标 endpoint `3374` 记录 12 条 `Policy denied`，源身份均为 `world-ipv4`，目标身份 `10425`，丢弃点 `bpf_lxc.c:2138`。目标 Pod 仅抓到健康对照的 3 个 SYN 和 3 个 SYN-ACK，探针得到 3/3 HTTP 200。采集点报告的内核丢包计数均为 0。
+- 独立回读 NetworkPolicy `vidmuse-monitoring-mcp-ingress`，现行策略允许 `arms-prom` 命名空间进入 TCP 19092，并核对了该命名空间的实际标签。本轮证实故障探针的直接失败点是目的节点 Cilium 入站策略按 `world-ipv4` 拒绝。尚未确定源 Pod 的身份是因未发布、未下发还是因数据面查找失败而不可用。后续应在复现探针仍 Running 时对比其源端 endpoint 身份、目标代理用户态 IP cache 和目标内核 BPF IP cache。[Cilium IP cache 排障](https://docs.cilium.io/en/stable/operations/troubleshooting/)

@@ -4254,3 +4254,5 @@
 - 2026-12-14 ingest：补充新版香港 Dev 发放对账字段从透传或忽略改为明确拒绝后的复测结果。
 
 - 2026-12-14 ingest：记录 Monitoring MCP 跨节点丢包的取证边界、逐节点替换条件及解除隔离验收。
+
+- 2026-12-14 ingest：记录 Monitoring MCP 故障 SYN 到达目标机后由 Cilium 按 world-ipv4 身份拒绝的匹配证据。
