@@ -39,3 +39,13 @@ links: [monitoring-model-catalog-unavailable, monitoring-report-preflight-budget
 - [公网带鉴权的业务指标探针](https://github.com/world-sim-dev/vidmuse-monitoring-mcp/actions/runs/49232521892) 完成了 Kubernetes Pod 查询，后续因探针在 default 命名空间没找到按旧命名匹配的 prod-zeus Pod 而停止。结果不可计为业务指标探针全通过。
 - 生产 `vidmuse-monitoring-mcp-ingress` NetworkPolicy 明确允许同命名空间带入口代理标签的 Pod 访问 TCP 19092。两个故障源节点的 kube-proxy 与 terway-eniip 都在运行且未重启。现有证据将故障定位到 Pod 间网络路径，尚未定位 CNI、ENI 或 VPC 的具体丢包点。
 - [DEV Worker 实际技术复验](https://agent.sandaii.cn/threads?businessId=b020d1a5-f7c1-400b-8ade-f6132ebd5138&threadId=thr_01M9SP5J65EC93BPK18QKCTDPB&tab=trace)。生产入口上的 SLS 实查在 Trace 中耗时 419 ms，有效 `lifecycle:4896` 告警上下文耗时 12.2 秒，两个 Run 均完成。事故键用作 alert_id 时及时返回原告警不存在，属于应用层 404。15:06:45–15:13:23 Worker 对该入口观察到 3 次传输完成和 0 次传输失败。模型未发出空对象的报告准备请求，本轮没有正式报告端到端回执。
+
+## 2026-12-14 生产网络与报告链路复测
+
+**Why:** 入口调度恢复后，旧节点的跨节点故障路径仍可复现。报告预检拒绝也会出现在工具失败统计中。只有拿到 `prepared`、正式 Run 终态和 Admin 落库回执，才能确认报告流程恢复。
+
+**How to apply:** 在生产 NetworkPolicy 已允许的命名空间用限次、限时、自动清理的 Job 固定源节点，逐个直连同一批后端 Pod，再从同节点换源 Pod IP。对已恢复的历史事故按事故键发起 `dashboard_only` 重分析，核对新代次的工具输出、Admin 保存时间和通知抑制回执。GitHub [重分析工作流](https://github.com/world-sim-dev/vidmuse-admin/actions/runs/49234480833) 在获取 ACK kubeconfig 时因 `InvalidAccessKeyId.NotFound` 失败，尚未排队。此次改用已登录的生产 Admin 工作台执行同一条重分析命令。
+
+- 北京时间 15:24 和 15:28，`arms-prom` 探针从 `us-west-1.172.16.149.43`（先后两个源 Pod IP）和 `us-west-1.172.17.243.218` 访问 `172.17.17.212:19092` 均为 0/5 且 TCP 建连超时，访问另一个后端 `172.16.149.48:19092` 均为 5/5。对照源 `us-west-1.172.16.176.41` 到两个后端各 5/5。[生产 ACK 入口 Deployment](https://cs.console.aliyun.com/#/k8s/cluster/c7c0ede6c71484f8da34a829954c50cd9/v2/workload/deployment/detail/vidmuse/vidmuse-monitoring-mcp-edge?region=us-west-1&ns=vidmuse) 仍为 revision 25，两个副本均 Ready。具体丢包点仍缺双端抓包证据。
+- [正式报告复测 Trace](https://agent.sandaii.cn/threads?businessId=b020d1a5-f7c1-400b-8ade-f6132ebd5138&threadId=thr_01M9SPZVZDNXC4TF4M6K757VSJ&tab=trace) 对应已恢复事故 `sls-incident-fbce4929f75544a1e6bf8483e86dfd3296565b4a` 和 Run `run-93c766d5e39ab0b33667f07eced5dbcc`。报告准备前的 18 次 MCP 调用均完成传输。三次 `monitoring_prepare_incident_report` 均在传输期限内响应，前两次返回 `report_preflight_rejected`，第三次在 9.47 秒返回 `prepared`。Admin 于北京时间 15:29:42 保存非空报告，事故分析状态为 `analysis_completed`，`proof_status=supported`，`root_cause_verified=false`。
+- Admin 的只读 `verify_monitoring_incident_dashboard_backfill` 首次仅 `runtime_readiness` 失败，当次未保留阻塞码。随后两次读到 `ready=true`，最后一次完整验收退出码 0，事故恢复状态、调查结论、遥测证据、运行时就绪、dashboard-only 策略及历史通知围栏均通过。此次没有新增飞书发送回执。

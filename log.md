@@ -4246,3 +4246,5 @@
 - 2026-12-14 ingest：记录香港 Dev 发放分类与撤销实测，补充财务字段白名单及台账筛选的查证方法。
 
 - 2026-12-14 ingest：记录 Monitoring MCP 跨节点 TCP 超时、生产入口 revision 25 恢复及验证入口。
+
+- 2026-12-14 ingest：补充 Monitoring MCP 原故障节点复测和正式报告在 Admin 落库的证据。
