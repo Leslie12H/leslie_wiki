@@ -2,7 +2,7 @@
 name: monitoring-sls-timeout-execution-budget
 type: pitfall
 created: 2026-12-04
-updated: 2026-12-08
+updated: 2026-12-14
 tags: [vidmuse, monitoring, maxwell, mcp, sls, execution-budget]
 links: [monitoring-model-catalog-unavailable, monitoring-report-preflight-budget]
 ---
@@ -26,3 +26,16 @@ links: [monitoring-model-catalog-unavailable, monitoring-report-preflight-budget
 - [Maxwell Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/maxwell-dev?slsRegion=cn-shanghai) 按上述 Run ID 检索 20:40:00 至 20:48:30。Worker 镜像 `7dbd734ff9f9abf504b8337ae2e46e135b280484`，20:47:10 的 `runtime_run_terminal` 为 `runtime_budget_exhausted`。14 次模型调用均已响应。11 次 MCP 调用因 `context deadline exceeded` 失败，含 2 次读取告警上下文、9 次查 SLS，每次约 30 秒；另 2 次查 SLS 成功。Run 未走到报告准备。
 - 当 Admin 的 `runtimeDiagnosticCode`、`runtimeDiagnosticSummary` 和 `latest_acquisition` 为空时，仍按原始 Run Trace 确认真实终态与已执行的取证调用；空投影不能作为未执行工具的证据。
 - [生产 MCP 入口代理](https://cs.console.aliyun.com/#/k8s/cluster/c7c0ede6c71484f8da34a829954c50cd9/v2/workload/deployment/detail/vidmuse/vidmuse-monitoring-mcp-edge?region=us-west-1&ns=vidmuse) 双副本容器日志显示，20:40 至 20:47 的 MCP POST 请求中，11 条 HTTP 499 均出现在 `vidmuse-monitoring-mcp-edge-5bf98d88fc-64w6m`，与 11 次 Worker 超时分别相差约 0–1.3 秒。同期两个 MCP 服务副本合计记录了两次 SLS 查询完成，耗时 69 ms 和 28 ms，接近两次 Worker 成功的时间。代理日志没有 tool-call ID，499 说明代理观察到客户端断开，具体卡点仍缺同一请求的服务端回执。
+
+## 2026-12-14 复现跨节点 TCP 黑洞并恢复入口
+
+**Why:** 某些入口代理到同一个 MCP 后端 Pod 的直连 TCP 握手超时。通过 ClusterIP 时只要选中该后端，相同代理就会间歇卡住，请求在 MCP 工具处理前已失败。两个曾经出问题的入口分别位于 us-west-1b 和 us-west-1a；另两台同节点池的入口分别跨这两个可用区访问两个后端均成功。节点 Ready、Terway 与 kube-proxy Running 只能证明进程状态，无法排除这一条数据面路径。
+
+**How to apply:** 先以 Worker 日志按外部 MCP URL 和 tool-call ID 区分响应、工具错误与超时。通过 ACK 工作台分别从每个 edge Pod 请求本地代理、MCP Service 和每个后端 Pod 的 /healthz，再用 TCP 连接探测确认是否在建连前阻塞。仅排除已知节点后，要重新做完整矩阵，因为替换 Pod 也可能被安排到另一个不可达节点。紧急恢复可只修改入口 Deployment 的调度约束，保留两个已经通过全矩阵的节点并跨节点分散；节点侧归因完成后，再取消临时限制。ACK 的网络诊断会要求同意采集节点及组件日志。
+
+- [DEV Worker SLS](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/maxwell-dev?slsRegion=cn-shanghai)，北京时间 2026-12-12 14:59:55 至 2026-12-14 14:59:55，生产 MCP endpoint 上 371 条独立 timeout 事件和 253 条 MCP 完成事件。截图三项的超时与完成分别为 SLS 264 / 206，告警上下文 61 / 21，报告准备 7 / 3。完成事件只表示传输完成，业务工具可能返回校验错误或有效空结果。
+- [生产 ACK 入口 Deployment](https://cs.console.aliyun.com/#/k8s/cluster/c7c0ede6c71484f8da34a829954c50cd9/v2/workload/deployment/detail/vidmuse/vidmuse-monitoring-mcp-edge?region=us-west-1&ns=vidmuse)。故障源 edge Pod `172.17.3.10` 和 revision 24 的 `172.16.149.55` 到 `172.17.17.212:19092` 的健康请求分别 0/5，同两源到 `172.16.149.48:19092` 都为 5/5。原故障源直连坏路径的 TCP 和 ICMP 均超时。普通 ClusterIP 和 Nginx /healthz 都出现间歇失败。
+- 生产 revision 25 探测时有两个 Ready/Available 的代理，分布在 `us-west-1.172.17.7.248` 和 `us-west-1.172.16.176.41`。实际两个代理对本地 Nginx、MCP Service 和两个后端各探测 5 次，合计 40/40。公网 16/16 迅速返回预期的未携带凭据的 HTTP 401。生产基础设施变更仅作用于 edge Deployment 的调度 placement。保留节点网络故障调查，底层丢包组件尚未定位。
+- [公网带鉴权的业务指标探针](https://github.com/world-sim-dev/vidmuse-monitoring-mcp/actions/runs/49232521892) 完成了 Kubernetes Pod 查询，后续因探针在 default 命名空间没找到按旧命名匹配的 prod-zeus Pod 而停止。结果不可计为业务指标探针全通过。
+- 生产 `vidmuse-monitoring-mcp-ingress` NetworkPolicy 明确允许同命名空间带入口代理标签的 Pod 访问 TCP 19092。两个故障源节点的 kube-proxy 与 terway-eniip 都在运行且未重启。现有证据将故障定位到 Pod 间网络路径，尚未定位 CNI、ENI 或 VPC 的具体丢包点。
+- [DEV Worker 实际技术复验](https://agent.sandaii.cn/threads?businessId=b020d1a5-f7c1-400b-8ade-f6132ebd5138&threadId=thr_01M9SP5J65EC93BPK18QKCTDPB&tab=trace)。生产入口上的 SLS 实查在 Trace 中耗时 419 ms，有效 `lifecycle:4896` 告警上下文耗时 12.2 秒，两个 Run 均完成。事故键用作 alert_id 时及时返回原告警不存在，属于应用层 404。15:06:45–15:13:23 Worker 对该入口观察到 3 次传输完成和 0 次传输失败。模型未发出空对象的报告准备请求，本轮没有正式报告端到端回执。
