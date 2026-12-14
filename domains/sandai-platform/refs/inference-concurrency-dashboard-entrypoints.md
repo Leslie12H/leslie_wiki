@@ -2,7 +2,7 @@
 name: sandai-inference-concurrency-dashboard-entrypoints
 type: reference
 created: 2026-11-23
-updated: 2026-12-12
+updated: 2026-12-14
 tags: [sandai, inference, grafana, concurrency, prometheus]
 links: [sandai-api-platform-openapi-quota-entrypoints]
 ---
@@ -205,6 +205,12 @@ Athena 输出审核的日志全文检索加状态词曾漏事件，保留原有�
 2026-11-24 按 Zeus 任务 ID 和 Athena Job ID 对账时，在 Athena 建单至切片就绪的长窗口查到多次提示词增强启动。沿上海 `inference-prod` 的 `prompt_enhancement.enhance_v2` 日志，以结构化 `job_id` 核对 `Enhancing with provider` 和 `reference PE output accepted`。前处理整段包含提示词增强；单次调用失败、超时或重试原因需要同 Job 或同次调用的异常事件。只有两条启动事件时，报告其间隔和已确认的成功时间。
 
 Worker 等 GPU 的归因另外对齐同一 Pod 前单的模型结束及本单实际 GPU 开始，避免用前单上报当作 GPU 空闲时间。各段从实际日志边界计算；结果审核使用独立审核时长，给 Worker 上报至审核开始、审核通过至公开成功留出交接间隔。没有水印起止日志时，独立水印时间留空。先按日志索引缩小事件和时间范围，再在 SQL 内精确匹配结构化 Job ID。
+
+#### 参考图校验和提示词增强前的读图等待
+
+**Why** 2026-12-13 国内方舟一笔 12 秒 1080p 任务在 Athena 前处理耗费约 10 分 39 秒。素材校验与提示词增强两个步骤都在首张参考图返回 GET 200 前等待数分钟，增强模型实际调用约 16 秒。两轮读到的三张图按完整对象路径匹配，同一时间窗的国内成功且开启增强的任务也普遍出现前处理长尾。 [Athena Job 13675805](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-job-detail?var-job_id=13675805&from=1797176250000&to=1797177240000)
+
+**How to apply** 用 `pre_processors[].id` 关联 `athena.pre_processor` 的 Celery 开始与终态，单独计算 `Enhancing with provider` 至 `reference PE output accepted`。按输入登记的完整对象路径关联两轮读图日志，并去掉签名查询参数。通用文件名会误关联别的任务。GET 200 给出响应时间点，归因到 Worker 内部资源等待或 OSS 请求等待还需要发起请求及获取资源许可的时间点。并行对照同窗前处理分布、执行中任务和数据库池采样。排查证据位于 API 工作区 `.local/task-880803478461637-20261214/`。
 
 #### 成片放行复核与 Green 原始标签
 
