@@ -4,7 +4,7 @@ type: pitfall
 created: 2026-12-15
 updated: 2026-12-15
 tags: [sisyphus, runner, github, ssh]
-links: [private-cicd-onboarding]
+links: [runner-job-checkout-and-scan-attempt]
 ---
 
 # 单仓部署公钥与采集凭据核验

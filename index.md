@@ -836,6 +836,7 @@
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 
+- 2026-12-15：[单仓部署公钥与采集凭据核验](domains/sisyphus/pitfalls/repository-deploy-key-checkout.md) — 对照密钥生成、引用归属、挂载、主机验证与冻结提交回执。
 - 2026-12-15：[计划执行的跨实例验收](domains/sisyphus/pitfalls/plan-execution-receipt-verification.md) — 从目标类型和逐项回执核对 Runner 实际终态。
 - 2026-12-15：[脑图拖动前的坐标检查](domains/sisyphus/pitfalls/mind-map-drag-layout.md) — 画布重排时同时验证源和目标的坐标，再核对保存结果。
 - 2026-12-15：[运行通知的 UTC 到期时间与独立读回](domains/sisyphus/pitfalls/run-notification-utc.md) — MySQL 双会话、通知重试与手动重发。
