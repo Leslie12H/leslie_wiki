@@ -835,6 +835,7 @@
 - [影游 Agent Benchmark 综合评测报告 9.19 对照入口](domains/maxwell/refs/nextplay-benchmark-report-20260919.md) — 2026-09-19 报告结论（D4/D5 集中失败、四模型互补、补分敏感）与下一轮协议清单；EVOLVE 三层对照（协议/评分/执行）
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
+- 2026-12-15：[脑图拖动前的坐标检查](domains/sisyphus/pitfalls/mind-map-drag-layout.md) — 画布重排时同时验证源和目标的坐标，再核对保存结果。
 - 2026-12-15：[运行通知的 UTC 到期时间与独立读回](domains/sisyphus/pitfalls/run-notification-utc.md) — MySQL 双会话、通知重试与手动重发。
 - 2026-12-15：[Runner Job 的 checkout 与采集重试](domains/sisyphus/pitfalls/runner-job-checkout-and-scan-attempt.md) — 四类入口、Git transport 和尝试级回调。
 - 2026-12-15：[Runner 异常摘要的脱敏顺序](domains/sisyphus/pitfalls/runner-ci-phase-redaction.md) — 复现短环境值与终端颜色标记碰撞。
