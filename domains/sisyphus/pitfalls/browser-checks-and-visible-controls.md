@@ -24,4 +24,12 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 
 从新打开的页面分别验三次。第一轮在可见的内容区滚动鼠标，第二轮模拟手指滑动，第三轮按键盘顺序查找、打开并返回。前两轮在定位器点击或聚焦之前，先测文字所在行的实际矩形与视口交集，再用命中点和坐标点击验证目的地。跨行链接取可见行内的一点，整段包围框的中心可能刚好落在行间空隙。准备空项目和有真实长度的备注、失败历史及上线清单的示例项目，分别检查第一行与最后一项操作。
 
+## 按下时按钮移位，整页没有横滚却发生叠字
+
+2026-12-17 在手工计划详情中复现过一次。操作列的固定背景和卡片字段名都使用 `::before`。指针移入后，固定列样式将标签改为绝对定位，标签不再占据网格位置。备注按钮随之换行，按下时落点变成单元格。即使 DOM 上有列名，伪元素读取了不同的属性，屏幕上也可能看不到字。
+
+检查[备注与历史用例](https://github.com/world-sim-dev/sisyphus/blob/e5150959f5201f7444ccd27b0e4535d44a555ee5/frontend/e2e/plan-detail-scroll.spec.ts#L54-L99)时，在卡片模式逐格比较列名和 `getComputedStyle(td, "::before").content`。滚动到按钮后记录中心，分别用触屏点按、鼠标移入再按下。检查原坐标命中的元素、弹窗内容和关闭后可达的历史行。排查漂移时保留移入前后两个矩形，用[局部样式](https://github.com/world-sim-dev/sisyphus/blob/e5150959f5201f7444ccd27b0e4535d44a555ee5/frontend/src/domains/test-plans/ui/testPlanDrawers.css#L553)让标签继续占位。
+
+双栏页面还要看列的边界。在同一次场景页复验中，768 像素宽时，长场景名越过左栏 78 像素，挡住右侧验证点，整页仍然没有横向滚动。沿用[场景回归用例](https://github.com/world-sim-dev/sisyphus/blob/e5150959f5201f7444ccd27b0e4535d44a555ee5/frontend/e2e/quality-scenarios.spec.ts)，用真实长度的名称，对照按钮、每行文字和所属栏位的矩形。把单栏与双栏切换点前后的宽度都纳入检查。
+
 相关入口见[变更验证说明](https://github.com/world-sim-dev/sisyphus/blob/8ef869cf6acb496b05cefab48c548ed892a268f0/docs/operations/quality-agent.md)、[本机试用](https://j0yswlgboxz.feishu.cn/wiki/KrwkwARkHi7D25kDYPlc2UMCnvf)和[前端预算工具链对照](frontend-gzip-budget-toolchains.md)。
