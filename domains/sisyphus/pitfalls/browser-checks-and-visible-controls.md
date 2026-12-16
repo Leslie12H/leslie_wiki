@@ -18,4 +18,10 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 3. **人能操作吗？** 取按钮与内容的实际边界，逐项检查焦点、点击命中、抽屉开闭、最末一行和最末一个页签。小屏内容高于滚动区时，逐项滚动到标题、负责人、结果和选择框，确认能看、能点且结果有变化。不要把「元素已挂载」当作「用户看得见」。
 4. **差异是否确实来自设计调整？** 先修真实的遮挡、缺少的夹具和过时断言。保留原始对比，逐张确认有意变更，限定更新范围。固定新图后再用原阈值关闭更新重复验证。把浏览器夹具与真实后端验收分别列出。
 
+## 脚本能点到，用户却滚不到
+
+2026-12-17 在[整合提交的洞察页](https://github.com/world-sim-dev/sisyphus/blob/5dc18a2bf824a83ee09c3967751cc21d93054730/frontend/src/app/composition/ApplicationComposition.tsx#L488)复现过一次。覆盖图表占满可用高度，下面的上线单列表又被共同父容器裁掉。用滚轮和触屏无法到达。按 Tab 聚焦链接或让脚本把元素滚入视窗，隐藏容器的位置却会改变。此时能成功回到原单，只证明这条链接有效。
+
+从新打开的页面分别验三次。第一轮在可见的内容区滚动鼠标，第二轮模拟手指滑动，第三轮按键盘顺序查找、打开并返回。前两轮在定位器点击或聚焦之前，先测文字所在行的实际矩形与视口交集，再用命中点和坐标点击验证目的地。跨行链接取可见行内的一点，整段包围框的中心可能刚好落在行间空隙。准备空项目和有真实长度的备注、失败历史及上线清单的示例项目，分别检查第一行与最后一项操作。
+
 相关入口见[变更验证说明](https://github.com/world-sim-dev/sisyphus/blob/8ef869cf6acb496b05cefab48c548ed892a268f0/docs/operations/quality-agent.md)、[本机试用](https://j0yswlgboxz.feishu.cn/wiki/KrwkwARkHi7D25kDYPlc2UMCnvf)和[前端预算工具链对照](frontend-gzip-budget-toolchains.md)。
