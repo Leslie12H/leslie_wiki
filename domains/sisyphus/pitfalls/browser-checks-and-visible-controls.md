@@ -38,4 +38,10 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 
 可参照[计划详情测试](https://github.com/world-sim-dev/sisyphus/blob/7b348b91c5abe4f08a4c6267fa7289b25c360353/frontend/e2e/plan-detail-scroll.spec.ts#L19-L46)。先求滚动面板和视口的交集，用命中点确认手势从面板内开始。通过 `Input.dispatchTouchEvent` 按帧发送按下、移动、抬起，记录前后的 `scrollTop` 和方向。检查位移下限时要考虑离边界的剩余距离。最后仍要检验按钮能点、弹窗带回原备注、两条历史均可到达。保留原始失败分片，修订后对照同一选集，区分桌面 Chromium 模拟触摸和实体手机测试。
 
+## 按键返回页首后，先确认滚动已经停止
+
+2026-12-17 复核[洞察页的 Linux 第 2 分片](https://github.com/world-sim-dev/sisyphus/actions/runs/49865874875/job/153663798035)时，390 像素的有单和空项目在第二次按 End 后都停在页首。原检查只测目标按钮的中心能不能点。本机对照时，Home 返回途中，面板距顶部还有 101 或 105 像素就已满足条件。可确认的是测试过早允许下一次输入，轨迹无法说明浏览器内部怎样处理了按键。
+
+按[洞察页回归用例](https://github.com/world-sim-dev/sisyphus/blob/719ba457cd56730bd65e1817329b7a6086181432/frontend/e2e/coverage-delivery-scroll.spec.ts#L4-L38)，先找出真正滚动的面板，在输入前监听它的 `scrollend`。轮流按 End、Home、End，每次核对焦点、目标所在边界和连续两帧的位置，再检查目标完全可见、中心命中、按坐标打开的单据正确。如果内容不足一屏或已经在目标边界，可能没有新的滚动事件。此时仍要发送按键并检查位置、命中和跳转。保留空数据和长列表两种情况，分开记录滚轮与键盘结果。
+
 相关入口见[变更验证说明](https://github.com/world-sim-dev/sisyphus/blob/8ef869cf6acb496b05cefab48c548ed892a268f0/docs/operations/quality-agent.md)、[本机试用](https://j0yswlgboxz.feishu.cn/wiki/KrwkwARkHi7D25kDYPlc2UMCnvf)和[前端预算工具链对照](frontend-gzip-budget-toolchains.md)。
