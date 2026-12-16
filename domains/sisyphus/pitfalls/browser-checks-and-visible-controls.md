@@ -50,4 +50,12 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 
 在[测试](https://github.com/world-sim-dev/sisyphus/blob/69674673b07bb797e81c4ac0c3f71f09bd56f16a/frontend/src/domains/suites/ui/PagedSuiteCasePickerDialog.test.tsx#L38-L58)中，按目标节点值等待复选框出现并启用，把唯一一次点击放在等待函数外。先保持统计请求未完成，验证此时目录禁选、单个用例可选、翻页后选择仍在。再返回统计，检查目录启用和提交时新旧选择共存。做负例时维持页大小与总数，只移除目标用例，验证仍然报缺失。
 
+## 按下和松开时要核对同一个节点
+
+2026-12-17，修正首次等待后，[同组 Linux 测试](https://github.com/world-sim-dev/sisyphus/actions/runs/49870772117/job/153681053049)又有三例选中数停在 244。本机复查发现，Arco 展开目录时会先画出位于 `aria-hidden` 子树的过渡副本，稍后换成正式控件。旧引用可能已脱离页面。仅让测试避开副本，仍会漏掉真实用户按住鼠标时控件恰好被替换的情况。
+
+用 Chromium 挂载实际弹窗，固定接口数据和坐标，记录 `pointerdown`、`pointerup` 命中的复选框身份及随后的 `click`、`change` 和提交参数。按住约 100 毫秒，六次跨过替换时刻的操作都没产生点击。提前松开或延后按下的四次对照均能保存。[只关闭分页树的展开动画](https://github.com/world-sim-dev/sisyphus/blob/5cc04951001f163d9ef4fc33c40ebe0141a2c9ae/frontend/src/domains/suites/ui/PagedSuiteCasePickerDialog.tsx#L108)后，同样十次均保存 245 项，新选和原有的页外用例都在。
+
+[首次按压用例](https://github.com/world-sim-dev/sisyphus/blob/5cc04951001f163d9ef4fc33c40ebe0141a2c9ae/frontend/src/domains/suites/ui/PagedSuiteCasePickerDialog.test.tsx#L38-L63)要检查第一个能点到的控件，包括过渡副本。让统计在按压期间返回，再核对目标身份、勾选和提交内容。其他功能用例按值重新查找常驻控件，只点击一次。故意移除或点错目标时，断言仍应失败。
+
 相关入口见[变更验证说明](https://github.com/world-sim-dev/sisyphus/blob/8ef869cf6acb496b05cefab48c548ed892a268f0/docs/operations/quality-agent.md)、[本机试用](https://j0yswlgboxz.feishu.cn/wiki/KrwkwARkHi7D25kDYPlc2UMCnvf)和[前端预算工具链对照](frontend-gzip-budget-toolchains.md)。
