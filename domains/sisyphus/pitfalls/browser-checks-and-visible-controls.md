@@ -44,4 +44,10 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 
 按[洞察页回归用例](https://github.com/world-sim-dev/sisyphus/blob/719ba457cd56730bd65e1817329b7a6086181432/frontend/e2e/coverage-delivery-scroll.spec.ts#L4-L38)，先找出真正滚动的面板，在输入前监听它的 `scrollend`。轮流按 End、Home、End，每次核对焦点、目标所在边界和连续两帧的位置，再检查目标完全可见、中心命中、按坐标打开的单据正确。如果内容不足一屏或已经在目标边界，可能没有新的滚动事件。此时仍要发送按键并检查位置、命中和跳转。保留空数据和长列表两种情况，分开记录滚轮与键盘结果。
 
+## 分页显示数量后，虚拟树仍可能没展开
+
+2026-12-17，[套件选择器的单测](https://github.com/world-sim-dev/sisyphus/actions/runs/49868685447/job/153673861080)看到「已加载 50 / 共 302 条」就查找第一个复选框，在 Linux 上遇到节点不存在。[组件](https://github.com/world-sim-dev/sisyphus/blob/69674673b07bb797e81c4ac0c3f71f09bd56f16a/frontend/src/domains/suites/ui/PagedSuiteCasePickerDialog.tsx#L85-L113)根据分页结果显示数量，展开键在后续 effect 中更新。本机用 React Profiler 分别观察首条用例和嵌套目录，两次都能采到数量已显示、目标输入框尚未挂载的中间状态。
+
+在[测试](https://github.com/world-sim-dev/sisyphus/blob/69674673b07bb797e81c4ac0c3f71f09bd56f16a/frontend/src/domains/suites/ui/PagedSuiteCasePickerDialog.test.tsx#L38-L58)中，按目标节点值等待复选框出现并启用，把唯一一次点击放在等待函数外。先保持统计请求未完成，验证此时目录禁选、单个用例可选、翻页后选择仍在。再返回统计，检查目录启用和提交时新旧选择共存。做负例时维持页大小与总数，只移除目标用例，验证仍然报缺失。
+
 相关入口见[变更验证说明](https://github.com/world-sim-dev/sisyphus/blob/8ef869cf6acb496b05cefab48c548ed892a268f0/docs/operations/quality-agent.md)、[本机试用](https://j0yswlgboxz.feishu.cn/wiki/KrwkwARkHi7D25kDYPlc2UMCnvf)和[前端预算工具链对照](frontend-gzip-budget-toolchains.md)。

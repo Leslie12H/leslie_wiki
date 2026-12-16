@@ -837,7 +837,7 @@
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 
-- 2026-12-17：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，按触屏、鼠标和键盘检查可达性，用轨迹、滚动结束事件和面板位移排查连续按键过早、手势无效、按钮移位、卡片标签缺失和跨栏遮挡。
+- 2026-12-17：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡和虚拟树节点晚于页计数出现的问题。
 - 2026-12-17：[本机与 CI 的前端 gzip 预算差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md) — 固定同一份构建切换 Node，区分压缩差异、首屏与总量，沿用原门限复验。
 - 2026-12-17：[手工记录与地区结单的事务边界](domains/sisyphus/pitfalls/verdict-and-close-transaction-evidence.md) — 双账号提交、历史快照、缺正文和跨日时区的对照方法。
 - 2026-12-16：[共享测试仓的选集边界与证据时效](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md) — 同仓既有套件对照、场景解绑后的重新预检、分区回执与单用户配置的适用条件。
