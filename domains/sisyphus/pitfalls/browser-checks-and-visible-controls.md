@@ -1,0 +1,21 @@
+---
+name: sisyphus-browser-checks-and-visible-controls
+type: pitfall
+created: 2026-12-17
+updated: 2026-12-17
+tags: [sisyphus, playwright, ci, frontend, accessibility]
+links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
+---
+
+# Sisyphus 浏览器验收要核对跳过项与控件是否可操作
+
+**Why**　2026-12-17 复核 [Sisyphus #152](https://github.com/world-sim-dev/sisyphus/pull/152) 时，[Linux 质量作业](https://github.com/world-sim-dev/sisyphus/actions/runs/49850095625)全部成功，浏览器日志里仍有只在本机后端或 macOS 下运行的测试。按各自条件补跑，发现真实变更分析页的断言沿用旧文案、工作台截图夹具遗漏上线待办接口。主干原图能通过比对，窄屏的目录按钮却仍遮挡「新建用例」。检查整页没有横向溢出，也发现不了两个按钮彼此覆盖。
+
+**How to apply**　复核同一次交付时，分别回答下列问题。
+
+1. **哪些检查实际运行了？** 对照 PR 的精确提交与每个分片的日志，分别统计通过、失败、跳过。检查仓内测试的环境开关。无模型的变更分析和场景维护要用独立的本机 Go 服务，持久化上线单还要有隔离 MySQL 与有权限的空项目。把首次空项目缺失和配置完成后的重跑分别记录。
+2. **画面使用什么数据？** 按[视觉回归说明](https://github.com/world-sim-dev/sisyphus/blob/Leslie12H/quality-1216-architecture/docs/design/visual-regression.md)选定相同系统、浏览器修订、视口、时钟、主题和夹具。在锁定的主干和候选上分别禁用基线更新，核查未匹配路由、意外错误态和真实返回的含义。最后一次提交与直接父版本同图，不能排除更早的集成改动。
+3. **人能操作吗？** 取按钮与内容的实际边界，逐项检查焦点、点击命中、抽屉开闭、最末一行和最末一个页签。小屏内容高于滚动区时，逐项滚动到标题、负责人、结果和选择框，确认能看、能点且结果有变化。不要把「元素已挂载」当作「用户看得见」。
+4. **差异是否确实来自设计调整？** 先修真实的遮挡、缺少的夹具和过时断言。保留原始对比，逐张确认有意变更，限定更新范围。固定新图后再用原阈值关闭更新重复验证。把浏览器夹具与真实后端验收分别列出。
+
+相关入口见[变更验证说明](https://github.com/world-sim-dev/sisyphus/blob/8ef869cf6acb496b05cefab48c548ed892a268f0/docs/operations/quality-agent.md)、[本机试用](https://j0yswlgboxz.feishu.cn/wiki/KrwkwARkHi7D25kDYPlc2UMCnvf)和[前端预算工具链对照](frontend-gzip-budget-toolchains.md)。
