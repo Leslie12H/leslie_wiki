@@ -32,4 +32,10 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 
 双栏页面还要看列的边界。在同一次场景页复验中，768 像素宽时，长场景名越过左栏 78 像素，挡住右侧验证点，整页仍然没有横向滚动。沿用[场景回归用例](https://github.com/world-sim-dev/sisyphus/blob/e5150959f5201f7444ccd27b0e4535d44a555ee5/frontend/e2e/quality-scenarios.spec.ts)，用真实长度的名称，对照按钮、每行文字和所属栏位的矩形。把单栏与双栏切换点前后的宽度都纳入检查。
 
+## 手势指令返回后还要量实际位移
+
+2026-12-17 在 [Linux 第 3 分片](https://github.com/world-sim-dev/sisyphus/actions/runs/49863688352/job/153656017014)中，375 和 390 像素两个用例各调用了 21 次 `Input.synthesizeScrollGesture`。两份轨迹各自最后 20 帧的图片摘要完全相同，面板停在顶部。同版 Chromium 在 macOS 上能滚动。现有证据只说明这次的指令没有引起可见位移，无法确定浏览器内部原因。
+
+可参照[计划详情测试](https://github.com/world-sim-dev/sisyphus/blob/7b348b91c5abe4f08a4c6267fa7289b25c360353/frontend/e2e/plan-detail-scroll.spec.ts#L19-L46)。先求滚动面板和视口的交集，用命中点确认手势从面板内开始。通过 `Input.dispatchTouchEvent` 按帧发送按下、移动、抬起，记录前后的 `scrollTop` 和方向。检查位移下限时要考虑离边界的剩余距离。最后仍要检验按钮能点、弹窗带回原备注、两条历史均可到达。保留原始失败分片，修订后对照同一选集，区分桌面 Chromium 模拟触摸和实体手机测试。
+
 相关入口见[变更验证说明](https://github.com/world-sim-dev/sisyphus/blob/8ef869cf6acb496b05cefab48c548ed892a268f0/docs/operations/quality-agent.md)、[本机试用](https://j0yswlgboxz.feishu.cn/wiki/KrwkwARkHi7D25kDYPlc2UMCnvf)和[前端预算工具链对照](frontend-gzip-budget-toolchains.md)。
