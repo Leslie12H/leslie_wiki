@@ -837,6 +837,7 @@
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 
+- 2026-12-16：[Sisyphus 变更验证与架构审计入口](domains/sisyphus/refs/change-validation-architecture-review.md) — 对照测试修订、候选目标与逐项证据，附现状、技术架构和团队评审三份飞书指针。
 - 2026-12-15：[单仓部署公钥与采集凭据核验](domains/sisyphus/pitfalls/repository-deploy-key-checkout.md) — 对照密钥生成、引用归属、挂载、主机验证与冻结提交回执，核验跨页选仓和 SQL 提交后的确认重试。
 - 2026-12-15：[计划执行的跨实例验收](domains/sisyphus/pitfalls/plan-execution-receipt-verification.md) — 从目标类型和逐项回执核对 Runner 实际终态。
 - 2026-12-15：[脑图拖动前的坐标检查](domains/sisyphus/pitfalls/mind-map-drag-layout.md) — 画布重排时同时验证源和目标的坐标，再核对保存结果。
