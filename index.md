@@ -1,6 +1,6 @@
 - 2026-12-14：[海光协调器换 Pod 后的分段恢复](domains/sandai-platform/pitfalls/athena-role-drain-terminal-dip.md#2026-12-14-海光协调器换-pod-后的分段恢复) — 按 Ready、入队、旧单补报和新单首个成功分别验恢复。
 
-- 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 通过 run、attempt、SHA 与产物核实发布回执。
+- 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 按 run、attempt、SHA 与产物核实发布回执，排查 Runner 缓存与重复构建。
 
 - 2026-12-14：[Zeus 国内与海外 Staging 发放和 Key IP 白名单验收](domains/sandai-platform/refs/zeus-staging-credit-grants-and-key-ip-acceptance.md) — 核对站点级撤销权限、分类台账与回收对账，以及三类 OpenAPI 入口的白名单生效和临时 Key 回收。
 - 2026-12-14：[Dev 发放分类与财务对账字段的契约核对](domains/sandai-platform/refs/admin-balance-grant-entrypoints.md#dev-发放分类与财务对账字段的契约核对) — 对照实际镜像验证发放、撤销、台账及修订后的旧字段拒绝行为。
