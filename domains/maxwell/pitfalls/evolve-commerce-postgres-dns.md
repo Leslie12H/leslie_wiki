@@ -2,7 +2,7 @@
 name: evolve-commerce-postgres-dns
 type: pitfall
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-16
 tags: [maxwell, evolve, commerce, ack, postgresql, dns]
 links: [evolve-migration-configmap-runtime-boundary]
 ---
@@ -26,3 +26,12 @@ links: [evolve-migration-configmap-runtime-boundary]
 - 同实例换地址的回退是恢复上一份可用配置并重建 Pod。旧地址失效时，回退选项应是切换前已经从应用网络验证的同实例备用入口。若目标是另一实例，需另行核对复制与单写边界，目标写入后回切依赖反向同步或对账。
 
 2026-12-04 的交叉验证中，控制面在同一北京实例列出了两个原逻辑库。上海 Commerce Pod 能解析控制面返回的两个私网入口，但到两者的 TCP 5432 均超时。后续从相同 Pod 复测，先对照 [跨 VPC 路由查证方法](../../../global/refs/aliyun-vpc-peering-redis.md) 检查去回路由、源地址及白名单，再验证数据库认证。超时本身不足以定位丢包点。
+
+## 2026-12-16 上海 DEV EVOLVE 到北京 PolarDB
+
+**Why:** 2026-11-05 的连接核验记录显示，DEV EVOLVE 使用北京 PolarDB 的原公网入口。2026-12-16，部署引用的旧域名已从当前连接地址列表消失，在上海 ACK 的 CoreDNS 和两个阿里云上游解析器均返回 `NXDOMAIN`。同节点探针仍能解析 Kubernetes Service 和原实例的两个现用私网入口，但后者的 TCP 5432 在 API 与 Worker 所在子网都失败。只换数据库主机名会把 DNS 错误变成连接失败。公网入口的变更时间和变更方需从有权限的操作审计复查。
+
+**How to apply:** 对照 [上海 ACK 源 VPC 路由表](https://vpc.console.aliyun.com/vpc/cn-shanghai/route-tables/vtb-uf63pwz152qv3hb4yaebc)、[北京数据库交换机关联路由表](https://vpc.console.aliyun.com/vpc/cn-beijing/route-tables/vtb-2zefawolq1xbi58p50dvr) 和 [实例现有连接入口](https://polardb.console.aliyun.com/cn-beijing/cluster/pc-2zemufe66p6g9lc6h/baseInfo)。按实际源交换机和 DNS 查得的目的 IP 做最长前缀匹配，核对动态路由、默认下一跳、CEN 两端路由关联及回程和白名单。不要用工作负载 Ready 判定数据库正常。
+
+- 当时上海生效路由表无覆盖数据库交换机的私网路由，目的地址匹配 NAT 默认路由。北京侧已有指向转发路由器的 `10.0.0.0/8` 回程条目，数据库白名单也包含该网段。已有回程条目仅证明 VPC 配置，仍需查 CEN 是否能把流量送回实际源子网。[CEN 跨地域路由核验](https://help.aliyun.com/zh/cen/user-guide/manage-inter-region-connections/)
+- 两端 `ListTransitRouterVpcAttachments` 返回 `Forbidden`，针对上海路由表与原实例单个读写入口的 `CreateRouteEntry` 预检返回 `Forbidden.RAM`。本次没有路由写入，EVOLVE 仍待恢复。网络管理员核实两向 CEN 后，可先为当前读写入口验证最小范围私网路由，再从上海 DEV Pod 用原应用身份验证原逻辑库的读写入口，然后更新共享 Secret、重建 API 和 Worker，并独立核对领任务及结果落库。[路由预检说明](https://help.aliyun.com/zh/vpc/developer-reference/api-vpc-2016-04-28-createrouteentry)
