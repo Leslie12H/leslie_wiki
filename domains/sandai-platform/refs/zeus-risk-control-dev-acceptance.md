@@ -31,3 +31,10 @@ links: [sandai-api-platform-development-entrypoints]
 Magi Dev 的 Batch Dispatcher 是独立发布目标。GitHub Actions 的 Dev 联合部署成功仅说明所选组件已经更新，验收 Batch 行级错误与风控前应回读该 Worker 标签或找到包含该 Worker 的最新发布回执。该次回查入口为 [在线联合发布](https://github.com/world-sim-dev/zeus/actions/runs/49972085742) 和 [当时可确认的 Batch Worker 发布](https://github.com/world-sim-dev/zeus/actions/runs/49543036780)。
 
 Batch 的 `status=running` 可同时有 `pause.reason=insufficient_credits`。先看暂停原因、进度和截止时间，再解释结果接口的 HTTP 200 与空 JSONL。QA 余额紧张时先验证可退款任务，再验证净扣费任务。匹配与未匹配的只读账务对照可使用不会建单的测试素材请求，记录是否进入下游校验，避免额外生成消耗。完整验收同时保留公网响应、Admin 终态、余额前后和规则停用与 Key 失效回读。
+
+
+## 2026-12-17 Batch Worker 升级复验
+
+已有独立 Worker 时，Magi 部署可选择香港 Dev 的 Batch Dispatcher 单一角色。在 [该次独立发布](https://github.com/world-sim-dev/zeus/actions/runs/50009593541) 核对预检的工作负载、旧镜像、新镜像和就绪回执，再用 JSONL 区分整批 HTTP 状态、单行错误及无扣费终态。
+
+线上规则漏拦可先按同一部署实例对齐请求 Trace、Admin 命中记录、规则版本和 Prometheus 求值错误指标。聚合指标观测到同窗口事件时，仍应读取与目标 Trace 对应的应用日志完成单请求归因。常规正反例通过只覆盖本轮样本。
