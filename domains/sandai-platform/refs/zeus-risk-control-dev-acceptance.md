@@ -38,3 +38,9 @@ Batch 的 `status=running` 可同时有 `pause.reason=insufficient_credits`。�
 已有独立 Worker 时，Magi 部署可选择香港 Dev 的 Batch Dispatcher 单一角色。在 [该次独立发布](https://github.com/world-sim-dev/zeus/actions/runs/50009593541) 核对预检的工作负载、旧镜像、新镜像和就绪回执，再用 JSONL 区分整批 HTTP 状态、单行错误及无扣费终态。
 
 线上规则漏拦可先按同一部署实例对齐请求 Trace、Admin 命中记录、规则版本和 Prometheus 求值错误指标。聚合指标观测到同窗口事件时，仍应读取与目标 Trace 对应的应用日志完成单请求归因。常规正反例通过只覆盖本轮样本。
+
+## 2026-12-17 ApiService 异步失败矩阵验收
+
+公网创建和建单后的回调会走不同的错误路径。Batch 有 `task_id=null` 的错误行时，可以记录行级准入结果，建单后的失败需要关联 Athena Job ID、平台 Task ID 和该行结果。
+
+从 [Zeus #592](https://github.com/world-sim-dev/zeus/pull/592) 的 ApiService 上报矩阵逐行列出 `failed_stage`、`failed_pre_processor_type`、`failed_error_code` 和独立状态分支。用联合提交的隔离回放检查任务失败字段、退款原因与幂等、V2 查询、方舟查询和 Batch JSONL。外部依赖异常、截止时间和未知码可以用合成回执覆盖，另取真实 Dev 同任务回执验收上游上报与账务。案例表应记录每条证据的环境、产生阶段、版本及对应 ID。
