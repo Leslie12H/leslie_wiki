@@ -64,3 +64,9 @@ Batch 的 `status=running` 可同时有 `pause.reason=insufficient_credits`。�
 按任务创建时间区分新版回调写入与历史任务回读。方舟查询从已保存的失败证据计算错误码，历史送审台账可能有输入模态，已保存的失败记录仍可能走通用码。从 [方舟错误映射](https://github.com/world-sim-dev/zeus/blob/d2d402db55d5e8f9e5a02804c27fc5bb02748ec6/modules/openapi/src/main/java/co/sandai/zeus/openapi/compatible/ark/ArkErrors.java) 和当天补测报告对照。每个新用例需关联上游 Job、V2 和方舟回读、独立 Batch 行及退款。回读历史 QA 任务按组织限额发出，429 终态以冷却后的重查为准。
 
 选择能上传成功、会在 Athena 预处理阶段被拒绝的普通媒体素材。提交 VP9 视频时资产上传已同步拒绝。使用标准 QuickTime MOV 容器、H.264 视频和 IMA4 音轨可覆盖本次参考媒体编解码异步错误，按两区 [Staging 发布记录](https://github.com/world-sim-dev/zeus/actions/runs/50025325472) 对照部署。工作区证据入口为 `.local/pr591-pr592-staging-20261217/PENDING-ASYNC-RECHECK.md`。
+
+## 2026-12-17 正则软预算修复的双区复验
+
+验收 [ACTIVE 规则求值修复](https://github.com/world-sim-dev/zeus/commit/d1cd3a9db09f2fe512152b869e43899c5103f8d9) 时先按提交祖先关系确认目标镜像包含修复，再从每个环境的发布日志读回所选角色和就绪镜像。默认的 [Magi 发布](https://github.com/world-sim-dev/zeus/actions/runs/50052021342) 包含三个基础角色，独立 Batch Worker 需要单独选择。已有两个就绪目标时，可按 [双区独立 Worker 发布回执](https://github.com/world-sim-dev/zeus/actions/runs/50053723357) 只补齐 Worker，使在线与 Batch 使用同一验收镜像。
+
+每个入口用新规则的首条请求覆盖正则早期执行，再逐项检查全角归一化、大小写、提示词未命中与安全标识未命中。用本来就会在素材查询结束的普通 QA 请求隔离入口判断，检查不建单和余额。Batch 下载终态 JSONL 并按行核验。区分新规则的首条请求与新进程的首条流量。证据入口为工作区 `.local/pr591-pr592-staging-20261217/591-FIX-RECHECK.md`。
