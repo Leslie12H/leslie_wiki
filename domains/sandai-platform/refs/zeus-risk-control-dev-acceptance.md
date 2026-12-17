@@ -24,3 +24,10 @@ links: [sandai-api-platform-development-entrypoints]
 本地派发与账务集成使用绑定回环地址的临时 MySQL、Redis 和专用测试库。退款过期用例同时依赖应用时间与数据库 UTC 时间，先对齐 JVM 与 MySQL 时区，再在同一环境用 Dev 基线提交复核剩余失败。
 
 正则配置、规则编译、历史命中和当前版本数据面是不同层次的证据。发布验收中，如组合规则测试在不同轮次给出不同结果，保留失败回执，并增加当前 Dev 的匹配与未匹配对照。公开错误码沿联合提交的 V2、方舟错误分类器及任务失败投影回查。
+
+
+## 2026-12-17 公网复验补记
+
+Magi Dev 的 Batch Dispatcher 是独立发布目标。GitHub Actions 的 Dev 联合部署成功仅说明所选组件已经更新，验收 Batch 行级错误与风控前应回读该 Worker 标签或找到包含该 Worker 的最新发布回执。该次回查入口为 [在线联合发布](https://github.com/world-sim-dev/zeus/actions/runs/49972085742) 和 [当时可确认的 Batch Worker 发布](https://github.com/world-sim-dev/zeus/actions/runs/49543036780)。
+
+Batch 的 `status=running` 可同时有 `pause.reason=insufficient_credits`。先看暂停原因、进度和截止时间，再解释结果接口的 HTTP 200 与空 JSONL。QA 余额紧张时先验证可退款任务，再验证净扣费任务。匹配与未匹配的只读账务对照可使用不会建单的测试素材请求，记录是否进入下游校验，避免额外生成消耗。完整验收同时保留公网响应、Admin 终态、余额前后和规则停用与 Key 失效回读。
