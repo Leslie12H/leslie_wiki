@@ -842,6 +842,8 @@
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 
+- 2026-12-17：[Sisyphus 旧表清理、历史迁移账本与 JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md) — 区分同名复用与旧清单重删、存量原生账本与空库升级，并将真实 JSON 物理约束检查与业务契约分开验收。
+- 2026-12-17：[Sisyphus 列表等待分层核对与日志归档完整性](domains/sisyphus/pitfalls/queued-runs-utc-lifecycle-and-log-integrity.md) — 分开核对 UI 分页筛选、UTC 写入窗口、Pod 启动/退出/Job 终态及回调，防范缺错误栈归因与日志残片误报完成。
 - 2026-12-17：[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md) — 从项目事件、原单与实际部署追到分区证据，区分导入幂等、持续同步和回写权限。
 - 2026-12-17：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡、分页树挂载延迟和按压过程中控件替换引起的漏选。
 - 2026-12-17：[本机与 CI 的前端 gzip 预算差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md) — 固定同一份构建切换 Node，区分压缩差异、首屏与总量，沿用原门限复验。
