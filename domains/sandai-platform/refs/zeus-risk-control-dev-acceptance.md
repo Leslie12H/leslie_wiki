@@ -58,3 +58,9 @@ Batch 的 `status=running` 可同时有 `pause.reason=insufficient_credits`。�
 两区建表后，规则读取、命中日志、写入和账务处置恢复。相同正则规则的首次常规 V2 测试在两区仍漏拦。通过公网 Trace ID 在香港 SLS 对齐到同请求的规则求值超过软预算后放行日志。Batch Worker 同窗也记录超预算，按 Batch 行归因仍需对应事件。批量验收给每条规则使用固定宽度、互不重叠的测试标识，入口样本按额度发出；否则前缀重叠和 429 会遮蔽规则实际命中。优先级允许通过同一请求对照拒绝、允许、停用允许后再次拒绝。
 
 从 [规则求值器](https://github.com/world-sim-dev/zeus/blob/d2d402db55d5e8f9e5a02804c27fc5bb02748ec6/modules/domain/src/main/java/co/sandai/zeus/domain/risk/engine/LocalRiskPolicyEvaluator.java) 核对预算超限处置，从真实 Task 的 Admin 读回改派目标和计费，再用 V2 查终态、方舟查原请求模型。报告应把控制面恢复、已通过的业务动作、可复现的漏拦和仍待触发的上游错误分别记录。
+
+## 2026-12-17 双区 Staging 异步补验
+
+按任务创建时间区分新版回调写入与历史任务回读。方舟查询从已保存的失败证据计算错误码，历史送审台账可能有输入模态，已保存的失败记录仍可能走通用码。从 [方舟错误映射](https://github.com/world-sim-dev/zeus/blob/d2d402db55d5e8f9e5a02804c27fc5bb02748ec6/modules/openapi/src/main/java/co/sandai/zeus/openapi/compatible/ark/ArkErrors.java) 和当天补测报告对照。每个新用例需关联上游 Job、V2 和方舟回读、独立 Batch 行及退款。回读历史 QA 任务按组织限额发出，429 终态以冷却后的重查为准。
+
+选择能上传成功、会在 Athena 预处理阶段被拒绝的普通媒体素材。提交 VP9 视频时资产上传已同步拒绝。使用标准 QuickTime MOV 容器、H.264 视频和 IMA4 音轨可覆盖本次参考媒体编解码异步错误，按两区 [Staging 发布记录](https://github.com/world-sim-dev/zeus/actions/runs/50025325472) 对照部署。工作区证据入口为 `.local/pr591-pr592-staging-20261217/PENDING-ASYNC-RECHECK.md`。
