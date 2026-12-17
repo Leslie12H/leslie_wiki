@@ -556,7 +556,7 @@
 
 - 2026-12-08：[Magi 自动规格联调与四入口冒烟](domains/sandai-platform/refs/magi-adaptive-pe-validation.md) — 按逐角色发布锁定版本，回读 PE 配对、固定维度优先级、参考视频拒单和逐单冻结。
 
-- 2026-12-17：[EVOLVE 与 Commerce 同时解析数据库域名失败](domains/maxwell/pitfalls/evolve-commerce-postgres-dns.md) — 核对旧数据库入口、同实例私网连通和上海至北京 CEN 去回程，按实际配置引用验收服务与积压。 补充重叠网段下的私网替代方案。 附同 VPC 单库迁移候选和停写边界。
+- 2026-12-17：[EVOLVE 与 Commerce 同时解析数据库域名失败](domains/maxwell/pitfalls/evolve-commerce-postgres-dns.md) — 核对旧数据库入口、同实例私网连通和上海至北京 CEN 去回程，按实际配置引用验收服务与积压。 补充重叠网段下的私网替代方案。 附上海同 VPC 单库迁移、正式切换与结果落库验收。
 
 - 2026-12-01：[创建批次滞留与 Worker 回报失败](domains/sandai-platform/refs/inference-concurrency-dashboard-entrypoints.md#创建批次滞留与-worker-回报失败)，用同一批 Job 核对实际执行、结果发布和状态回报。 含组织持槽与同一 GPU 节点接续产出的核对，以及原片接回后处理、失败终态释放和退款回读。 含同一快照核对公开失败、成片审核和原片登记。 含集中取消时的分区在途增减对账。 含按事件发生分钟核对局部错误与全局积压起点。 含生产推理集群一分钟零成功 P0、值守清单维护及 2026-12-02 低并发下的临时暂停记录。
 

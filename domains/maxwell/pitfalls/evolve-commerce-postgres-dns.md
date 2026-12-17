@@ -54,3 +54,13 @@ links: [evolve-migration-configmap-runtime-boundary]
 
 - 如可停写，优先演练 `pg_dump`、`pg_restore` 的单库导出恢复。正式切换时暂停 EVOLVE API 写入和 Worker 消费，确认已无其他写入方后生成最终归档。验收关键表和任务状态、序列、扩展、角色授权与 `evolve_schema_migrations`，再切换共享 Secret。API 和 Worker 留在上海时沿用其原 NAS，验收时检查一份原有产物的读回。目标开放写入后，回切需先同步或对账新增数据。[PostgreSQL 单库导出文档](https://www.postgresql.org/docs/17/app-pgdump.html)
 - 如果需要尽量缩短停写，可评估 DTS 结构、全量和增量迁移。2026-12-17 北京共享源实例配置显示 `wal_level=replica`，该参数变更标注需重启。DTS 文档要求 `logical`。优先评估单库导出，避免为了单个 DEV 库先重启共享实例。[PolarDB PostgreSQL 到 RDS PostgreSQL 的 DTS 前置要求](https://help.aliyun.com/zh/dts/user-guide/migrate-data-from-a-polardb-for-postgresql-cluster-to-an-apsaradb-rds-for-postgresql-instance)
+
+## 2026-12-17 DEV EVOLVE 正式迁入上海
+
+**Why:** 使用单库逻辑导出避开了共享源实例修改 `wal_level` 的重启要求。正式操作回读表明，上海 DEV Pod 当时已能连接北京的现用私网入口和上海目标，旧域名仍返回 `NXDOMAIN`，因此可在上海 ACK 内直接做受限的单库复制。Docker Hub 镜像拉取超时，改用已缓存的 EVOLVE Alpine 镜像和阿里云镜像站的 Alpine 签名 PostgreSQL 客户端包后完成操作。
+
+**How to apply:** 复核 [上海 RDS 目标库](https://rdsnext.console.aliyun.com/detail/pgm-uf6atyc50cc6tbcw/dataManage/databaseList?region=cn-shanghai) 的状态和授权，并对照 [DEV ACK Deployment](https://cs.console.aliyun.com/#/k8s/cluster/c9838d6fa878b43c59a6d37586f0c0747/v2/workload/deployment/list?type=deployment&clusterType=ManagedKubernetes&profile=Default&state=running&region=cn-shanghai&ns=maxwell) 的启停、Secret 版本与新 Pod。恢复演练和正式复制分别校验表行数、序列和迁移台账。跨云产品恢复前验证字符集、排序规则，以及业务 schema 之外的对象是否存在业务依赖。
+
+- 迁入时按源库 `UTF8/C/C` 创建目标库，验证源库 `cron` 在本库登记的任务数为零。复制业务 `public` schema，源端平台扩展留在原实例。正式提交前的原库与上海库逐表校验为 37 张业务表、8,170 行和 47 个迁移版本，复制前后源库额外连接数为零。
+- 北京时间 11:40:51 更新 DEV 共用的 `EVOLVE_DATABASE_URL`。API 与 Worker 恢复至各 1/1，上海库回读到两组新 Pod 客户端。切换后的现有结果投影任务已落库，投影队列复测为零，API 健康通过，抽查 12 个历史 NAS 产物的内容哈希全部一致。此次验收使用已有投影，无新发起的评估 Run。
+- 北京原库和隔离演练库保留。源库回退连接保存在 DEV 的临时迁移 Secret，按既有权限与回退窗口管理。新库已有结果写入，需要回切时先对账或同步新增数据，再启动旧库的写入方。
