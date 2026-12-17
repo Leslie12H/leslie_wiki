@@ -52,3 +52,9 @@ Batch 的 `status=running` 可同时有 `pause.reason=insufficient_credits`。�
 标识格式、保存回显和规则实际匹配分别验收。用同一不存在的 QA 资产对照标识校验和素材查询，并按 [方舟协议](https://github.com/world-sim-dev/zeus/blob/d2d402db55d5e8f9e5a02804c27fc5bb02748ec6/docs/openapi-ark.md) 验证方舟 SDK 的 null 省略语义。参考媒体异步失败需先从 QA 模型目录选支持参考输入的模型。用 Job ID 回读 Athena 阶段并区分自动规格冻结释放、固定时长实扣退款和主动风控的结算原因。
 
 同一香港集群的数据库实例可能承载 Dev 与多个 Staging schema。补迁移前，从 [ACK 配置项](https://cs.console.aliyun.com/#/next/clusters/c4d615674e9994747af45004405e35503/configmaps?ns=default&region=cn-hongkong) 逐个读取目标环境的配置项，只提取 JDBC 主机与库名，解码 Java properties 对冒号的转义，并用配置正文的环境标记校验页面数据已切换。2026-12-17 两个 Staging 确认为同一实例上的不同 schema。DMS 登录成功后用选定库名、只读表结构与已发布 SQL 对照，再补单个已确认缺失的 DDL。PolarDB 审计搜索无结果时保留缺表未知。
+
+## 2026-12-17 建表后复验与规则求值预算
+
+两区建表后，规则读取、命中日志、写入和账务处置恢复。相同正则规则的首次常规 V2 测试在两区仍漏拦。通过公网 Trace ID 在香港 SLS 对齐到同请求的规则求值超过软预算后放行日志。Batch Worker 同窗也记录超预算，按 Batch 行归因仍需对应事件。批量验收给每条规则使用固定宽度、互不重叠的测试标识，入口样本按额度发出；否则前缀重叠和 429 会遮蔽规则实际命中。优先级允许通过同一请求对照拒绝、允许、停用允许后再次拒绝。
+
+从 [规则求值器](https://github.com/world-sim-dev/zeus/blob/d2d402db55d5e8f9e5a02804c27fc5bb02748ec6/modules/domain/src/main/java/co/sandai/zeus/domain/risk/engine/LocalRiskPolicyEvaluator.java) 核对预算超限处置，从真实 Task 的 Admin 读回改派目标和计费，再用 V2 查终态、方舟查原请求模型。报告应把控制面恢复、已通过的业务动作、可复现的漏拦和仍待触发的上游错误分别记录。
