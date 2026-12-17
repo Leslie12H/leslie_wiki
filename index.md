@@ -1,6 +1,6 @@
 - 2026-12-14：[海光协调器换 Pod 后的分段恢复](domains/sandai-platform/pitfalls/athena-role-drain-terminal-dip.md#2026-12-14-海光协调器换-pod-后的分段恢复) — 按 Ready、入队、旧单补报和新单首个成功分别验恢复。
 
-- 2026-12-17：[Zeus 风控和错误映射的 Dev 验收入口](domains/sandai-platform/refs/zeus-risk-control-dev-acceptance.md) — 核对联合镜像、双会话、测试规则停用，区分历史任务回读与当前版本生成。
+- 2026-12-17：[Zeus 风控和错误映射的 Dev 验收入口](domains/sandai-platform/refs/zeus-risk-control-dev-acceptance.md) — 核对联合镜像、双会话、规则停用与公开错误码，按 UTC 对齐本地账务集成并对照 Dev 基线。
 
 - 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 按 run、attempt、SHA 与产物核实发布回执，排查 Runner 缓存与重复构建。
 
