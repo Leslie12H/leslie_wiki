@@ -44,3 +44,9 @@ Batch 的 `status=running` 可同时有 `pause.reason=insufficient_credits`。�
 公网创建和建单后的回调会走不同的错误路径。Batch 有 `task_id=null` 的错误行时，可以记录行级准入结果，建单后的失败需要关联 Athena Job ID、平台 Task ID 和该行结果。
 
 从 [Zeus #592](https://github.com/world-sim-dev/zeus/pull/592) 的 ApiService 上报矩阵逐行列出 `failed_stage`、`failed_pre_processor_type`、`failed_error_code` 和独立状态分支。用联合提交的隔离回放检查任务失败字段、退款原因与幂等、V2 查询、方舟查询和 Batch JSONL。外部依赖异常、截止时间和未知码可以用合成回执覆盖，另取真实 Dev 同任务回执验收上游上报与账务。案例表应记录每条证据的环境、产生阶段、版本及对应 ID。
+
+## 2026-12-17 双区 Staging 规则数据与 SDK 入参
+
+上线验收应同时回读规则列表、命中日志和规则快照。2026-12-17 的 [双区镜像发布](https://github.com/world-sim-dev/zeus/actions/runs/50025325472) 四个组件全就绪，已授权的目标模型目录和任务详情可读，两区规则列表及命中日志仍是 502。区域组件的快照加载报 BadSqlGrammarException，日志仅记录异常类和最后有效版本。用 [风控表迁移文件](https://github.com/world-sim-dev/zeus/blob/d2d402db55d5e8f9e5a02804c27fc5bb02748ec6/modules/domain/src/main/resources/db/migration/V20261216__risk_control_rules.sql) 对照两个目标库的迁移回执和只读表结构。创建结果未确认时用唯一规则名回查，再决定是否重试；测试规则初始停用并限定 QA 组织和一次性标识。
+
+标识格式、保存回显和规则实际匹配分别验收。用同一不存在的 QA 资产对照标识校验和素材查询，并按 [方舟协议](https://github.com/world-sim-dev/zeus/blob/d2d402db55d5e8f9e5a02804c27fc5bb02748ec6/docs/openapi-ark.md) 验证方舟 SDK 的 null 省略语义。参考媒体异步失败需先从 QA 模型目录选支持参考输入的模型。用 Job ID 回读 Athena 阶段并区分自动规格冻结释放、固定时长实扣退款和主动风控的结算原因。
