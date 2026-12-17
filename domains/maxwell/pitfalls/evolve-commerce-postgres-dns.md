@@ -45,3 +45,12 @@ links: [evolve-migration-configmap-runtime-boundary]
 - 已有私网通路可达时，短期可让双副本内网 TCP 代理在已验证的无冲突子网出站，应用通过独立的内部 Service 访问代理。按代理的实际出站源地址核对回程，限制代理的访问范围，并让代理使用 PolarDB 当前读写域名。
 - 如果只需沪京两 VPC 点对点访问，先核对两侧全部网段和已有路由，再评估跨地域对等连接。北京侧若需要同时访问沪港相同地址段，改用服务级入口或独立的地址转换。[VPC 对等连接](https://help.aliyun.com/zh/vpc/vpc-peer-to-peer-connection)
 - 如果保留 CEN，可将访问数据库的来源经 VPC NAT 转成全网唯一的私网地址，只为转换后的来源建立回程和白名单。需要避开共享 CEN 时，可评估上海 PrivateLink 接口终端节点连接北京 NLB 和双副本 TCP 代理，代理再访问数据库私网入口。[VPC NAT 网关](https://help.aliyun.com/zh/nat-gateway/user-guide/what-is-a-vpc-nat-gateway) · [跨地域 PrivateLink](https://help.aliyun.com/zh/privatelink/privatelink-cross-region-connectivity)
+
+## 2026-12-17 北京 EVOLVE 单逻辑库迁到上海的可行性
+
+**Why:** EVOLVE 的数据库可以与北京共享实例上的其他逻辑库分开迁移。如果应用和目标库在同一上海 VPC，应用到目标库的连接不再依赖原沪京 CEN 路径。源库导出和目标库导入可在各自能私网访问数据库的执行环境进行，通过批准的加密渠道中转归档。
+
+**How to apply:** 从 [上海 `maxwell-dev` RDS PostgreSQL](https://rdsnext.console.aliyun.com/detail/pgm-uf6atyc50cc6tbcw/basicInfo?region=cn-shanghai) 回读地域、VPC 和数据库列表。2026-12-17 只读检查时，该实例与上海 DEV ACK 同 VPC，数据库清单没有 `dev_maxwell_evolve`。在审批迁移前验证应用 Pod 到目标入口的解析、TCP 和认证，核对源库实际容量、扩展、角色及目标容量。
+
+- 如可停写，优先演练 `pg_dump`、`pg_restore` 的单库导出恢复。正式切换时暂停 EVOLVE API 写入和 Worker 消费，确认已无其他写入方后生成最终归档。验收关键表和任务状态、序列、扩展、角色授权与 `evolve_schema_migrations`，再切换共享 Secret。API 和 Worker 留在上海时沿用其原 NAS，验收时检查一份原有产物的读回。目标开放写入后，回切需先同步或对账新增数据。[PostgreSQL 单库导出文档](https://www.postgresql.org/docs/17/app-pgdump.html)
+- 如果需要尽量缩短停写，可评估 DTS 结构、全量和增量迁移。2026-12-17 北京共享源实例配置显示 `wal_level=replica`，该参数变更标注需重启。DTS 文档要求 `logical`。优先评估单库导出，避免为了单个 DEV 库先重启共享实例。[PolarDB PostgreSQL 到 RDS PostgreSQL 的 DTS 前置要求](https://help.aliyun.com/zh/dts/user-guide/migrate-data-from-a-polardb-for-postgresql-cluster-to-an-apsaradb-rds-for-postgresql-instance)
