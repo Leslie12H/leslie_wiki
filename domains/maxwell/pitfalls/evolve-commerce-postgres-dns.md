@@ -2,7 +2,7 @@
 name: evolve-commerce-postgres-dns
 type: pitfall
 created: 2026-12-04
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [maxwell, evolve, commerce, ack, postgresql, dns]
 links: [evolve-migration-configmap-runtime-boundary]
 ---
@@ -35,3 +35,13 @@ links: [evolve-migration-configmap-runtime-boundary]
 
 - 当时上海生效路由表无覆盖数据库交换机的私网路由，目的地址匹配 NAT 默认路由。北京侧已有指向转发路由器的 `10.0.0.0/8` 回程条目，数据库白名单也包含该网段。已有回程条目仅证明 VPC 配置，仍需查 CEN 是否能把流量送回实际源子网。[CEN 跨地域路由核验](https://help.aliyun.com/zh/cen/user-guide/manage-inter-region-connections/)
 - 两端 `ListTransitRouterVpcAttachments` 返回 `Forbidden`，针对上海路由表与原实例单个读写入口的 `CreateRouteEntry` 预检返回 `Forbidden.RAM`。本次没有路由写入，EVOLVE 仍待恢复。网络管理员核实两向 CEN 后，可先为当前读写入口验证最小范围私网路由，再从上海 DEV Pod 用原应用身份验证原逻辑库的读写入口，然后更新共享 Secret、重建 API 和 Worker，并独立核对领任务及结果落库。[路由预检说明](https://help.aliyun.com/zh/vpc/developer-reference/api-vpc-2016-04-28-createrouteentry)
+
+## 2026-12-17 网段重叠时的替代路径
+
+**Why:** 同一个 CEN 转发路由表需要为相同目的前缀选定路径。两个地域都使用同一段地址时，当前生效的下一跳会随路由传播和连接变化。北京回程应依据真正发起数据库连接的源 IP，而不是应用所在节点池的标签。
+
+**How to apply:** 先从应用实际运行环境核对源地址，再用北京回程的最长前缀匹配检查跨地域连接和 CEN 关联表。以下是待验证的设计选择，执行前核对地域、账户、已有路由和所需权限。
+
+- 已有私网通路可达时，短期可让双副本内网 TCP 代理在已验证的无冲突子网出站，应用通过独立的内部 Service 访问代理。按代理的实际出站源地址核对回程，限制代理的访问范围，并让代理使用 PolarDB 当前读写域名。
+- 如果只需沪京两 VPC 点对点访问，先核对两侧全部网段和已有路由，再评估跨地域对等连接。北京侧若需要同时访问沪港相同地址段，改用服务级入口或独立的地址转换。[VPC 对等连接](https://help.aliyun.com/zh/vpc/vpc-peer-to-peer-connection)
+- 如果保留 CEN，可将访问数据库的来源经 VPC NAT 转成全网唯一的私网地址，只为转换后的来源建立回程和白名单。需要避开共享 CEN 时，可评估上海 PrivateLink 接口终端节点连接北京 NLB 和双副本 TCP 代理，代理再访问数据库私网入口。[VPC NAT 网关](https://help.aliyun.com/zh/nat-gateway/user-guide/what-is-a-vpc-nat-gateway) · [跨地域 PrivateLink](https://help.aliyun.com/zh/privatelink/privatelink-cross-region-connectivity)
