@@ -42,3 +42,11 @@ links: [sisyphus-feishu-project-release-verification, release-quality-attempt, m
 - 在 [VidMuse 国际构建](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/49510858810) 与[对应部署](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/49756839030)之间核对实际标签变体和镜像摘要。对照[上海热修](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50064503948)的默认变体。变更工作负载配置后需要重新确认授权，不能让同一 SHA 下的镜像相互代替。
 - [开放平台构建](https://github.com/world-sim-dev/zeus/actions/runs/49211062232)按制品选作业。同仓多个服务分别取证。另用[上海重试](https://github.com/world-sim-dev/zeus/actions/runs/49281753460)和[美西部署](https://github.com/world-sim-dev/zeus/actions/runs/49284065630)核对尝试号、地区和部署完成时间。区分工作流完成时间与 Pod Ready 证据时间。
 - 新项目先检查业务仓、服务、环境地区和受控工作负载是否能从空目录完成登记。默认测试仓保留原扫描配置。仓库提交未经登记、地区待确认或缺少实时证据时，界面应明确展示缺口。历史部署成功不能替代当前副本或流量数据。
+
+## 2026-12-21 乱序回放与缺少运行证据
+
+**Why**　同一份部署记录可能晚到、重放，也可能只有发布成功信息。工作流更新时间、作业完成时间、登记时间与业务生效时间各有用途。缺少关联的构建号不能当成编号 0 展示。
+
+**How to apply**　按服务和地区将[上海记录](https://github.com/world-sim-dev/zeus/actions/runs/50066184289)与[美西记录](https://github.com/world-sim-dev/zeus/actions/runs/49739733579)分别和本区域更早的部署倒序送入隔离环境，检查最新观测、历史、精确回读和重复提交的记录 ID。按发生时间选择观测，按入账修订查历史。核对流量未知时不能复用，不把 Ready 数换算成流量。
+
+用 [VidMuse 国际部署](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/49756839030) 作为缺少 Pod 样本的对照，分别检查[采集器](https://github.com/world-sim-dev/sisyphus/blob/d6dc9a20615c5d0871e30abfd2b90c72991aa75d/backend/internal/workflows/versioncollector/worker/collect.go#L181-L198)、[运行状态](https://github.com/world-sim-dev/sisyphus/blob/d6dc9a20615c5d0871e30abfd2b90c72991aa75d/backend/internal/modules/deliveries/version.go#L159-L187)和[页面](https://github.com/world-sim-dev/sisyphus/blob/d6dc9a20615c5d0871e30abfd2b90c72991aa75d/frontend/src/pages/releases/versions/Matrix.tsx)。采集器没有返回快照时，保留可核实的部署记录，明确缺少哪项运行证据。隔离环境映射的服务和授权不替代真实登记。

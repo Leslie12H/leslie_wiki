@@ -2,7 +2,7 @@
 name: release-quality-attempt
 type: reference
 created: 2026-12-15
-updated: 2026-12-16
+updated: 2026-12-21
 tags: [sisyphus, release, ci]
 links: [sisyphus]
 ---
@@ -18,3 +18,9 @@ links: [sisyphus]
 质量工作流的试构建、发布时按 Runner 目录树查找已有镜像、BuildKit 层缓存分别判断。下载缓存清单成功不代表层命中。核对两条工作流同一 SHA 的时间线及缓存 scope，检查仓库缓存配额、分支可见范围和索引是否存在，再对照实际 CACHED 行与 apt 的 Fetched 耗时。缺索引且接近配额只能说明存在驱逐风险。区分 30 分钟超时与新主线提交触发的并发取消。
 
 对照 [2026-12-16 主线构建](https://github.com/world-sim-dev/sisyphus/actions/runs/49709127765/job/153127882737)、[官方源隔离构建](https://github.com/world-sim-dev/sisyphus/actions/runs/49699752620/job/153093904091) 和[流程优化 PR](https://github.com/world-sim-dev/sisyphus/pull/150)。冷构建比较相同依赖批次，热构建另验树标签和层缓存。保留发布摘要与运行时复核。
+
+## 2026-12-21 更换 PR 基线后确认实际检出
+
+**Why**　将叠加开发的 PR 改为合向主线后，事件里的基线、当前虚拟合并引用与作业实际检出的提交可能暂时不同。只看 PR 头、执行日期或绿色图标，可能漏掉刚合入主线的修复。[原作业](https://github.com/world-sim-dev/sisyphus/actions/runs/50781276317/job/156710988766)在 SQL 写入边界检查时发现基线不符，先核实[具体断言](https://github.com/world-sim-dev/sisyphus/blob/d6dc9a20615c5d0871e30abfd2b90c72991aa75d/backend/internal/archtest/sql_event_test.go#L73-L89)。
+
+**How to apply**　核对 PR 的目标分支、基线、头提交以及本轮合并引用的两个父提交。逐一对照作业 checkout 日志、质量计划使用的提交、受审文件清单和合成树。若作业仍检出旧树，等合并引用更新后再触发当前基线上的新事件，保留旧作业及失败原因。对照[更新后检出](https://github.com/world-sim-dev/sisyphus/actions/runs/50783438552/job/156715755079)、[独立全量验证](https://github.com/world-sim-dev/sisyphus/actions/runs/50782518272)和[前端预算](https://github.com/world-sim-dev/sisyphus/actions/runs/50783438552/job/156718722865)。合入后再比对主线实际代码树。发布、制品和部署回执都要绑定最终主线提交，避免部署中间版本。

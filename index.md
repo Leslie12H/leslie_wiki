@@ -10,7 +10,7 @@
 - 2026-12-21：[MySQL 8.0.18 四池锁读 1142](domains/sisyphus/pitfalls/mysql8018-locking-reads.md) — 隔离复现、区分夹具和业务失败、项目行串行化、域内 guard 列权限与自增主键间隙锁、客户端超时后仍可能提交、单连接串读、归档与普通写入排队、跨池断连、套件目录夹具和迁移残表预检。 补充发布前后四池授权、首笔建目录与全量标签对账。
 - 2026-12-17：[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) — 用合成反例核对扫描成员跨项目级联、重绑签认和历史回读。 补充切换项目时计划预览的请求与目录复位验证（2026-12-21）。
 
-- 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 按 run、attempt、SHA 与产物核实发布回执，排查 Runner 缓存与重复构建。
+- 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 按执行尝试、实际检出与产物摘要核实发布，排查换基线后仍检出旧树、缓存失效和重复构建。
 
 - 2026-12-14：[Zeus 国内与海外 Staging 发放和 Key IP 白名单验收](domains/sandai-platform/refs/zeus-staging-credit-grants-and-key-ip-acceptance.md) — 核对站点级撤销权限、分类台账与回收对账，以及三类 OpenAPI 入口的白名单生效和临时 Key 回收。
 - 2026-12-14：[Dev 发放分类与财务对账字段的契约核对](domains/sandai-platform/refs/admin-balance-grant-entrypoints.md#dev-发放分类与财务对账字段的契约核对) — 对照实际镜像验证发放、撤销、台账及修订后的旧字段拒绝行为。
@@ -848,7 +848,7 @@
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 
-- 2026-12-21 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从飞书复合字段核对完整范围，按工作负载追溯 VidMuse 和开放平台的构建、部署与运行回执，区分候选、基线及直接关联的 PR。 补充真实复合字段、国际镜像变体和跨区重试的回放入口。
+- 2026-12-21 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从飞书复合字段追溯候选、构建与部署，验证镜像变体、跨区重试、倒序入账及缺少 Pod 样本时的展示。
 
 - 2026-12-17：[Sisyphus 审查实际投递、批准并发删除锁序与最小列读授权](domains/sisyphus/pitfalls/review-delivery-and-approval-concurrency-verification.md) — 同事件对照核验实际投递（防范 202 掩盖 `skipped`）、同事务 `FOR SHARE` 定序批准与并发软删，以及受限四池的三列最小读授权。
 - 2026-12-17：[Sisyphus 场景归档约束与三路运行时观测核验](domains/sisyphus/pitfalls/scenario-archive-and-runtime-observation-verification.md) — 核对零项归档空数组与物理约束、状态列覆盖旧 JSON，以及 `GRANTS`/`HEADS`/`OBSERVATIONS` 三路重启、撤权旧样本重放与跨批次 `batch_mismatch` 边界。
