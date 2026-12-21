@@ -58,3 +58,13 @@ links: [sisyphus-feishu-project-release-verification, release-quality-attempt, m
 **How to apply**　先用项目身份读取可用业务仓、[活跃绑定](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/modules/businessline/version_catalog.go#L54-L71)和[目标及入账身份配置](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/version_targets.go#L32-L43)。逐个环境对照[部署作业规则](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/versioncollector/worker/actions.go#L41-L86)与[目标精确校验](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/versioncollector/worker/grant.go#L84-L118)。用同一个已授权样本只替换登记环境名，确认不同名会拒绝。对通用地区，先离线比较调整前后的有效运行配置，再决定用独立环境还是调整地区。
 
 最后分开验证项目身份、[采集器写入目的地](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/versioncollector/worker/center.go#L175-L191)和实际入账回执。只读探测、隔离回放、真实订阅和[飞书来源](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/release_config.go#L50-L80)各有独立条件，不能用其中一项通过推断其他项已启用。
+
+## 2026-12-21 同作业多镜像与真实观测到期
+
+**Why**　[一次构建](https://github.com/world-sim-dev/zeus/actions/runs/50791006303/job/156740954597)可以同时产出 Platform 和 OpenAPI 镜像。调度服务与 OpenAPI 也可以复用同一镜像。因此分支、作业名或镜像摘要单独匹配，都可能把服务或地区挂错。界面上的历史记录、自动采集目标和当前可复用性需要分别验收。
+
+**How to apply**
+
+1. 从 [构建校验](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/integrations/github/version_pull.go#L85-L149)核对仓库、工作流、尝试号、检出提交和完整镜像名，再查实际部署对象与容器。用[仅调度服务的发布](https://github.com/world-sim-dev/zeus/actions/runs/50794637826/job/156753430391)作反例，再分别看 [OpenAPI 上海](https://github.com/world-sim-dev/zeus/actions/runs/50795138397/job/156755122558)和[美西](https://github.com/world-sim-dev/zeus/actions/runs/50793043321/job/156747998870)逐副本就绪回执。同制品按各区原始观测时间分别取证。
+2. 对照 [VidMuse 构建](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50012504586/job/154167195394)和[上海部署](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50064503948/job/154344695819)。区分镜像配置摘要、清单摘要和 Pod 的 imageID。没有直接运行证据或流量权重时，对应字段留空，不能从就绪副本数推算流量。
+3. 在[版本页](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/frontend/src/pages/releases/versions/VersionCenter.tsx#L36-L63)选服务和环境查看手工历史。按环境比对矩阵、历史、记录详情与原始回执。核对原观测时间和入账时间，在有效期内打开页面，保持展开直至跨过失效时刻，再对照接口和手动刷新结果。检查[证据状态](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/modules/deliveries/version.go#L157-L180)、当前是否过期及能否复用。一次历史回放无法证明持续采集已启用。

@@ -4362,3 +4362,5 @@
 ## [2026-12-21] ingest | 补充 [Sisyphus 项目接入核验](domains/sisyphus/refs/version-center-evidence.md)的环境名称、地区继承、授权与真实入账边界。
 
 ## [2026-12-21] 更新 | 补充双区交付分位数同批重放及 Athena 对照方法。
+
+## [2026-12-21] ingest | 补充 [Sisyphus 双区版本实测方法](domains/sisyphus/refs/version-center-evidence.md)，区分同作业镜像、部署对象、运行证据和观测到期。
