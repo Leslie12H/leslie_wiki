@@ -1,4 +1,4 @@
-- 2026-12-21：[开放平台终态量下降的判断边界](domains/sandai-platform/pitfalls/openapi-terminal-volume-alert.md) — 区分受理下降、交付停滞与入口不可达。
+- 2026-12-21：[开放平台终态量下降的判断边界](domains/sandai-platform/pitfalls/openapi-terminal-volume-alert.md) — 区分受理下降、交付停滞与入口不可达，补充云监控通知去重与回读。
 
 - 2026-12-14：[海光协调器换 Pod 后的分段恢复](domains/sandai-platform/pitfalls/athena-role-drain-terminal-dip.md#2026-12-14-海光协调器换-pod-后的分段恢复) — 按 Ready、入队、旧单补报和新单首个成功分别验恢复。
 
