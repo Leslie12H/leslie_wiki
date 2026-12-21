@@ -18,3 +18,5 @@ links: [project-isolation-and-historical-evidence]
 **Why:** 原生 MySQL Community 8.0.18 的受限账号即使能向本域 guard 插入、更新，也会在自增 epoch 时因读取该列缺权报 1143。自检只证明实际授权符合模板，仍需逐池执行真实命令。只在事务外检查项目无法覆盖归档竞态。
 
 **How to apply:** 复核 Sisyphus 修复分支的 deploy/mysql/runtime-grants.sql、backend/internal/modules/assets/queries/guard.sql 和 project_guard_mysql_test.go。仅向本域账号授予所需 epoch 列读取，保持 business_lines 只读。显式 RR 下先 INSERT SELECT 锁活动项目和本域互斥行，再读树快照。用双连接分别先归档、先写入，核对阻塞、提交和回滚。原生验证不能代替同核 PolarDB 隔离验证。
+
+**归档并发反例（2026-12-21）**：本地 MySQL 8.0.18 上，客户端 250ms 超时返回后，排队的 autocommit UPDATE 仍在持锁事务释放后把项目改为 archived。验证写入先行时，改用隔离连接设置 innodb_lock_wait_timeout，断言服务端 1205 并回读 active，再单独测试归档先行，避免前一条排队语句污染后一组结果。
