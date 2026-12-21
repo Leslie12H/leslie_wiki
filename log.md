@@ -4370,3 +4370,5 @@
 ## [2026-12-21] ingest | 补充 [版本矩阵滚动更新核验](domains/sisyphus/refs/version-center-evidence.md)，记录严格 JSON 请求的新旧版本交叉实测方法。
 
 ## [2026-12-21] ingest | 补充 [Higgsfield 日内快照水位停滞](domains/sandai-platform/refs/higgsfield-sla-history.md#日内快照水位停滞) 的按轮核验方法。
+
+## [2026-12-21] ingest | 补充 [从服务绑定到实际部署审查](domains/sisyphus/refs/version-center-evidence.md)，区分新增仓与新增绑定、同镜像不同部署及两轮原始采样时间。

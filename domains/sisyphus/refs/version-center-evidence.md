@@ -74,3 +74,13 @@ links: [sisyphus-feishu-project-release-verification, release-quality-attempt, m
 **Why**　[发布流程](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/scripts/release/deploy.sh#L1145-L1150)允许新旧 API 与页面短时共存，回滚时浏览器也可能留着新页面。[旧 API 的严格解码](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/delivery_http.go#L168-L175)拒绝未知 JSON 字段。给前端请求加可选字段也要验证新页面调用旧 API。
 
 **How to apply**　保持矩阵请求正文只传 targets。用原版和候选版分别跑相同的项目、身份和目标，交叉检查新旧调用。2026-12-21 在隔离 MySQL 8.0.18 上，原版收到正文里的 include_expiry 返回 400，换成 URL 参数后返回 200 且记录未变。候选版仅在显式请求时返回过期时间。再核对非法目标仍被拒绝、无自动重试、两区先后到期保留展开的历史。此结论只覆盖隔离试验，实际投产情况从[发布记录](https://github.com/world-sim-dev/sisyphus/actions/workflows/release.yml)按提交核对。
+
+## 2026-12-21 从服务绑定到实际部署审查
+
+**Why**　仓库、发布单元、环境观测和通知绑定分别计数。同一仓可以追加多个独立服务，统计新增绑定时还要检查原有仓。多个工作负载也会共用镜像，看到同一摘要不足以确认各自的部署。
+
+**How to apply**
+
+1. 按项目读取[服务目录](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/version_http.go)直至最后一页。用项目、仓库和服务键分别比较写前、写后与独立页面。检查默认测试仓及扫描开关，另外读取[已授权目标](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/version_targets.go)和[工作流通知](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/modules/runs/http_github_notifications.go#L294-L325)。构建制品、客户端和文档站各自核对发布渠道。
+2. 对同一服务、地区与工作负载，取前后两次实际部署制品对应的源码范围。对照 VidMuse 的[完整差异](https://github.com/world-sim-dev/vidmuse-zeus/compare/b50c66b44914ce8ff7f3b1fcd1c6eb72b130af0a...4c9a4774a23c9b351fdadfcc97ffa2bc7b08356b)与[最后一次提交](https://github.com/world-sim-dev/vidmuse-zeus/commit/4c9a4774a23c9b351fdadfcc97ffa2bc7b08356b)，仅查后者会漏掉 Thread 主文档缺失场景。对照同镜像的[Dispatcher](https://github.com/world-sim-dev/zeus/actions/runs/50794637826/job/156753430391)与[OpenAPI](https://github.com/world-sim-dev/zeus/actions/runs/50795138397/job/156755122558)时，核对实际 Deployment 和容器。按服务核查配置键、迁移和断言，保留未覆盖场景。
+3. 用监控作旁证时取区间向量最后的**原始样本时间**，不能用面板求值时刻刷新旧样本。每区至少核对两轮。先查控制器观察代次与期望代次，再核对期望、实际、已更新与就绪副本数。沿 ReplicaSet 和 Pod 控制器名称核对归属，按命名空间、Pod 名、UID 和指定容器逐个比对就绪与运行摘要。只得到名称时不要声称核过上层对象 UID。监控账号的查询成功、采集服务真实读取、数据落库和版本页面刷新需要分别取证。
