@@ -1,3 +1,4 @@
+- 2026-12-21：[Athena 通知重试耗尽后同 ID 回调受阻](domains/sandai-platform/pitfalls/notification-order-retry.md) — 顺序键残留、隔离复现与回调吞吐口径。
 - 2026-12-21：[输入文本审核限流](domains/sandai-platform/pitfalls/content-review-unavailable.md#输入文本审核限流) — 核对 MAGI-2 内部错误与上游文本审核限流，区分任务和审核项。
 
 - 2026-12-21：[开放平台终态量下降的判断边界](domains/sandai-platform/pitfalls/openapi-terminal-volume-alert.md) — 区分受理下降、交付停滞与入口不可达，补充云监控通知去重、创建及排队恢复线和卡住任务通知回放。
