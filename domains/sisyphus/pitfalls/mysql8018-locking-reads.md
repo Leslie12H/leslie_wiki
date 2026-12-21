@@ -30,3 +30,11 @@ links: [project-isolation-and-historical-evidence]
 **套件目录与 JSON 夹具（2026-12-21）**：TestMySQLJSONBindingsAcrossAllModules 在两种 interpolateParams 下均报 CreateSuite invalid plan input 时，应先核查前置资源。历史夹具把同项目 manual_case 目录 ID 当成 suite 目录，尚未执行 JSON 绑定便被拒绝。保留错树拒绝对照，仅替换为同项目未删除的 suite 文件夹再执行原断言。旧错链可读，但保留原目录改名会失败。按项目和游标核对 suites.node_id 与 asset_nodes 的项目、树类型、节点类型及删除状态，缺行与越租户统一列为待核实，不自动改挂。入口见 Sisyphus 的 backend/internal/modules/plans/project_guard.go 和 backend/internal/bootstrap/mysql_integration_test.go。
 
 **项目互斥表的主键与间隙锁（2026-12-21）**：Sisyphus 的结构门禁要求单列 id 主键。原生 MySQL 8.0.18 RR 下，给一项目一行的互斥表使用自增 id，按 business_line_id 二级唯一键冲突更新时，实测持有 PRIMARY 的 supremum X，另一个项目首次插入也等待。用 performance_schema.data_locks 与 data_lock_waits 核对被阻塞的索引、锁模式和记录。此类无独立生命周期的行可将项目数值同时赋给独立 id 主键与唯一业务线列，并用强制 CHECK 保证相等。回归须覆盖并发首建、错配的两种唯一键冲突、异项目首次写与同项目串行，不能只看结构报告。参考 backend/internal/platform/db/project_guards_mysql_test.go、backend/internal/modules/assets/project_guard_mysql_test.go。
+
+## 发布后如何判断可以继续迁树
+
+2026-12-21 的 [四池修复 #178](https://github.com/world-sim-dev/sisyphus/pull/178) 可按[生产发布作业](https://github.com/world-sim-dev/sisyphus/actions/runs/50767392013/job/156664287788)复核。受限池仍只读项目表，发布后首次获准的真实建目录请求通过，随后的独立查询核对了目录归属与用例总数。
+
+**Why**　相同控制面镜像会跳过停写迁移。上一轮前端发布成功，或当前健康检查通过，都不能证明新运行池执行目录事务的结果。预检的 applied_migrations 表示升级前的账本位置。
+
+**How to apply**　按[发布脚本](https://github.com/world-sim-dev/sisyphus/blob/fdaee1d05009227beffc1c39d133e684e0c6292e/scripts/release/deploy.sh)先核对合入提交、不可变镜像清单与部署环境，再检查升级前探针、迁移后四池精确授权回执、滚动状态和外部就绪响应。迁树前后翻完用例的游标页，对按 ID 排序的用例与标签组合计算摘要，另核对目录的父级和实际归属。由迁移负责人仅执行获批清单的首个业务动作，单独 GET 核对结果后再继续。遇到超时先查现状，避免重复创建。删除空目录出现 409 或 404 时，分别核查存量引用与父级路径，保留请求 ID，避免强删。
