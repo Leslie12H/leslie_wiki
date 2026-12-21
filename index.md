@@ -1,3 +1,5 @@
+- 2026-12-21：[开放平台终态量下降的判断边界](domains/sandai-platform/pitfalls/openapi-terminal-volume-alert.md) — 区分受理下降、交付停滞与入口不可达。
+
 - 2026-12-14：[海光协调器换 Pod 后的分段恢复](domains/sandai-platform/pitfalls/athena-role-drain-terminal-dip.md#2026-12-14-海光协调器换-pod-后的分段恢复) — 按 Ready、入队、旧单补报和新单首个成功分别验恢复。
 
 - 2026-12-17：[Zeus 风控和错误映射的 Dev 验收入口](domains/sandai-platform/refs/zeus-risk-control-dev-acceptance.md) — 核对在线镜像与 Batch Worker 独立发布、逐行错误和余额暂停，按 Trace 与求值指标区分漏拦证据，按 ApiService 上报矩阵核对异步回包和退款，补充双区 Staging 规则快照 SQL 异常、库名核对、标识协议和规则求值超预算的取证，并记录旧任务按模态回退与真实参考媒体异步编解码测试，含正则修复与 Staging 独立 Batch Worker 的复验。
