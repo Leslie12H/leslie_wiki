@@ -2,7 +2,7 @@
 name: sandai-platform-content-review-unavailable
 type: pitfall
 created: 2026-11-26
-updated: 2026-12-10
+updated: 2026-12-21
 tags: [sandai, openapi, athena, moderation, aliyun-green]
 links: [sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -51,3 +51,9 @@ Zeus 对外提示和失败码沿 [AthenaModerationProjection](https://github.com
 **Why:** 2026-12-10 在美国生产用 POST /v1/assets 上传一个扩展名为 .mp4 的可解码 QuickTime 录像。Zeus 日志将素材识别为 MOV，并在 MODERATION 阶段记录 ModerationException。客户端收到 HTTP 503 / 00006，响应无 Asset ID。日志中的内部素材 ID 用同组织 API Key 查询返回 HTTP 404 / 00005。视频预览审核失败可以发生在素材 ID 分配之后、写入素材记录之前。审核供应商的具体错误仍未知。
 
 **How to apply:** 保留原文件并用 ffprobe 检查实际封装，记录地区、请求时间、Request ID、Trace ID 和业务码。按准确标识查区域 Zeus 的 /app/logs/zeus-digest.log，核对 route、mediaType、stage、errorType 和内部 assetId。日志给出内部 ID 时，可用同一组织的 Key 调用 GET /v1/assets/{id} 复核可访问性。若需判断容器是否影响预览，按实际镜像回看预览审核分支，再用受控的同画面、同编码换封装样本对照。单次 503 可定位该请求的失败阶段，供应商或容器根因需要相应证据。[视频上传预览审核实现](https://github.com/world-sim-dev/zeus/blob/90ce58dd95bb4dcabec9f0909976e68474d6d35d/modules/openapi/src/main/java/co/sandai/zeus/openapi/v1/asset/MagiAssetUpload.java#L59-L74) · [素材读回接口](https://platform.sand.ai/docs/get-asset/)
+
+## 输入文本审核限流
+
+**Why**　2026-12-21 海外 MAGI-2 个案中，外部看到 InternalServiceError，任务在模型开跑前已因输入文本审核限流而终止。一个任务可包含多个文本审核项，不能由建单 RPM 直接推出审核 QPS。
+
+**How to apply**　在 [Grafana](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/explore) 按 request_id 点查生产 jobs，核对 failed_stage 为 input_moderation，联查 job_moderation 的 error 与 service_unavailable，再核对 input_review.items 对象各项的 kind 和 last_error。文本项 green_throttled 可定位上游限流。按任务去重，区分项目建单量和单组织入口 RPM。低流量窗口未再出现同类失败不能证明目标峰值已经实测。

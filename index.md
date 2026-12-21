@@ -1,3 +1,5 @@
+- 2026-12-21：[输入文本审核限流](domains/sandai-platform/pitfalls/content-review-unavailable.md#输入文本审核限流) — 核对 MAGI-2 内部错误与上游文本审核限流，区分任务和审核项。
+
 - 2026-12-21：[开放平台终态量下降的判断边界](domains/sandai-platform/pitfalls/openapi-terminal-volume-alert.md) — 区分受理下降、交付停滞与入口不可达，补充云监控通知去重、创建及排队恢复线和卡住任务通知回放。
 
 - 2026-12-14：[海光协调器换 Pod 后的分段恢复](domains/sandai-platform/pitfalls/athena-role-drain-terminal-dip.md#2026-12-14-海光协调器换-pod-后的分段恢复) — 按 Ready、入队、旧单补报和新单首个成功分别验恢复。
