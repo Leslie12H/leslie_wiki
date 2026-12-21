@@ -4366,3 +4366,5 @@
 ## [2026-12-21] ingest | 补充 [Sisyphus 双区版本实测方法](domains/sisyphus/refs/version-center-evidence.md)，区分同作业镜像、部署对象、运行证据和观测到期。
 
 ## [2026-12-21] 新增 | 开放平台素材上传文件名与扩展名对照验证。
+
+## [2026-12-21] ingest | 补充 [版本矩阵滚动更新核验](domains/sisyphus/refs/version-center-evidence.md)，记录严格 JSON 请求的新旧版本交叉实测方法。

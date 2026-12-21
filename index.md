@@ -850,7 +850,7 @@
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 
-- 2026-12-21 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从项目登记和飞书候选追到作业与实际部署，核对地区继承、环境名、采集入账、镜像变体、同作业多镜像、运行证据缺口及观测过期。
+- 2026-12-21 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从项目登记和飞书候选追到作业与实际部署，核对地区继承、环境名、采集入账、镜像变体、同作业多镜像、运行证据缺口、观测过期及新旧页面与 API 的滚动兼容。
 
 - 2026-12-17：[Sisyphus 审查实际投递、批准并发删除锁序与最小列读授权](domains/sisyphus/pitfalls/review-delivery-and-approval-concurrency-verification.md) — 同事件对照核验实际投递（防范 202 掩盖 `skipped`）、同事务 `FOR SHARE` 定序批准与并发软删，以及受限四池的三列最小读授权。
 - 2026-12-17：[Sisyphus 场景归档约束与三路运行时观测核验](domains/sisyphus/pitfalls/scenario-archive-and-runtime-observation-verification.md) — 核对零项归档空数组与物理约束、状态列覆盖旧 JSON，以及 `GRANTS`/`HEADS`/`OBSERVATIONS` 三路重启、撤权旧样本重放与跨批次 `batch_mismatch` 边界。
