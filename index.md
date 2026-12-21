@@ -861,7 +861,7 @@
 - 2026-12-17：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡、分页树挂载延迟和按压过程中控件替换引起的漏选。
 - 2026-12-17：[本机与 CI 的前端 gzip 预算差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md) — 固定同一份构建切换 Node，区分压缩差异、首屏与总量，沿用原门限复验。
 - 2026-12-17：[手工记录与地区结单的事务边界](domains/sisyphus/pitfalls/verdict-and-close-transaction-evidence.md) — 双账号提交、历史快照、缺正文和跨日时区的对照方法。
-- 2026-12-16：[共享测试仓的选集边界与证据时效](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md) — 同仓既有套件对照、场景解绑后的重新预检、分区回执与单用户配置的适用条件。
+- 2026-12-16：[共享测试仓的选集边界与证据时效](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md) — 同仓既有套件对照、场景解绑后的重新预检、分区回执与单用户配置的适用条件。 补充[仓库与分支范围、扫描修订及用例前置写入核验](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md#2026-12-21-选用例前先核对仓库分支和副作用)。
 - 2026-12-16：[Sisyphus 变更验证与架构审计入口](domains/sisyphus/refs/change-validation-architecture-review.md) — 对照测试修订、候选目标与逐项证据，附现状、技术架构和团队评审三份飞书指针。
 - 2026-12-15：[单仓部署公钥与采集凭据核验](domains/sisyphus/pitfalls/repository-deploy-key-checkout.md) — 对照密钥生成、引用归属、挂载、主机验证与冻结提交回执，核验跨页选仓和 SQL 提交后的确认重试。
 - 2026-12-15：[计划执行的跨实例验收](domains/sisyphus/pitfalls/plan-execution-receipt-verification.md) — 从目标类型和逐项回执核对 Runner 实际终态。
