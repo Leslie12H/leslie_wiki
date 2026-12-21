@@ -847,6 +847,8 @@
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 
+- 2026-12-21 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 按工作负载核对 VidMuse 和开放平台的构建、部署与运行回执，区分候选、基线和影子验收。
+
 - 2026-12-17：[Sisyphus 审查实际投递、批准并发删除锁序与最小列读授权](domains/sisyphus/pitfalls/review-delivery-and-approval-concurrency-verification.md) — 同事件对照核验实际投递（防范 202 掩盖 `skipped`）、同事务 `FOR SHARE` 定序批准与并发软删，以及受限四池的三列最小读授权。
 - 2026-12-17：[Sisyphus 场景归档约束与三路运行时观测核验](domains/sisyphus/pitfalls/scenario-archive-and-runtime-observation-verification.md) — 核对零项归档空数组与物理约束、状态列覆盖旧 JSON，以及 `GRANTS`/`HEADS`/`OBSERVATIONS` 三路重启、撤权旧样本重放与跨批次 `batch_mismatch` 边界。
 - 2026-12-17：[Sisyphus 旧表清理、历史迁移账本与 JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md) — 区分同名复用与旧清单重删、存量原生账本与空库升级，并将真实 JSON 物理约束检查与业务契约分开验收。
@@ -883,6 +885,7 @@
 - [dev](disciplines/dev/README.md) — 开发实践 *(暂空)*
 
 ## Global(通用)
+- 2026-12-21 [查询 MySQL 版本前先确认程序身份](global/pitfalls/mysql-server-wrapper-datadir.md) — 识别丢弃首参的包装脚本，隔离默认数据目录并保留异常现场。
 - [视频编码元数据与隐形水印的查证](global/pitfalls/video-codec-metadata-watermark-attribution.md) — 核对 MP4 box、H.264 SEI 实际载荷与 C2PA，说明 ffprobe 的检测范围。
 - [GestaltX 尝试开启 Apple 智能](global/pitfalls/gestaltx-apple-intelligence-eligibility.md) — IPA 安装、本机缓存读写、签名和服务可用性的查证入口，含 USB 与历史配对识别
 - [2026 年 9–10 月 OKR 照野责任范围](global/projects/2026-09-okr-zhaoye-scope.md) — O2 整体 owner、O1-KR4 独担、O1-KR1 / O3-KR3 共担，及跨团队阻塞的排期含义
