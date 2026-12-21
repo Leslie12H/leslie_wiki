@@ -26,3 +26,5 @@ links: [project-isolation-and-historical-evidence]
 **升级前检查（2026-12-21）**：MySQL 分条提交 DDL，残表即使形状正确也不能证明迁移完整。先逐字节核对发布目录和内嵌迁移链，再比对账本、全部预期表和索引，异常时在首条 DDL 前停止。回归入口见 Sisyphus 的 backend/internal/platform/db/project_guards_mysql_test.go 和 backend/internal/modules/assets/tree_http_guard_mysql_test.go。
 
 **评审跨池断连验证（2026-12-21）**：同一项目的普通 Record 也会像归档一样排到两个共享锁之间。仅传递外层锁标记会在外层断连后失效，RR 快照无法证明当前仍持锁。保留 plans 自身的活动项目源锁，在任何计划写入前单独限制申请锁的时间，繁忙时让两个事务回滚并提示重试。验证时在专用空库的评审事务拿到项目锁后卡住 change_sync，观测普通写入进入等待，再放行评审。另在 plans 取锁后切断专用评审连接，确认外层已退出，归档仍须等待 plans 提交。两次提交之间的故障需按评估与选集核对孤立计划，项目已归档时不能假定重试会自动关联。入口见 Sisyphus 的 backend/internal/workflows/center_queue_mysql_test.go 与 center_handoff_mysql_test.go。
+
+**套件目录与 JSON 夹具（2026-12-21）**：TestMySQLJSONBindingsAcrossAllModules 在两种 interpolateParams 下均报 CreateSuite invalid plan input 时，应先核查前置资源。历史夹具把同项目 manual_case 目录 ID 当成 suite 目录，尚未执行 JSON 绑定便被拒绝。保留错树拒绝对照，仅替换为同项目未删除的 suite 文件夹再执行原断言。旧错链可读，但保留原目录改名会失败。按项目和游标核对 suites.node_id 与 asset_nodes 的项目、树类型、节点类型及删除状态，缺行与越租户统一列为待核实，不自动改挂。入口见 Sisyphus 的 backend/internal/modules/plans/project_guard.go 和 backend/internal/bootstrap/mysql_integration_test.go。
