@@ -2,7 +2,7 @@
 name: sandai-higgsfield-sla-history
 type: reference
 created: 2026-11-29
-updated: 2026-12-07
+updated: 2026-12-21
 tags: [sandai-platform, openapi, higgsfield, sla, athena, sls]
 links: [openapi-organization-task-volume, inference-concurrency-dashboard-entrypoints, sandai-openapi-task-params-volume]
 ---
@@ -298,3 +298,9 @@ A/B 当前分位超线时，可以先算固定批次还有多少任务来得及�
 **How to apply**　固定组织、时区及受理日，取该组织每分钟公开在途，将每笔受理归入该分钟起点已观测的并发档。记录各档覆盖的分钟数、连续区间和缺测。逐笔追到首次公开终态，按成功原片时长算短片和长片的最近秩分位，记录各档分母、未终态和成功缺原片数。若合同与盘中告警分别按 >15 秒和 >15 至 30 秒汇总长片，在同批任务上重算两种定义，并比较基准和浮动上限。算法与归档入口见 [Higgsfield SLA 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/higgsfield-sla-monitor)。
 
 核对高在途是否来自积压时，追踪该时刻尚未结束的旧受理批次、推理队列和同期机器供给。分档结果用于诊断事故或容量压力。合同结论另按完整自然日的受理集合、当日适用条件和最终可能上下界判断。[推理并发与排队](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency)
+
+### 日内快照水位停滞
+
+**Why**　2026-12-21 北京时间，美西 13:19 轮次写入了截至 13:15 的数据。13:34 至 21:49 的 34 轮均因 OOMKilled 结束。采集器先输出告警状态，再汇合国内、海外及客户的当日累计任务，最后输出日内快照。因此状态记录持续更新时，[SLA 看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-sla-v2)仍可能显示陈旧的日内结果。
+
+**How**　在美西 SLS 的 `higgs-sla-board-observations` 分别核对 `higgs_sla_alert_state_v1` 和 `higgs_sla_today_v1` 的最后写入时间，比较后者的 waterline、observed_through 与北京时间。按调度轮次对齐 ACK 的 default/higgs-sla-board-today 和 runner 的终止原因、内存上限及用量。恢复须核对新轮次成功、受理水位推进及看板回读。采集入口见 API 工作区 `monitoring/aliyun/higgsfield-sla-dashboard/intraday_collect.py` 与 `ack_intraday_schedule.py`。
