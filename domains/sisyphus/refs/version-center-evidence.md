@@ -32,3 +32,13 @@ links: [sisyphus-feishu-project-release-verification, release-quality-attempt, m
 **How to apply**　核对飞书项目的[字段配置](https://project.feishu.cn/b/helpcenter/1p8d7djs/3tsposa2)和[字段入出参](https://project.feishu.cn/b/helpcenter/1p8d7djs/1tj6ggll)，分别记录事件通知和工作项查询所用的类型名。复合字段按行处理，每行按子字段键读取，地区按选项 ID 匹配。关联需求单独读取，不能用来代替服务行。确认时重新读取完整原单，逐行比对仓库、服务、地区、批次和候选，保留重复行数量。若客户端漏报、替换服务行或把受管清单改成手填，验证服务端拒绝整单，回读数据库确认没有部分提交。
 
 对实际构建提交分页查询关联 PR，再核对目标仓库数字 ID、合并时间和合并 SHA。2026-12-21 的两个对照样本可从[开放平台 #584](https://github.com/world-sim-dev/zeus/pull/584)与 [VidMuse 热修提交](https://github.com/world-sim-dev/vidmuse-zeus/commit/4c9a4774a23c9b351fdadfcc97ffa2bc7b08356b)复查。前者能直接与构建提交对齐，后者在该次查询中未返回直接关联。查不到时保留未知，后续补充归属不能改变制品身份。单笔合并只能证明这一笔，仍要按同一服务两次已证明版本间的变更范围核对其余 PR。
+
+## 2026-12-21 真实上线单和构建变体的回放方法
+
+**Why**　同一源码提交可产出多种镜像，发布目标也可能是网页构建号或命令行包。选择第一个成功作业、同名分支的最新版本或任一同仓镜像，都会把测试证据挂到错误对象。
+
+**How**　从 [VidMuse 历史单](https://project.feishu.cn/vidmuse/vm_release/detail/7214678840) 读取已脱敏的网页复合字段，用 [release-replay 说明](https://github.com/world-sim-dev/sisyphus/blob/d6dc9a20615c5d0871e30abfd2b90c72991aa75d/docs/architecture/release-sources.md) 对照行数、空尾行、待确认地区和非 SHA 制品。网页样本只能验证网页形态。插件载荷、权限、分支、目标环境和部署回执都需分开核验。
+
+- 在 [VidMuse 国际构建](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/49510858810) 与[对应部署](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/49756839030)之间核对实际标签变体和镜像摘要。对照[上海热修](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50064503948)的默认变体。变更工作负载配置后需要重新确认授权，不能让同一 SHA 下的镜像相互代替。
+- [开放平台构建](https://github.com/world-sim-dev/zeus/actions/runs/49211062232)按制品选作业。同仓多个服务分别取证。另用[上海重试](https://github.com/world-sim-dev/zeus/actions/runs/49281753460)和[美西部署](https://github.com/world-sim-dev/zeus/actions/runs/49284065630)核对尝试号、地区和部署完成时间。区分工作流完成时间与 Pod Ready 证据时间。
+- 新项目先检查业务仓、服务、环境地区和受控工作负载是否能从空目录完成登记。默认测试仓保留原扫描配置。仓库提交未经登记、地区待确认或缺少实时证据时，界面应明确展示缺口。历史部署成功不能替代当前副本或流量数据。

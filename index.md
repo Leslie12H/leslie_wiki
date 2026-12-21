@@ -848,7 +848,7 @@
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 
-- 2026-12-21 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从飞书复合字段核对完整范围，按工作负载追溯 VidMuse 和开放平台的构建、部署与运行回执，区分候选、基线及直接关联的 PR。
+- 2026-12-21 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从飞书复合字段核对完整范围，按工作负载追溯 VidMuse 和开放平台的构建、部署与运行回执，区分候选、基线及直接关联的 PR。 补充真实复合字段、国际镜像变体和跨区重试的回放入口。
 
 - 2026-12-17：[Sisyphus 审查实际投递、批准并发删除锁序与最小列读授权](domains/sisyphus/pitfalls/review-delivery-and-approval-concurrency-verification.md) — 同事件对照核验实际投递（防范 202 掩盖 `skipped`）、同事务 `FOR SHARE` 定序批准与并发软删，以及受限四池的三列最小读授权。
 - 2026-12-17：[Sisyphus 场景归档约束与三路运行时观测核验](domains/sisyphus/pitfalls/scenario-archive-and-runtime-observation-verification.md) — 核对零项归档空数组与物理约束、状态列覆盖旧 JSON，以及 `GRANTS`/`HEADS`/`OBSERVATIONS` 三路重启、撤权旧样本重放与跨批次 `batch_mismatch` 边界。
@@ -864,7 +864,7 @@
 - 2026-12-15：[计划执行的跨实例验收](domains/sisyphus/pitfalls/plan-execution-receipt-verification.md) — 从目标类型和逐项回执核对 Runner 实际终态。
 - 2026-12-15：[脑图拖动前的坐标检查](domains/sisyphus/pitfalls/mind-map-drag-layout.md) — 画布重排时同时验证源和目标的坐标，再核对保存结果。
 - 2026-12-15：[运行通知的 UTC 到期时间与独立读回](domains/sisyphus/pitfalls/run-notification-utc.md) — MySQL 双会话、通知重试与手动重发。
-- 2026-12-15：[Runner Job 的 checkout 与采集重试](domains/sisyphus/pitfalls/runner-job-checkout-and-scan-attempt.md) — 四类入口、Git transport 和尝试级回调。
+- 2026-12-15：[Runner Job 的 checkout 与采集重试](domains/sisyphus/pitfalls/runner-job-checkout-and-scan-attempt.md) — 四类入口、Git transport 和尝试级回调。 补充如何区分派发前凭据拦截、回执重试和索引仍在排队。
 - 2026-12-15：[Runner 异常摘要的脱敏顺序](domains/sisyphus/pitfalls/runner-ci-phase-redaction.md) — 复现短环境值与终端颜色标记碰撞。
 - 2026-12-11：[接口自动化的生产环境与覆盖率](domains/sisyphus/pitfalls/api-integration-production-environment-and-coverage.md) — 核对 Dev 定时与海外生产执行、同测试版本的权限跳过差异，以及生产定时策略和飞书通知回执的验收方法。
 - 2026-12-06：[停止后继续对话的用例口径](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-06-停止后继续对话的用例口径) — 普通追问、消息轮次与页面显示验收，附卡片 MDX、折叠过程消息误判及定时选版核对。

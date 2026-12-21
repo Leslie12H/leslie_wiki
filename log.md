@@ -4357,3 +4357,4 @@
 - 2026-12-21 补充 MySQL 联合测试中子测试另选实例的排查方法，以及归档恢复测试固定私有 socket 的验证顺序。
 - 2026-12-21 补充 [Sisyphus 计划预览跨项目切换](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) 的首条请求、目录状态和失败明细验证。
 - 2026-12-21 补充 [Sisyphus 四池锁读修复](domains/sisyphus/pitfalls/mysql8018-locking-reads.md) 的发布回执判读、首笔验证和迁树前后对账。
+- 2026-12-21 补充 [Runner 扫描](domains/sisyphus/pitfalls/runner-job-checkout-and-scan-attempt.md) 的回执超时与错位排查，以及[环境版本](domains/sisyphus/refs/version-center-evidence.md)的真实清单、镜像变体和分区回放。
