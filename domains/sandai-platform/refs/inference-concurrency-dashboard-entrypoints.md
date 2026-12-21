@@ -2,7 +2,7 @@
 name: sandai-inference-concurrency-dashboard-entrypoints
 type: reference
 created: 2026-11-23
-updated: 2026-12-14
+updated: 2026-12-21
 tags: [sandai, inference, grafana, concurrency, prometheus]
 links: [sandai-api-platform-openapi-quota-entrypoints]
 ---
@@ -846,3 +846,9 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why**　2026-12-12 国内长视频流量升高时，单组织在途低于同模型 Ready Worker，Athena 的普通队列仍有积压。国内和海外入口共享推理资源。生产 CP16 的 S5000 组按 GPU 节点分别上报 Ready，同一作业由两台节点协同执行。把每条 Ready 心跳当成一个可接单执行槽会高估可用并发。
 
 **How to apply**　固定同一采样时点，对齐 [06 同模型 Ready](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=1)、[双入口已派发在途](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=136) 和 [模型队列水位](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=137)。按机组使用同窗实际 Job 的 rank 0–7 和 8–15 在不同节点的证据，核对 [CP16 两节点配置](https://github.com/world-sim-dev/athena/blob/3cf74fd397cf3cdfb858274ddda634c380b959e3/athena/disagg/configs/400b/monolithic-w8a8-cp16-s5000.yaml)，再用节点数除以每个执行组需要的节点数。保持该结果为理论槽位估算。按同一时刻的 GPU 开跑和模型计时重建执行占用。选有队列等待的 Job 用 Worker 领取和 GPU 开跑日志确认等待位置。S5000 缺可用 GPU 遥测时，应先对照 CP16 任务和双节点拓扑。此次同窗证据在 API 工作区 `.local/prod-e2e-p90-20261212/queue-*.json`。
+
+### 按同批任务复核交付分位数
+
+**Why**　2026-12-21 04:30–05:30 北京时间复核中，国内交付长尾集中在 10 到 30 分钟桶的前段。桶内线性估算会高估 P95。看板查询会变化，先读 [06 汇总](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=2) 和 [业务大盘源面板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-business-v2-draft?viewPanel=30)，确认分位数来自直方图还是任务明细。
+
+**How**　按入口拆分，从 06 面板 132 的 SLS 查询核对在线受理路由和首次公开成功，用 taskId 去重。Zeus TaskMetrics.recordTerminal 的完成日志覆盖面大于在线指标，需关联受理并排除 Batch。向前补建单、向后补终态，按创建和成功分别归窗。用逐单耗时排序计算分位数，再把同批耗时按原 le 边界累计并重放插值，单列与 Prometheus 抓取窗口的差值。通过 task_submitted 的 jobId 对齐 [任务运行](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=6)，逐单算 Athena 完成到 Zeus 公开成功，另查 Notify 发送和接收时间才能归因。大窗口切片核对返回条数与聚合计数，未匹配单独列出。

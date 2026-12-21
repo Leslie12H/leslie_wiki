@@ -4360,3 +4360,5 @@
 - 2026-12-21 补充 [Runner 扫描](domains/sisyphus/pitfalls/runner-job-checkout-and-scan-attempt.md) 的回执超时与错位排查，以及[环境版本](domains/sisyphus/refs/version-center-evidence.md)的真实清单、镜像变体和分区回放。
 - 2026-12-21 补充[更换 PR 基线后的实际检出核对](domains/sisyphus/refs/release-quality-attempt.md)和[环境版本倒序回放与缺样本验收](domains/sisyphus/refs/version-center-evidence.md)。
 ## [2026-12-21] ingest | 补充 [Sisyphus 项目接入核验](domains/sisyphus/refs/version-center-evidence.md)的环境名称、地区继承、授权与真实入账边界。
+
+## [2026-12-21] 更新 | 补充双区交付分位数同批重放及 Athena 对照方法。
