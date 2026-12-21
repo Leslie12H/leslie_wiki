@@ -24,3 +24,5 @@ links: [project-isolation-and-historical-evidence]
 **单连接与归档排队（2026-12-21）**：原生 MySQL 8.0.18 上，事务内两个 goroutine 并发消费大结果集会交错使用同一连接，目录移动可稳定返回 500。按固定顺序读完并关闭上一结果集，复测双树大目录和并发互移。跨池也要看队列顺序。评审先持项目共享锁，归档排队请求排他锁，评审同步调用的另一个池再请求共享锁会等到 1205。用 performance_schema.data_lock_waits 确认归档已排队再发第三个请求。数据库看不到应用层同步等待，增大超时不能消除依赖。
 
 **升级前检查（2026-12-21）**：MySQL 分条提交 DDL，残表即使形状正确也不能证明迁移完整。先逐字节核对发布目录和内嵌迁移链，再比对账本、全部预期表和索引，异常时在首条 DDL 前停止。回归入口见 Sisyphus 的 backend/internal/platform/db/project_guards_mysql_test.go 和 backend/internal/modules/assets/tree_http_guard_mysql_test.go。
+
+**评审跨池断连验证（2026-12-21）**：同一项目的普通 Record 也会像归档一样排到两个共享锁之间。仅传递外层锁标记会在外层断连后失效，RR 快照无法证明当前仍持锁。保留 plans 自身的活动项目源锁，在任何计划写入前单独限制申请锁的时间，繁忙时让两个事务回滚并提示重试。验证时在专用空库的评审事务拿到项目锁后卡住 change_sync，观测普通写入进入等待，再放行评审。另在 plans 取锁后切断专用评审连接，确认外层已退出，归档仍须等待 plans 提交。两次提交之间的故障需按评估与选集核对孤立计划，项目已归档时不能假定重试会自动关联。入口见 Sisyphus 的 backend/internal/workflows/center_queue_mysql_test.go 与 center_handoff_mysql_test.go。
