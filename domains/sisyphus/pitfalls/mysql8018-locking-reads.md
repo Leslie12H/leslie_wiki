@@ -12,3 +12,9 @@ links: [project-isolation-and-historical-evidence]
 **Why**：2026-12-21 在本地空库以 MySQL Community 8.0.18 和四个模板账号复现。app 可查、可追加 version_records，执行 SELECT FOR UPDATE 却返回 1142。原 TestFourPoolMatchedRepositoryDeliveryFreezeHTTPMySQL 在准备 SaveScenario 时也会因 assets 锁读 business_lines 被拒绝。本地 9.6 同一旧测试通过，不能据此推断线上状态。
 
 **How**：沿 [P0 PR](https://github.com/world-sim-dev/sisyphus/pull/173) 的 backend/internal/bootstrap/version_mysql_test.go，在隔离库迁移后按 deploy/mysql/runtime-grants.sql 建号，设置 SISYPHUS_TEST_MYSQL_DSN 与四个独立运行 DSN，执行 go test -race -count=1 ./internal/bootstrap -run TestVersion。检查失败归属到测试准备还是业务请求。项目级追加用 app 自有 business_lines 行串行化，其他表在同事务普通一致性读，保留并发和拒权反例。不要用迁移账号代替运行账号。
+
+## 2026-12-21 只读项目源与域内互斥
+
+**Why:** 原生 MySQL Community 8.0.18 的受限账号即使能向本域 guard 插入、更新，也会在自增 epoch 时因读取该列缺权报 1143。自检只证明实际授权符合模板，仍需逐池执行真实命令。只在事务外检查项目无法覆盖归档竞态。
+
+**How to apply:** 复核 Sisyphus 修复分支的 deploy/mysql/runtime-grants.sql、backend/internal/modules/assets/queries/guard.sql 和 project_guard_mysql_test.go。仅向本域账号授予所需 epoch 列读取，保持 business_lines 只读。显式 RR 下先 INSERT SELECT 锁活动项目和本域互斥行，再读树快照。用双连接分别先归档、先写入，核对阻塞、提交和回滚。原生验证不能代替同核 PolarDB 隔离验证。
