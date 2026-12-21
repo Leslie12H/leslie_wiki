@@ -6,7 +6,7 @@
 
 - 2026-12-17：[Zeus 风控和错误映射的 Dev 验收入口](domains/sandai-platform/refs/zeus-risk-control-dev-acceptance.md) — 核对在线镜像与 Batch Worker 独立发布、逐行错误和余额暂停，按 Trace 与求值指标区分漏拦证据，按 ApiService 上报矩阵核对异步回包和退款，补充双区 Staging 规则快照 SQL 异常、库名核对、标识协议和规则求值超预算的取证，并记录旧任务按模态回退与真实参考媒体异步编解码测试，含正则修复与 Staging 独立 Batch Worker 的复验。
 
-- 2026-12-21：[MySQL 8.0.18 四池锁读 1142](domains/sisyphus/pitfalls/mysql8018-locking-reads.md) — 隔离复现、区分夹具和业务失败、项目行串行化、域内 guard 列权限、客户端超时后仍可能提交及归档竞态验证。
+- 2026-12-21：[MySQL 8.0.18 四池锁读 1142](domains/sisyphus/pitfalls/mysql8018-locking-reads.md) — 隔离复现、区分夹具和业务失败、项目行串行化、域内 guard 列权限、客户端超时后仍可能提交、单连接串读、归档排队和迁移残表预检。
 - 2026-12-17：[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) — 用合成反例核对扫描成员跨项目级联、重绑签认和历史回读。
 
 - 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 按 run、attempt、SHA 与产物核实发布回执，排查 Runner 缓存与重复构建。

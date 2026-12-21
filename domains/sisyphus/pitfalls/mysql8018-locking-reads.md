@@ -20,3 +20,7 @@ links: [project-isolation-and-historical-evidence]
 **How to apply:** 复核 Sisyphus 修复分支的 deploy/mysql/runtime-grants.sql、backend/internal/modules/assets/queries/guard.sql 和 project_guard_mysql_test.go。仅向本域账号授予所需 epoch 列读取，保持 business_lines 只读。显式 RR 下先 INSERT SELECT 锁活动项目和本域互斥行，再读树快照。用双连接分别先归档、先写入，核对阻塞、提交和回滚。原生验证不能代替同核 PolarDB 隔离验证。
 
 **归档并发反例（2026-12-21）**：本地 MySQL 8.0.18 上，客户端 250ms 超时返回后，排队的 autocommit UPDATE 仍在持锁事务释放后把项目改为 archived。验证写入先行时，改用隔离连接设置 innodb_lock_wait_timeout，断言服务端 1205 并回读 active，再单独测试归档先行，避免前一条排队语句污染后一组结果。
+
+**单连接与归档排队（2026-12-21）**：原生 MySQL 8.0.18 上，事务内两个 goroutine 并发消费大结果集会交错使用同一连接，目录移动可稳定返回 500。按固定顺序读完并关闭上一结果集，复测双树大目录和并发互移。跨池也要看队列顺序。评审先持项目共享锁，归档排队请求排他锁，评审同步调用的另一个池再请求共享锁会等到 1205。用 performance_schema.data_lock_waits 确认归档已排队再发第三个请求。数据库看不到应用层同步等待，增大超时不能消除依赖。
+
+**升级前检查（2026-12-21）**：MySQL 分条提交 DDL，残表即使形状正确也不能证明迁移完整。先逐字节核对发布目录和内嵌迁移链，再比对账本、全部预期表和索引，异常时在首条 DDL 前停止。回归入口见 Sisyphus 的 backend/internal/platform/db/project_guards_mysql_test.go 和 backend/internal/modules/assets/tree_http_guard_mysql_test.go。
