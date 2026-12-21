@@ -4355,3 +4355,4 @@
 - 2026-12-21 新增 Athena 通知重试耗尽后同 ID 顺序阻塞的隔离复现与取证方法。
 - 2026-12-21 补充 Dev 自建 Redis 顺序键过期后同 ID 重发的恢复验证及适用边界。
 - 2026-12-21 补充 MySQL 联合测试中子测试另选实例的排查方法，以及归档恢复测试固定私有 socket 的验证顺序。
+- 2026-12-21 补充 [Sisyphus 计划预览跨项目切换](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) 的首条请求、目录状态和失败明细验证。

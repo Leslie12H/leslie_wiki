@@ -2,8 +2,8 @@
 name: sisyphus-project-isolation-and-historical-evidence
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-17
-tags: [sisyphus, mysql, project-isolation, evidence]
+updated: 2026-12-21
+tags: [sisyphus, mysql, project-isolation, evidence, test-plans]
 links: [sisyphus]
 ---
 
@@ -22,6 +22,16 @@ links: [sisyphus]
 | 历史事实 | 软删并清理功能用例后，`manual_verdict_history` 仍有 1 行，`executionResults` 从 1 条降到 0 条，原报告键与载荷摘要未变。 | 按原项目与原报告 ID 回读，逐项比对执行明细、签认版本、报告键和载荷摘要。历史读取以冻结事实为准，不联当前值决定记录是否可见。换项目应读不到。 |
 
 场景删除另做故障注入。直接在新库物理删除场景后，详情和历史接口返回 404，按 `context.snapshot_id` 仍能逐字段读回原上下文。此探针不能证明应用允许删除。复验时分别检查历史入口、快照和原报告，不能凭重新分析或单独的 `analysis_id` 推断整份报告可恢复。
+
+## 切项目时核对计划预览的第一条请求
+
+2026-12-21 在 [#179](https://github.com/world-sim-dev/sisyphus/pull/179) 的隔离浏览器复现。桌面列表会自动预览首行。从项目 A 切到 B，若只重挂列表，父控制器可能短暂保留 A 的计划，预览先用 B 的项目 ID 请求 A 的计划，原目录抽屉也会留在页面。模拟请求足以证明前端混用了标识，无法据此推断生产返回过跨项目数据。
+
+**Why:** 路由先切换，控制器通过后续 effect 清空旧列表。子组件挂载时已经可以发起请求。只看最后一帧的标题，短暂的错配会被后续正确响应掩盖。
+
+**How to apply:** 在持有控制器和抽屉状态的工作区入口按项目重挂。用两个合成项目，各给首条计划配置不同的失败用例，先打开目录再切项目。留住整段请求，断言出现新项目与新计划的组合，且从未出现新项目与旧计划的组合。再确认目录收起、旧失败用例消失、新失败用例可见。预览夹具应提供完整的汇总与用例明细，避免把映射异常误当成清空。真实项目验收只读核对目录树、包含后代的列表和工作区投影，区分空目录与搜索无结果。
+
+- [工作区边界](https://github.com/world-sim-dev/sisyphus/blob/d39a3139b4f4d9c2b0df54e59ae21fcef518571c/frontend/src/pages/test-plans/TestPlanWorkspace.tsx)与[浏览器复现](https://github.com/world-sim-dev/sisyphus/blob/d39a3139b4f4d9c2b0df54e59ae21fcef518571c/frontend/e2e/plan-preview.spec.ts)。
 
 ## 查证入口
 
