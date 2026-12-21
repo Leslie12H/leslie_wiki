@@ -847,7 +847,7 @@
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 
-- 2026-12-21 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 按工作负载核对 VidMuse 和开放平台的构建、部署与运行回执，区分候选、基线和影子验收。
+- 2026-12-21 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从飞书复合字段核对完整范围，按工作负载追溯 VidMuse 和开放平台的构建、部署与运行回执，区分候选、基线及直接关联的 PR。
 
 - 2026-12-17：[Sisyphus 审查实际投递、批准并发删除锁序与最小列读授权](domains/sisyphus/pitfalls/review-delivery-and-approval-concurrency-verification.md) — 同事件对照核验实际投递（防范 202 掩盖 `skipped`）、同事务 `FOR SHARE` 定序批准与并发软删，以及受限四池的三列最小读授权。
 - 2026-12-17：[Sisyphus 场景归档约束与三路运行时观测核验](domains/sisyphus/pitfalls/scenario-archive-and-runtime-observation-verification.md) — 核对零项归档空数组与物理约束、状态列覆盖旧 JSON，以及 `GRANTS`/`HEADS`/`OBSERVATIONS` 三路重启、撤权旧样本重放与跨批次 `batch_mismatch` 边界。
