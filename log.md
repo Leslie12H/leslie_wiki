@@ -4388,3 +4388,4 @@
 - 2026-12-22 新增《对象写入幂等与索引恢复测试》，覆盖并发、重放和事务失败后的恢复验证。
 - 2026-12-22 补充[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，记录报告切换与缓存拒绝、计划子行冲突和定时任务重入的复现方法。
 - 2026-12-23 补充[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，记录兼容报告双阈值与执行明细范围的复验方法。
+- 2026-12-23 补充[Sisyphus JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md)，记录新增列的模型预算、独立文本约束和两种字节上限的复验方法。

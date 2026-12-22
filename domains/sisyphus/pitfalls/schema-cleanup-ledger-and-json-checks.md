@@ -2,7 +2,7 @@
 name: sisyphus-schema-cleanup-ledger-and-json-checks
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-23
 tags: [sisyphus, mysql, migrations, schema-cleanup, json-constraints]
 links: [sisyphus, sisyphus-project-isolation-and-historical-evidence, sisyphus-queued-runs-utc-lifecycle-and-log-integrity]
 ---
@@ -24,6 +24,22 @@ links: [sisyphus, sisyphus-project-isolation-and-historical-evidence, sisyphus-q
 | JSON 物理检查与契约分离 | 物理层在真实 MySQL 核对 `information_schema.table_constraints` / `check_constraints` 生效状态、全量 JSON 列限长、外键与升级重启后的约束留存；契约层单独经服务入口验收 422 拒绝、历史密文绑定/轮换撤销与多租户跨版本回读。 | 不能用静态结构扫描替代真实 MySQL 物理约束测试，也不能把物理限长通过等同于接口与业务契约通过。 |
 
 **合成验证不等于上线验收：** 隔离 MySQL、合成补丁回放和离线架构检查仅证明该候选提交在隔离库的升级与代码逻辑，不能据此授权真实切换或推断线上已部署；真实权限、对象存储、旧镜像凭据回退、后续新编号迁移及线上业务链路须按实际目标版本单独验收。
+
+## 2026-12-23 新增 JSON 列时怎样区分两种限长
+
+[PR #189 的首次结构检查](https://github.com/world-sim-dev/sisyphus/actions/runs/51104840956/job/157813610843)发现 `scenario_runtime_targets.authority_json` 缺少文本预算。该列已有对象类型和二进制存储限长。MySQL 序列化文本时会转义换行等字符，文本与存储占用会分别触及上限。
+
+**Why**
+
+[最终结构检查器](https://github.com/world-sim-dev/sisyphus/blob/d32a18cd1d085f3bc9a46dff1db19ac3002f2ca4/scripts/architecture/report_final_schema.py#L151-L173)先查模型的 `json_columns` 声明，再核对 MySQL 中已生效的完整文本约束。在隔离库保留旧表，只补模型，报错从 `missing_or_oversize_json_budget` 变为 `missing_or_wrong_json_check`。只看迁移成功或列名，无法验证这两层要求。
+
+**How to apply**
+
+1. 对照模型的字节预算，在迁移里单列 UTF-8 文本长度约束，可空列显式允许 SQL NULL。保留原有的类型、非空和二进制存储约束。参考 [0029 迁移](https://github.com/world-sim-dev/sisyphus/blob/d32a18cd1d085f3bc9a46dff1db19ac3002f2ca4/backend/schema/migrations/0029_runtime_authority.up.sql)。
+2. 用同一提交的模型和迁移在独立库从旧版本升级，重放后运行原检查器。另测已记账却缺约束、上限被放宽、约束停用三种情况，核对迁移和严格预检都会停止，恢复后再通过。已应用的迁移有差异时应先核实账本和实际结构。
+3. 用应用池权限分别测两个边界。此例上限为 32,768 字节。含换行的样本让文本从 32,768 增至 32,769 字节，存储量保持 16,395 字节。纯 ASCII 样本让存储量跨过上限，文本仍在限额内。分别核对等于上限时能写入，超出 1 字节时报 3819 且拒绝原因指向对应约束。
+
+边界写入在隔离 MySQL 8.0.18 验证。[修正后的 MySQL 8.4 作业](https://github.com/world-sim-dev/sisyphus/actions/runs/51110231207/job/157832625472)通过了最终结构检查。
 
 ## 查证入口
 
