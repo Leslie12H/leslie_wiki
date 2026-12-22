@@ -4374,3 +4374,4 @@
 ## [2026-12-21] ingest | 补充 [从服务绑定到实际部署审查](domains/sisyphus/refs/version-center-evidence.md)，区分新增仓与新增绑定、同镜像不同部署及两轮原始采样时间。
 
 ## [2026-12-21] ingest | 补充[选用例前先核对仓库、分支和副作用](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md#2026-12-21-选用例前先核对仓库分支和副作用)，按项目明细与扫描修订校验选例范围，区分手工计划、自动执行和实际覆盖。
+- 2026-12-22：补充 Sisyphus 飞书上线单只读同步 403 的源码指针和核查顺序。
