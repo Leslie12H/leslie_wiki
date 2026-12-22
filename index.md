@@ -1,3 +1,4 @@
+- 2026-12-22：[Docker Desktop 虚拟机停止后查询挂起](global/pitfalls/docker-desktop-stale-backend.md) — 核对套接字空响应、插件等待与进程组超时。
 - 2026-12-21：[Higgsfield 日内快照水位停滞](domains/sandai-platform/refs/higgsfield-sla-history.md#日内快照水位停滞) — 区分状态记录、日内快照与采集容器内存超限。
 - 2026-12-21：[素材上传的文件名与扩展名错误](domains/sandai-platform/pitfalls/asset-upload-extension.md) — 区分 00200 和 00003，核对 multipart 文件名。
 - 2026-12-22：[上线单只读同步的 403 排查](domains/sisyphus/pitfalls/feishu-release-read-errors.md) — 区分平台鉴权、项目配置与飞书读取失败。
