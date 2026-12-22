@@ -4381,3 +4381,5 @@
 - 2026-12-22：补充 [按组织和模型验收并发变更](disciplines/testing/model-concurrency-acceptance.md)，整理 Zeus #596 验收与测试平台建设经验。
 - 2026-12-22：补充生产模型 Redis 待取量对账与最长等待缺样核验。
 - 2026-12-22：新增 [变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md)，记录受限存储对照、跨区差异对账和扫描阶段核验方法。
+
+- 2026-12-22：记录 Sisyphus 未封版计划的实时用例投影和软删除恢复核验。

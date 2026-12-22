@@ -1,6 +1,7 @@
 - 2026-12-22：[Docker Desktop 虚拟机停止后查询挂起](global/pitfalls/docker-desktop-stale-backend.md) — 核对套接字空响应、插件等待与进程组超时，附普通重启超时后的恢复实测。
 - 2026-12-21：[Higgsfield 日内快照水位停滞](domains/sandai-platform/refs/higgsfield-sla-history.md#日内快照水位停滞) — 区分状态记录、日内快照与采集容器内存超限。
 - 2026-12-21：[素材上传的文件名与扩展名错误](domains/sandai-platform/pitfalls/asset-upload-extension.md) — 区分 00200 和 00003，核对 multipart 文件名。
+- 2026-12-22：[手工用例移入回收站前核对未封版计划](domains/sisyphus/pitfalls/manual-plan-live-projection.md) — 实时投影、空快照及批次恢复后的版本核验。
 - 2026-12-22：[上线单只读同步的 403 排查](domains/sisyphus/pitfalls/feishu-release-read-errors.md) — 区分平台鉴权、项目配置与飞书读取失败。
 - 2026-12-22：[变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md) — 核对共享桶路径、旧档读取与逐场景命中，分开判定对账和建计划。
 - 2026-12-21：[Athena 通知重试耗尽后同 ID 回调受阻](domains/sandai-platform/pitfalls/notification-order-retry.md) — 顺序键残留、隔离复现与回调吞吐口径。补充过期后同 ID 再投递验证。
