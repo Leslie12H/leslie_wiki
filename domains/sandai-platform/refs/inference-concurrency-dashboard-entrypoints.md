@@ -2,7 +2,7 @@
 name: sandai-inference-concurrency-dashboard-entrypoints
 type: reference
 created: 2026-11-23
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [sandai, inference, grafana, concurrency, prometheus]
 links: [sandai-api-platform-openapi-quota-entrypoints]
 ---
@@ -852,3 +852,7 @@ SLS broker 断连应把 `ConnectionError`、`TimeoutError` 等作为索引预筛
 **Why**　2026-12-21 04:30–05:30 北京时间复核中，国内交付长尾集中在 10 到 30 分钟桶的前段。桶内线性估算会高估 P95。看板查询会变化，先读 [06 汇总](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-concurrency?viewPanel=2) 和 [业务大盘源面板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-business-v2-draft?viewPanel=30)，确认分位数来自直方图还是任务明细。
 
 **How**　按入口拆分，从 06 面板 132 的 SLS 查询核对在线受理路由和首次公开成功，用 taskId 去重。Zeus TaskMetrics.recordTerminal 的完成日志覆盖面大于在线指标，需关联受理并排除 Batch。向前补建单、向后补终态，按创建和成功分别归窗。用逐单耗时排序计算分位数，再把同批耗时按原 le 边界累计并重放插值，单列与 Prometheus 抓取窗口的差值。通过 task_submitted 的 jobId 对齐 [任务运行](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inference-v2-tasks?viewPanel=6)，逐单算 Athena 完成到 Zeus 公开成功，另查 Notify 发送和接收时间才能归因。大窗口切片核对返回条数与聚合计数，未匹配单独列出。
+
+## 生产模型 Redis 待取消息核验
+
+2026-12-22 复核[阶段看板](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/inf-stages-v2-draft/a83e9b8?viewPanel=panel-10)发现，队列清空时分队列旧样本可能暂留。按 broker 和 DB 检查采集成功、样本新鲜度和全量明细与总数一致性，再按生产模型合并优先级。对账失败留空，核验通过才可将空队列计零。模型切换后分别核对待取量与最长等待指标的模型标签，旧模型的零秒不能填补当前模型的缺样。
