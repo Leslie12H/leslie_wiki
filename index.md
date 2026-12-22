@@ -886,6 +886,7 @@
 
 ## Disciplines(职业知识)
 - 2026-12-14：[Orca 项目分组与工作树依赖安装](disciplines/dev/orca-project-groups-and-worktree-setup.md) — 回读分组成员、核对文件夹工作区的跨仓范围及 Node 子目录的初始化脚本。
+- 2026-12-22：[按组织和模型验收并发变更](disciplines/testing/model-concurrency-acceptance.md) — 七组对照实验、隔离资源、状态编排和放行证据。
 - [CI 范围与间接门禁](disciplines/testing/ci-scope-and-indirect-gates.md) — 路径分类、步骤条件、检查依赖图、失败聚合，以及 PR 事件基线与浅克隆的核验方法（2026-10-15）
 - [testing](disciplines/testing/README.md) — 测试方法论 *(暂空)*
 - [dev](disciplines/dev/README.md) — 开发实践 *(暂空)*

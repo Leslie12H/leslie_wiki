@@ -4378,3 +4378,4 @@
 - 2026-12-22：补充 Sisyphus 自动化用例扫描范围、计划冻结和派发参数的复验方法。
 - 2026-12-22：记录 Docker Desktop 虚拟机停止后查询挂起的定位方法与恢复验收步骤。
 - 2026-12-22：补充 Docker Desktop 保留原数据盘重启后的独立回读与磁盘告警时序。
+- 2026-12-22：补充 [按组织和模型验收并发变更](disciplines/testing/model-concurrency-acceptance.md)，整理 Zeus #596 验收与测试平台建设经验。
