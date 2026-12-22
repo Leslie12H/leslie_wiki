@@ -4386,3 +4386,4 @@
 - 2026-12-22：新增 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录 PR 与工作流逐条对账及只读作业排除方法。
 - 2026-12-22：补充[四池账号操作与迁移跳过条件](domains/sisyphus/pitfalls/mysql8018-locking-reads.md)和[扫描日志正文等待与单因素复现](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md)。
 - 2026-12-22 新增《对象写入幂等与索引恢复测试》，覆盖并发、重放和事务失败后的恢复验证。
+- 2026-12-22 补充[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，记录报告切换与缓存拒绝、计划子行冲突和定时任务重入的复现方法。

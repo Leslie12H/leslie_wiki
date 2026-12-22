@@ -33,6 +33,19 @@ links: [sisyphus]
 
 - [工作区边界](https://github.com/world-sim-dev/sisyphus/blob/d39a3139b4f4d9c2b0df54e59ae21fcef518571c/frontend/src/pages/test-plans/TestPlanWorkspace.tsx)与[浏览器复现](https://github.com/world-sim-dev/sisyphus/blob/d39a3139b4f4d9c2b0df54e59ae21fcef518571c/frontend/e2e/plan-preview.spec.ts)。
 
+## 2026-12-22 报告与计划切换时，先让旧数据进入缓存
+
+**Why**　请求被拒绝后，界面仍可能显示上一次成功加载的操作。2026-12-22 在 Sisyphus 本地候选 `1d8748081d` 上，用两个合成项目复现。第一次打开含异项目行的报告列表时，页面拒绝整页。先读正常列表、切到另一项目再返回，同样的拒绝却留下本项目旧报告及重命名、导出和删除入口。未显示异项目报告，未触发写操作。本例只证明本地界面沿用旧状态，不能据此推断线上数据泄露。
+
+**How to apply**　每次只改变一个条件，同时核对请求、正文和当前可执行操作。
+
+- 对比首次打开与缓存已有数据两种情况。使用不同项目的同号报告，再给正常列表混入一条错项目记录。拒绝后旧列表、批量选择和操作都应撤下。恢复时只重读当前对象。
+- 先打开报告 A，再让 B 慢返回。等待期间回到 A，分别释放 B 的成功和拒绝响应。正文、错误提示、分享与导出入口都必须对应 A。退回列表时也要核对错误栏。
+- 对同一计划分别打开列表预览和排期，核对项目、计划和全部子行后再筛失败。仅改变手工行外层用例号与内层用例号中的一个，两个入口应一致拒绝。其他轨道按各自契约验证。
+- 定时任务提交后挂起回读，离开再进入，随后释放旧响应。分别测试同一主体重入与换主体。旧页面不得覆盖新数据，新页面要能重查未决状态。强制复用同一个缓存的反例不能替代真实登录流程。
+
+查证入口为 `frontend/src/domains/test-plans/` 下的 `TestPlanPreview.tsx`、`TestPlanReports.tsx`、`useTestPlansController.ts`、`useTestPlanReportingController.ts`，以及 `frontend/src/domains/schedules/application/useSchedulesController.ts`。操作验证另见[浏览器验收与控件可操作性](browser-checks-and-visible-controls.md)。
+
 ## 查证入口
 
 - [Sisyphus 平台](../README.md) · [数据字典](https://j0yswlgboxz.feishu.cn/wiki/O5uCwsmaBircL6k9uaOcn9z9n3f) 核对项目键、迁移和留存边界。
