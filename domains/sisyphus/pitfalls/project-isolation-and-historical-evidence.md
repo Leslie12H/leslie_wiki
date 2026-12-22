@@ -2,7 +2,7 @@
 name: sisyphus-project-isolation-and-historical-evidence
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [sisyphus, mysql, project-isolation, evidence, test-plans]
 links: [sisyphus]
 ---
@@ -37,3 +37,9 @@ links: [sisyphus]
 
 - [Sisyphus 平台](../README.md) · [数据字典](https://j0yswlgboxz.feishu.cn/wiki/O5uCwsmaBircL6k9uaOcn9z9n3f) 核对项目键、迁移和留存边界。
 - [系统设计](https://j0yswlgboxz.feishu.cn/wiki/T90VwleXUifVE0kfnUlcP7DhnVg) · [业务知识与 AI 取证](https://j0yswlgboxz.feishu.cn/wiki/DgfCwGdaNiSpDSkVvaqcYdJonNg) 核对关系代次、签认事件和取证职责。
+
+## 2026-12-22 自动化用例范围与计划冻结
+
+**Why:** 同一逻辑用例可被多个分支复用。当前资产行的节点和分支会随新扫描变化，按该行过滤可能漏掉仍在另一分支上的成员。排队或失败的扫描也可能比最近成功扫描更新。
+
+**How to apply:** 在同一项目构造双仓、大小写不同的分支、空扫描和跨分支复用 ID。按仓库与精确 ref 找成功修订，逐项比对成员、列表、计数、目录与选例，再重扫并核对计划回读及派发参数中的提交和节点。用实际运行池的授权清单复核 SQL 读取范围，尤其是仓库状态查询。参见 [PR #182](https://github.com/world-sim-dev/sisyphus/pull/182) 的 case_scope_test.go、scan_completion_test.go、scan_identity_mysql_test.go 和 backend/internal/platform/db/runtime_grants_gen.go。验证范围为本地隔离 MySQL 和模拟派发，部署状态另查。
