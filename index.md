@@ -14,7 +14,7 @@
 
 - 2026-12-17：[Zeus 风控和错误映射的 Dev 验收入口](domains/sandai-platform/refs/zeus-risk-control-dev-acceptance.md) — 核对在线镜像与 Batch Worker 独立发布、逐行错误和余额暂停，按 Trace 与求值指标区分漏拦证据，按 ApiService 上报矩阵核对异步回包和退款，补充双区 Staging 规则快照 SQL 异常、库名核对、标识协议和规则求值超预算的取证，并记录旧任务按模态回退与真实参考媒体异步编解码测试，含正则修复与 Staging 独立 Batch Worker 的复验。
 
-- 2026-12-21：[MySQL 8.0.18 四池锁读 1142](domains/sisyphus/pitfalls/mysql8018-locking-reads.md) — 隔离复现、区分夹具和业务失败、项目行串行化、域内 guard 列权限与自增主键间隙锁、客户端超时后仍可能提交、单连接串读、归档与普通写入排队、跨池断连、套件目录夹具和迁移残表预检。 补充发布前后四池授权、首笔建目录与全量标签对账。
+- 2026-12-22：[MySQL 8.0.18 四池锁读 1142](domains/sisyphus/pitfalls/mysql8018-locking-reads.md) — 隔离复现、区分夹具和业务失败、项目行串行化、域内 guard 列权限与自增主键间隙锁、客户端超时后仍可能提交、单连接串读、归档与普通写入排队、跨池断连、套件目录夹具和迁移残表预检。 补充发布前后四池授权、首笔建目录与全量标签对账。核对停写迁移跳过条件和四池账号操作。
 - 2026-12-17：[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) — 用合成反例核对扫描成员跨项目级联、重绑签认和历史回读。 补充切换项目时计划预览的请求与目录复位验证（2026-12-21）。 补充跨分支扫描成员与计划冻结复验（2026-12-22）。
 
 - 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 按执行尝试、实际检出与产物摘要核实发布，排查换基线后仍检出旧树、缓存失效和重复构建。
@@ -864,7 +864,7 @@
 - 2026-12-17：[Sisyphus 旧表清理、历史迁移账本与 JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md) — 区分同名复用与旧清单重删、存量原生账本与空库升级，并将真实 JSON 物理约束检查与业务契约分开验收。
 - 2026-12-17：[Sisyphus 列表等待分层核对与日志归档完整性](domains/sisyphus/pitfalls/queued-runs-utc-lifecycle-and-log-integrity.md) — 分开核对 UI 分页筛选、UTC 写入窗口、Pod 启动/退出/Job 终态及回调，单列准备期失败，区分日志流关闭与完整原件可下载，防范缺错误栈归因与日志残片误报完成。
 - 2026-12-17：[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md) — 从项目事件、原单与实际部署追到分区证据，区分导入幂等、持续同步和回写权限；补充原有历史上线单的表头偏移、空行对账、抽样与全表双向冲突、短标签/预发隔离、按部署参数（非仅 `head_sha`）逐条核对部署流水七项事实及同区多批纯投影边界。
-- 2026-12-17：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡、分页树挂载延迟和按压过程中控件替换引起的漏选。
+- 2026-12-22：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡、分页树挂载延迟和按压过程中控件替换引起的漏选。补充扫描日志首包与界面同步的隔离复现。
 - 2026-12-17：[本机与 CI 的前端 gzip 预算差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md) — 固定同一份构建切换 Node，区分压缩差异、首屏与总量，沿用原门限复验。
 - 2026-12-17：[手工记录与地区结单的事务边界](domains/sisyphus/pitfalls/verdict-and-close-transaction-evidence.md) — 双账号提交、历史快照、缺正文和跨日时区的对照方法。
 - 2026-12-16：[共享测试仓的选集边界与证据时效](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md) — 同仓既有套件对照、场景解绑后的重新预检、分区回执与单用户配置的适用条件。 补充[仓库与分支范围、扫描修订及用例前置写入核验](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md#2026-12-21-选用例前先核对仓库分支和副作用)。

@@ -2,7 +2,7 @@
 name: sisyphus-browser-checks-and-visible-controls
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-22
 tags: [sisyphus, playwright, ci, frontend, accessibility]
 links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 ---
@@ -59,3 +59,9 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 [首次按压用例](https://github.com/world-sim-dev/sisyphus/blob/5cc04951001f163d9ef4fc33c40ebe0141a2c9ae/frontend/src/domains/suites/ui/PagedSuiteCasePickerDialog.test.tsx#L38-L63)要检查第一个能点到的控件，包括过渡副本。让统计在按压期间返回，再核对目标身份、勾选和提交内容。其他功能用例按值重新查找常驻控件，只点击一次。故意移除或点错目标时，断言仍应失败。
 
 相关入口见[变更验证说明](https://github.com/world-sim-dev/sisyphus/blob/8ef869cf6acb496b05cefab48c548ed892a268f0/docs/operations/quality-agent.md)、[本机试用](https://j0yswlgboxz.feishu.cn/wiki/KrwkwARkHi7D25kDYPlc2UMCnvf)和[前端预算工具链对照](frontend-gzip-budget-toolchains.md)。
+
+## 扫描日志已连接时，正文可能还没出现
+
+**Why**　2026-12-22 [主线 Frontend quality](https://github.com/world-sim-dev/sisyphus/actions/runs/51013185254/job/157497732700) 失败在 [CaseIndexLiveLogPanel.test.tsx 第 57 行](https://github.com/world-sim-dev/sisyphus/blob/611a98854251d127f0508a5c65082b7cc866f933/frontend/src/domains/automation-cases/ui/CaseIndexLiveLogPanel.test.tsx#L49-L65)。面板已经挂载、连接状态已显示时，首包可能还没到，或界面还没同步正文。等待面板标签后立即同步查询进度文本会读到中间状态。
+
+**How to apply**　2026-12-22 本地隔离实验每轮只改变一个条件，分别仅延迟首包 80 ms、仅延迟界面同步 80 ms，原测试两组各失败 20/20。改为异步等待原文 `Receiving objects: 42%` 出现，保留 41% 已消失、工具栏、非弹窗和订阅等断言，两组各通过 20/20。80 ms 只用于注入延迟。实验说明两条路径都能触发失败，无法据此确定 Linux 当次自然触发路径，也未证明修复已上线。

@@ -38,3 +38,9 @@ links: [project-isolation-and-historical-evidence]
 **Why**　相同控制面镜像会跳过停写迁移。上一轮前端发布成功，或当前健康检查通过，都不能证明新运行池执行目录事务的结果。预检的 applied_migrations 表示升级前的账本位置。
 
 **How to apply**　按[发布脚本](https://github.com/world-sim-dev/sisyphus/blob/fdaee1d05009227beffc1c39d133e684e0c6292e/scripts/release/deploy.sh)先核对合入提交、不可变镜像清单与部署环境，再检查升级前探针、迁移后四池精确授权回执、滚动状态和外部就绪响应。迁树前后翻完用例的游标页，对按 ID 排序的用例与标签组合计算摘要，另核对目录的父级和实际归属。由迁移负责人仅执行获批清单的首个业务动作，单独 GET 核对结果后再继续。遇到超时先查现状，避免重复创建。删除空目录出现 409 或 404 时，分别核查存量引用与父级路径，保留请求 ID，避免强删。
+
+## 迁移文件没变，四池账号仍可能被重设
+
+**Why**　2026-12-22 对比 [bc8b5bf7f 与 611a98854](https://github.com/world-sim-dev/sisyphus/compare/bc8b5bf7fb6d96b7c553bc5e2d41660db952f142...611a98854251d127f0508a5c65082b7cc866f933)，28 份上行迁移未变。[常规发布](https://github.com/world-sim-dev/sisyphus/blob/611a98854251d127f0508a5c65082b7cc866f933/.github/workflows/release.yml#L672)和[已有镜像部署](https://github.com/world-sim-dev/sisyphus/blob/611a98854251d127f0508a5c65082b7cc866f933/.github/workflows/deploy-existing.yml#L310)都调用 [deploy.sh](https://github.com/world-sim-dev/sisyphus/blob/611a98854251d127f0508a5c65082b7cc866f933/scripts/release/deploy.sh#L1069-L1144)。只有未强制迁移、控制面已部署、API 和 Worker 的镜像都匹配非空目标且副本数均为正，才跳过停写迁移。
+
+**How to apply**　控制面镜像变更时，查实际作业是否进入迁移。[迁移入口](https://github.com/world-sim-dev/sisyphus/blob/611a98854251d127f0508a5c65082b7cc866f933/backend/internal/workflows/migrate_cli.go#L57-L93)在升级成功且有运行池口令时继续[配置四池](https://github.com/world-sim-dev/sisyphus/blob/611a98854251d127f0508a5c65082b7cc866f933/backend/internal/platform/db/runtime_provision.go#L67-L111)，已有账号也会重设认证、重授策略权限，发现额外授权时撤销并重新授权。[上次成功作业](https://github.com/world-sim-dev/sisyphus/actions/runs/50989676597/job/157419531989)的 `runtime_pools_ready: users=4 grants=exact` 只证明当次验收结果，不能据此断言发生过撤权或本次已执行。判断旧对象引用前先核实部署目标和库身份，再按全库范围核对引用。项目列表为空只说明当前查询没有可见项目，同名开发库不能代表生产库。
