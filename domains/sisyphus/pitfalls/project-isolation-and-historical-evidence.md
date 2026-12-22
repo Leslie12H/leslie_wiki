@@ -2,7 +2,7 @@
 name: sisyphus-project-isolation-and-historical-evidence
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-23
 tags: [sisyphus, mysql, project-isolation, evidence, test-plans]
 links: [sisyphus]
 ---
@@ -56,3 +56,11 @@ links: [sisyphus]
 **Why:** 同一逻辑用例可被多个分支复用。当前资产行的节点和分支会随新扫描变化，按该行过滤可能漏掉仍在另一分支上的成员。排队或失败的扫描也可能比最近成功扫描更新。
 
 **How to apply:** 在同一项目构造双仓、大小写不同的分支、空扫描和跨分支复用 ID。按仓库与精确 ref 找成功修订，逐项比对成员、列表、计数、目录与选例，再重扫并核对计划回读及派发参数中的提交和节点。用实际运行池的授权清单复核 SQL 读取范围，尤其是仓库状态查询。参见 [PR #182](https://github.com/world-sim-dev/sisyphus/pull/182) 的 case_scope_test.go、scan_completion_test.go、scan_identity_mysql_test.go 和 backend/internal/platform/db/runtime_grants_gen.go。验证范围为本地隔离 MySQL 和模拟派发，部署状态另查。
+
+## 2026-12-23 兼容报告里的阈值与明细范围
+
+**为什么要分开核对**　报告快照与快照内嵌的计划可能各带一个通过率阈值。兼容报告保存时，两处取值可能来自不同的代码路径。若用同一个默认值生成演示数据，或用当前计划覆盖历史值，就会掩盖差异。计划的执行汇总还可能包含未写入报告明细的自动化结果，空数组无法单独证明没有执行。
+
+**如何复验**　在同一个合成报告上，只改外层阈值，保持内嵌计划和实测通过率不变。用报告 80%、内嵌计划 100%、通过率 50% 做差异组，再将报告阈值调至 100% 做对照。另验每处单独缺失、合法零值及未包含单项计划的分组报告。分别检查正文、打印视图和 HTML 导出的来源、差异提示及实际通过率。历史值出现冲突时需回查生成依据，不据此推断准入结论。再用含自动化和手工执行的样本，将汇总、收录条数和可追溯的尝试分别核对。
+
+查证从 `backend/internal/modules/plans/http_plan_reports.go` 的 `generatePlanReportCompat`、`http_compat.go` 的 `formatPlanListItemDTO` 和 `compat_state.go`、`compat_state_sql.go` 的快照保存路径开始，再检查 `frontend/src/domains/test-plans/ui/reports/TestPlanReports.tsx` 的正文和导出。上述差异由本地源码和脱敏样本确认，线上报告按实际版本另查。
