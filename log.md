@@ -4383,3 +4383,4 @@
 - 2026-12-22：新增 [变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md)，记录受限存储对照、跨区差异对账和扫描阶段核验方法。
 
 - 2026-12-22：记录 Sisyphus 未封版计划的实时用例投影和软删除恢复核验。
+- 2026-12-22：新增 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录 PR 与工作流逐条对账及只读作业排除方法。
