@@ -32,3 +32,9 @@ links: [sisyphus]
 **How**　从正式发布的 run 与 attempt 开始，先核对 Actions 归档摘要。读取交接包中的不可变镜像引用和发布修订，分别将 Runner 描述文件、桌面运行证明与同轮独立上传件逐字节比对。使用同版本的 [Runner 描述与运行证明校验](https://github.com/world-sim-dev/sisyphus/blob/bc8b5bf7fb6d96b7c553bc5e2d41660db952f142/scripts/release/desktop_approval.py#L121-L156) 核对镜像、目录和测量项。归档只证明发布时交付的内容，仍须分别查实际拉取、在服引用和独立签收。[发布样本](https://github.com/world-sim-dev/sisyphus/actions/runs/50989676597) 的脱敏摘要见 Orca 118 的 e3695。
 
 同日 [SQL 校验失败](https://github.com/world-sim-dev/sisyphus/actions/runs/51351966105/job/158654083427) 的事件基线仍指向旧主线，实际检出的第一父提交已经前进。将新主线同步到 PR 分支，核对同步前后的业务差异一致，再触发新事件。直接重试旧事件仍会携带旧基线。
+
+## 2026-12-23 检查 OCI 导出物与同版恢复能力
+
+**Why**　[首次构建](https://github.com/world-sim-dev/sisyphus/actions/runs/51363728834)在校验构建证明指向的清单时停止。原错误不足以区分缺少主体和摘要错配。[BuildKit 的主体构造](https://github.com/moby/buildkit/blob/master/exporter/containerimage/writer.go)依赖导出名称。使用[本地 OCI 固定名称](https://github.com/world-sim-dev/sisyphus/pull/195)后，[候选](https://github.com/world-sim-dev/sisyphus/actions/runs/51370825127)与[恢复](https://github.com/world-sim-dev/sisyphus/actions/runs/51371687077)独立导出成功，原校验保留。两个镜像的索引、平台清单和配置摘要均不同，程序和静态资源却相同。
+
+**How to apply**　从 GitHub 的归档摘要开始，逐一核对控制提交、应用提交、构建树、执行编号和尝试次数。沿索引找到 Linux 平台清单及其镜像配置，校验每层的压缩摘要和解压摘要，确认物料清单与来源证明都指向该平台清单。按层合并文件树时处理删除标记，分开比较内容、类型、权限、属主、链接、时间和运行配置。同版双镜像能用于验证恢复流程，不能靠切到相同程序修复代码缺陷。[正式交接](https://github.com/world-sim-dev/sisyphus/blob/8f5c10022a5b56b4a612e6429253982713ed64e6/docs/operations/runtime-authority-cutover.md#offline-review-of-both-0029-packages)还要单独核对签名、拉取、运行环境与业务结果。

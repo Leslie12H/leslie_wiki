@@ -4405,3 +4405,4 @@
 - 2026-12-23 补充[报告存储的错误处理](domains/sisyphus/pitfalls/sealed-plan-manual-round.md)与[发布交接件的配对回读](domains/sisyphus/refs/release-quality-attempt.md)，区分业务结果、数据库回执与实际发布证明。
 - 2026-12-23 补充[站点发布编号与分区版本对账](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录手选发布、构建回链和生产预演的判定依据。
 - 2026-12-23 补充[发布步骤与整轮结论](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录开发环境 SourceMap 上传失败时的核对入口和影响范围。
+- 2026-12-23 补充[离线镜像证明与同版恢复](domains/sisyphus/refs/release-quality-attempt.md)，区分独立构建、镜像不一致和实际程序差异。
