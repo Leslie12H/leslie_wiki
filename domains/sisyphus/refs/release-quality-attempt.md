@@ -2,7 +2,7 @@
 name: release-quality-attempt
 type: reference
 created: 2026-12-15
-updated: 2026-12-21
+updated: 2026-12-23
 tags: [sisyphus, release, ci]
 links: [sisyphus]
 ---
@@ -24,3 +24,11 @@ links: [sisyphus]
 **Why**　将叠加开发的 PR 改为合向主线后，事件里的基线、当前虚拟合并引用与作业实际检出的提交可能暂时不同。只看 PR 头、执行日期或绿色图标，可能漏掉刚合入主线的修复。[原作业](https://github.com/world-sim-dev/sisyphus/actions/runs/50781276317/job/156710988766)在 SQL 写入边界检查时发现基线不符，先核实[具体断言](https://github.com/world-sim-dev/sisyphus/blob/d6dc9a20615c5d0871e30abfd2b90c72991aa75d/backend/internal/archtest/sql_event_test.go#L73-L89)。
 
 **How to apply**　核对 PR 的目标分支、基线、头提交以及本轮合并引用的两个父提交。逐一对照作业 checkout 日志、质量计划使用的提交、受审文件清单和合成树。若作业仍检出旧树，等合并引用更新后再触发当前基线上的新事件，保留旧作业及失败原因。对照[更新后检出](https://github.com/world-sim-dev/sisyphus/actions/runs/50783438552/job/156715755079)、[独立全量验证](https://github.com/world-sim-dev/sisyphus/actions/runs/50782518272)和[前端预算](https://github.com/world-sim-dev/sisyphus/actions/runs/50783438552/job/156718722865)。合入后再比对主线实际代码树。发布、制品和部署回执都要绑定最终主线提交，避免部署中间版本。
+
+## 2026-12-23 如何找回已发布 Runner 的配对材料
+
+**Why**　同一源码树可以生成不同镜像。标签、代码目录相同或单个质量作业通过，都不足以说明部署交接包引用了哪份运行证明。
+
+**How**　从正式发布的 run 与 attempt 开始，先核对 Actions 归档摘要。读取交接包中的不可变镜像引用和发布修订，分别将 Runner 描述文件、桌面运行证明与同轮独立上传件逐字节比对。使用同版本的 [Runner 描述与运行证明校验](https://github.com/world-sim-dev/sisyphus/blob/bc8b5bf7fb6d96b7c553bc5e2d41660db952f142/scripts/release/desktop_approval.py#L121-L156) 核对镜像、目录和测量项。归档只证明发布时交付的内容，仍须分别查实际拉取、在服引用和独立签收。[发布样本](https://github.com/world-sim-dev/sisyphus/actions/runs/50989676597) 的脱敏摘要见 Orca 118 的 e3695。
+
+同日 [SQL 校验失败](https://github.com/world-sim-dev/sisyphus/actions/runs/51351966105/job/158654083427) 的事件基线仍指向旧主线，实际检出的第一父提交已经前进。将新主线同步到 PR 分支，核对同步前后的业务差异一致，再触发新事件。直接重试旧事件仍会携带旧基线。

@@ -20,3 +20,9 @@ links: [manual-plan-live-projection, sisyphus-verdict-and-close-transaction-evid
 3. 将执行回执、明细和报告中的分子分母逐一对照。查看 `http_plan_reports.go` 与 `http_compat.go`，区分计划门槛、报告阈值和实测通过率。保留旧快照的差异，检查新报告是否从同一计划取值。在本地观察到提交成功之后，生产接入、自动化执行和通知送达仍须分别取证。
 
 相关说明见[未封版计划的实时投影](manual-plan-live-projection.md)与[部署依据的选取](github-receipt-and-deployment-evidence.md)。
+
+## 报告保存与查询的错误语义
+
+**Why**　2026-12-23 用已关闭的隔离 SQL 连接复现，写入失败时创建接口返回 201，列表查询失败返回空数组，详情、更新和删除把不可用误判成 404。正常数据库里能读到一次报告，无法排除这些异常分支。此次问题来自隔离实验，未在生产制造故障。
+
+**How**　先核对创建响应中的有效报告 ID，再按同项目回读详情，将报告快照和执行成员、判定历史对齐。读取失败时明确提示不可用，区分无记录与未取得数据。更新影响零行时回读同一条，分清同值、冲突和已删除。最小复现和修复见 [报告错误处理与回归](https://github.com/world-sim-dev/sisyphus/commit/f4bd234ba4239c98bbf2663382613164b6e27623)，业务原件见 Orca 118 的 e3696。
