@@ -41,6 +41,16 @@ links: [sisyphus, sisyphus-project-isolation-and-historical-evidence, sisyphus-q
 
 边界写入在隔离 MySQL 8.0.18 验证。[修正后的 MySQL 8.4 作业](https://github.com/world-sim-dev/sisyphus/actions/runs/51110231207/job/157832625472)通过了最终结构检查。
 
+## 2026-12-23 迁移身份、历史触发器与保留运行账号
+
+**Why**　迁移程序会复查已记账的旧结构。隔离 MySQL 8.0.18 上，同一账号执行 [0016 结构检查](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/backend/internal/platform/db/project_history.go#L21-L60)，能看到的七个历史触发器为零时，升级报 `0016_schema_mismatch`。只在合成库改变该测试身份的 `TRIGGER` 权限，原查询从 `[2,11,0,0]` 变为 `[2,11,7,0]`，同一程序随后完成 0028→0029。触发器一直存在。该权限也能修改触发器，不能根据报错直接补权。
+
+**How to apply**
+
+1. 先用实际迁移身份只读核库、账号、角色及可见的历史结构，和独立管理视角交叉核对。七个匹配项只核对名称、时点和部分正文，仍需检查键、列及其他迁移。可见性不明时停止，保留原账本。
+2. 分开核对[迁移入口](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/backend/internal/workflows/migrate_cli.go#L48-L96)和[严格预检](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/backend/internal/platform/db/preserve.go#L129-L167)。仅传迁移连接可以跳过四池账号配置，迁移成功也可能在[第 02 项权限检查](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/backend/internal/platform/db/polardb_preflight_grants.go#L10-L39)失败。预检会继续执行后续项，即使 02 或 03 已经失败，08 仍可能写、读、删除[对象存储探针](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/backend/internal/platform/objectstore/strict_canary.go#L25-L75)。只读核查时不要运行整套预检。
+3. 对照[现行、候选与恢复包的契约](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/scripts/release/preserve_evidence.py#L68-L90)。单独升库不会改变旧包的迁移清单。首次跨版本切换须先验证过渡方案和恢复路径。隔离演练中，改表已提交而记账中断时，重试和预检均被拒绝。先停写留证，在确认后续写入保全后，从经验证的一致备份恢复再升级，禁止手工补记账本。
+
 ## 查证入口
 
 - 源码与脚本路径（以目标分支/PR 为准）：`docs/architecture/data-architecture-v3.md`、`backend/internal/platform/db/upgrade_ledger.go`、`backend/internal/platform/db/json_limits.go`、`backend/internal/platform/db/history18.go`、`backend/internal/platform/db/v3_credential_import.go`、`scripts/ci/verify_history_0018.sh`、`scripts/ci/history_v3_cases.sh`、`scripts/ci/verify.sh`。
