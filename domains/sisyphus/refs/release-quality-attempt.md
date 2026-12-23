@@ -2,7 +2,7 @@
 name: release-quality-attempt
 type: reference
 created: 2026-12-15
-updated: 2026-12-23
+updated: 2026-12-24
 tags: [sisyphus, release, ci]
 links: [sisyphus]
 ---
@@ -38,3 +38,13 @@ links: [sisyphus]
 **Why**　[首次构建](https://github.com/world-sim-dev/sisyphus/actions/runs/51363728834)在校验构建证明指向的清单时停止。原错误不足以区分缺少主体和摘要错配。[BuildKit 的主体构造](https://github.com/moby/buildkit/blob/master/exporter/containerimage/writer.go)依赖导出名称。使用[本地 OCI 固定名称](https://github.com/world-sim-dev/sisyphus/pull/195)后，[候选](https://github.com/world-sim-dev/sisyphus/actions/runs/51370825127)与[恢复](https://github.com/world-sim-dev/sisyphus/actions/runs/51371687077)独立导出成功，原校验保留。两个镜像的索引、平台清单和配置摘要均不同，程序和静态资源却相同。
 
 **How to apply**　从 GitHub 的归档摘要开始，逐一核对控制提交、应用提交、构建树、执行编号和尝试次数。沿索引找到 Linux 平台清单及其镜像配置，校验每层的压缩摘要和解压摘要，确认物料清单与来源证明都指向该平台清单。按层合并文件树时处理删除标记，分开比较内容、类型、权限、属主、链接、时间和运行配置。同版双镜像能用于验证恢复流程，不能靠切到相同程序修复代码缺陷。[正式交接](https://github.com/world-sim-dev/sisyphus/blob/8f5c10022a5b56b4a612e6429253982713ed64e6/docs/operations/runtime-authority-cutover.md#offline-review-of-both-0029-packages)还要单独核对签名、拉取、运行环境与业务结果。
+
+## 2026-12-24 验证同版双镜像的停机恢复
+
+隔离演练时要分别核对程序、容器和恢复数据。两次独立构建可能得到不同的 OCI 摘要，但容器内的程序完全相同。此时能验证同一程序读回恢复数据，不能据此声称旧程序兼容新库，或共同代码缺陷已有恢复手段。保留原来要求不同程序的验收规则，用独立记录标明同版演练的适用范围。
+
+- 在 Apple 芯片的 Linux 虚拟机里，Rosetta 辅助进程在只读文件系统上创建临时文件会失败。先区分启动失败与业务失败。仅给需要它的辅助容器挂小容量、不可执行的临时目录，应用镜像和只读根保持原样。
+- [MySQL 8.0.18 启动代码](https://github.com/mysql/mysql-server/blob/mysql-8.0.18/sql/mysqld.cc#L6080-L6086) 会把工作目录切到实际数据目录。核验进程时同时比对可执行文件、进程属主、真实数据目录和实例套接字。不要把启动脚本所在目录当作服务端当前目录。
+- 等待引擎返回退出码超时时，保留失败。即使应用已经返回成功仍缺退出证据。把各次请求与容器启动、停止信号和实际退出时间对齐，核实原库、停机备份和恢复副本的内容清单及文件独立性，再由恢复包读回源库已写数据。单独新库的接口测试只能证明各自行为。
+
+证据入口为 Orca 事项 118 的 2026-12-24《实测结果》及同目录复核材料。[候选](https://github.com/world-sim-dev/sisyphus/actions/runs/51370825127)与[恢复](https://github.com/world-sim-dev/sisyphus/actions/runs/51371687077)构建仅提供未签名输入，生产交接仍依赖正式观察者。
