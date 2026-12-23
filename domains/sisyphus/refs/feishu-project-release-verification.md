@@ -2,9 +2,9 @@
 name: sisyphus-feishu-project-release-verification
 type: reference
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-23
 tags: [sisyphus, feishu-project, delivery, evidence]
-links: [sisyphus-change-validation-architecture-review, sisyphus-shared-suite-scope-and-evidence-freshness, sisyphus-scenario-archive-and-runtime-observation-verification]
+links: [feishu-release-read-errors, sisyphus-change-validation-architecture-review, sisyphus-shared-suite-scope-and-evidence-freshness, sisyphus-scenario-archive-and-runtime-observation-verification]
 ---
 
 # 飞书项目上线单与分区验收的联动核对
@@ -30,3 +30,15 @@ links: [sisyphus-change-validation-architecture-review, sisyphus-shared-suite-sc
 4. **按实际部署参数逐条核对流水，分开七项事实：** 对照原单（如[2026-12-15 Release 原单](https://j0yswlgboxz.feishu.cn/wiki/ZeqNwNwOuixverkbkbKcC8H9nCb)）回查部署流水时，不能只按工作流 `head_sha` 检索——工作流自身提交与实际被部署参数可以不同（参考[部署回执示例](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/49756839030/job/153282174218)），否则会漏掉真实部署。须按实际部署参数、服务与 Job 元数据逐条核对，并分开七项事实：① **被部署参数**（完整提交号或完整标签）；② **镜像摘要**（核对冒烟与部署镜像摘要，但不等同于 Pod 正在运行的镜像）；③ **目标环境**（区分预发与生产，不能从镜像注册表所在区推断实际运行地区）；④ **部署结果**（记录单次成功或失败）；⑤ **公开发布**（客户端/CLI 须将部署成功、[公开发布结果](https://github.com/world-sim-dev/vidmuse-services/actions/runs/49800625529/job/153433965414)与最终用户可下载分开）；⑥ **运行观测**（集群 Pod 运行镜像与现场实采）；⑦ **授权批次**（灰度批次与当前有效采集授权）。同一窗口内同一服务若有相同版本两次部署、中间夹杂异版或随后另有版本，须逐条保留，不得合并视作同一版；历史流水成功不能直接计入生产验收通过。证据仅留原单修订、稳定 Job 链接、原始提交号与镜像摘要，不保存原始日志、凭据或用户内容。
 5. **对接前同区多批纯投影边界：** 同区多仓服务须按各自仓库范围比较批次；单次比较混入多个仓库须触发整组 `scope_mismatch`（零回执），历史单调用返回空切片；未正式对接真实外部采集授权前，核查批次比较代码（如 `deliveries/batch_observations*.go`）无 HTTP 或 workflow 提前接线。
 6. **已证明范围：** 2026-12-17 基于基线 `5cc04951001f163d9ef4fc33c40ebe0141a2c9ae` 与候选提交 `aebd9de1c9b3a472a106d78b54b4a2ded7941ef2`（父提交 `891a9ab0122a2385c606a8b3b942a1b0f55abc7b`）的隔离 MySQL 与定向单测仅构成候选增量差异的有限复核，未跑真实浏览器、全量 CI、真实外部授权/水位服务或后续迁移。脱敏导入文件的 `reconciled=true` 只证明导入文件自身物理行数、勾选计数与提交号计数自洽，**无法证明**原飞书文档完整性、未脱敏源站一致性、当前采集授权、已合入状态或生产实际部署；历史部署流水复核同样仅证明流水参数与作业结果，不证明灰度批次、运行地区、在途 Pod 制品或生产验收通过。
+
+## 2026-12-23 VidMuse 单号只读首验与分区复核
+
+**Why**　网页能显示已保存的明细，只能证明网页会话能读。插件可能看不到该字段，Sisyphus 也可能在请求飞书之前就返回错误。历史部署与计划版本吻合，仍需另查触发来源。
+
+**How to apply**
+
+1. **核原单。** 重新打开已保存的工作项，按单号定位页面详情响应中的对象。此次网页的部署明细是二维数组，逐行按单元格的 `field_key` 取 `value`，误取 `field_value` 会报空。按空间字段配置核仓库、服务、版本、地区、批次，保留空批次，不按行序或时间补值。工作项更新时间不能分摊给各行。
+2. **限定插件读取范围。** 按[插件权限管理](https://project.feishu.cn/b/helpcenter/1p8d7djs/5bkub0oc)核正式安装空间、实际接口和受管只读角色。仅申请[工作项详情查询](https://project.feishu.cn/b/helpcenter/1p8d7djs/r9jxqxnd)，权限组含写入则暂停。查询 POST 显式使用[严格权限模式](https://project.feishu.cn/b/helpcenter/1p8d7djs/x7bjo7aw) `x-auth-mode=1`。应用另限目标项目、空间、类型、单个获准的 `work_item_ids` 元素和仅含部署明细的 `fields`。不开放搜索、关联读取、确认或回填。独立核对插件响应的对象、修订和字段结构，勿套用网页解析规则。
+3. **定位失败层。** 沿[只读同步排查](../pitfalls/feishu-release-read-errors.md)逐副本核来源配置。若请求在本地因项目来源未配置返回 503，飞书权限仍未知。只有飞书实际返回拒读证据才归为上游拒绝，另列单据未找到和字段不匹配。用隔离反例确认越界请求未发出，首验前后回读上线单、冻结记录、执行和通知，确认无新增或回写。
+4. **按区追溯。** 统一时区比较建单、触发和部署完成时间。部署早于建单只能作历史比对，即使建单在先，也要查单号及修订与作业的触发关联。按服务逐区追构建、复制、部署作业的实际标签与摘要。“国内”不能指定城市，单区成功不能放行双区。
+5. **另行获准重跑时**，锁定项目、地区、批次、检查项及原 Run/Attempt，核对执行类型和计划，区分整套重跑与仅重跑失败项。失败列表筛选不限定按钮提交范围。核请求对象和响应，拒绝时检查可见错误与有无新增执行。受理后按回执定位新运行或尝试，独立回读新终态和原失败记录。“执行中”提示不能证明受理，非套件请求被拒也不能推断有效套件重跑失败。

@@ -4396,3 +4396,4 @@
 - 2026-12-23 在 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md#2026-12-23-v5-历史跨页排序与解绑确认) 补充多任务历史跨页排序和重建绑定后旧确认的复验方法。
 - 2026-12-23 在 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md#2026-12-23-v5-历史跨页排序与解绑确认) 补充脑图绑定列表首读异常、解绑后只重试读取及迟到响应的验收方法。
 - 2026-12-23 在 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md#2026-12-23-v5-历史跨页排序与解绑确认) 更新脑图解绑入口，补充并发添加防覆盖与窄屏裁切复验。
+- 2026-12-23 在 [飞书项目上线单与分区验收](domains/sisyphus/refs/feishu-project-release-verification.md) 补充 VidMuse 原单字段、插件只读范围、项目来源诊断、分区部署时序与重跑回执核对。
