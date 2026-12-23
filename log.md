@@ -4392,3 +4392,4 @@
 - 2026-12-23 补充 [Sisyphus 旧账本与迁移身份核查](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md)，记录触发器可见性对照、预检副作用及保留账号升级的恢复条件。
 - 2026-12-23 补充 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，记录定时回执、首败与复验的关联核对，以及首个原始页无失败时的分页反例。
 - 2026-12-23 补充[模拟时钟与真实等待的隔离](disciplines/testing/mixed-clock-fixture-ordering.md)，记录 Sisyphus PR #190 子进程短等待导致观测时间偏差的复现和修正方法。
+- 2026-12-23 在 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) 补充策略调用与仓库回调的筛选区别，以及回执详情返回原策略的复验方法。

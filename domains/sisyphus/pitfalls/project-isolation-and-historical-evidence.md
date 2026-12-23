@@ -74,3 +74,11 @@ links: [sisyphus]
 - 用同一单号构造第 1 次失败、第 2 次通过，分别核对详情、用例结果、工件归属和刷新后的链接。另试不存在的第 3 次及同号异项目，确保不会回退到最新一次。
 - 把 50 条通过放在前面，第 51、53 条设为失败，第 52 条设为错误。按项目、尝试和状态先过滤再取页。翻页核对游标、匹配总数和去重，合并失败与错误时对照原始明细。
 - 复核入口在 Sisyphus 的 `backend/internal/modules/plans/store_sql_triggers.go`、`backend/internal/workflows/trigger_reconciliation.go`、`backend/internal/modules/runs` 与 `frontend/src/pages/trigger-policies/ScheduleHistory.tsx`。先核实目标版本的读接口。此次对照使用本机临时 MySQL 与合成数据，线上行为需按部署版本另验。
+
+## 2026-12-23 运行来源与返回路径
+
+**为什么会漏看**　运行列表按 `trigger_type` 精确筛选。同一个 Webhook 词在不同路径有不同含义。策略入口的 `kind=webhook` 在调度对账中匹配运行来源 `trigger`，仓库扫描的回调则写入 `webhook`。如果列表把两者都叫 Webhook，选择其中一种时就可能误判没有运行。查证入口见 `backend/internal/workflows/trigger_reconciliation.go` 的 `matchesTriggerSource`、`case_scan_dispatch.go` 和 `backend/internal/modules/runs/list_filter.go`。
+
+**怎么验**　用独立项目同时检查来源菜单、地址栏、请求的 `trigger_type`、结果行和详情。新旧名称对照要落到实际值上。另设一个没有匹配记录的来源，刷新后保留选中值和空态，未知来源按原值呈现。合成数据只验证交互，生产来源及回调是否真的发生需核对实际记录。
+
+从第二条定时任务或策略的回执进详情，切换尝试、刷新，再关闭。返回只在当前项目内按策略类型和编号恢复，原对象不在列表时提示重新选择。返回线索只用于导航，实际归属仍按回执与运行服务核对。抽屉里若有展开的选项菜单，按一次 Esc 应收起菜单并保留焦点，再按才关闭抽屉。用实际浏览器复查，单测模拟选择时还要断言真实选值和请求参数。
