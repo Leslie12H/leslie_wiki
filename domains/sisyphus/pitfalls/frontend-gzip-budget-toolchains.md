@@ -2,7 +2,7 @@
 name: sisyphus-frontend-gzip-budget-toolchains
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-23
 tags: [sisyphus, frontend, ci, node, gzip]
 links: [sisyphus, sisyphus-verdict-and-close-transaction-evidence]
 ---
@@ -19,3 +19,11 @@ links: [sisyphus, sisyphus-verdict-and-close-transaction-evidence]
 4. 缩减实际产物后，在两套环境保留余量，再核对原路由、交互、可访问性和新提交的 Linux 检查。汇总作业失败时先追到具体失败步骤，保留原记录方便对照。
 
 本次验收入口见[平台变更](https://github.com/world-sim-dev/sisyphus/pull/152)和[试用手册](https://j0yswlgboxz.feishu.cn/wiki/KrwkwARkHi7D25kDYPlc2UMCnvf)。手工判定与地区结单的数据核验另见[事务边界](verdict-and-close-transaction-evidence.md)。
+
+## V5 组件中文包的排查方法
+
+2026-12-23 在 [Sisyphus 前端 CI](https://github.com/world-sim-dev/sisyphus/actions/runs/51345237490/job/158630147764) 再遇到这一现象。原产物在 Node 24.5.0 与 zlib 1.2.12 下计为 779,867 字节。直接在同一目录用 Node 24.14.0 与 zlib 1.3.1-e00f703 运行 `node scripts/performance/buildBudget.mjs`，得到与该次 Linux CI 相同的 783,842 字节。无需重新构建即可判断压缩差异。
+
+**Why**　组件库的默认中文包会注册日期库。即使业务页没有日期组件，整份语言包也能把日期依赖带到浏览器。只看页面的 import 清单容易漏掉这种间接加载。
+
+**How to apply**　对照 `frontend/dist/.vite/chunk-modules.json` 中实际进入产物的组件与语言包来源。V5 的[构建选择与检查](https://github.com/world-sim-dev/sisyphus/blob/f4d81d4b2334b71714531be9c640d5a6ff1dc197/frontend/scripts/performance/shareArcoHelpers.mjs)保留已有控件的原始中文。日后启用日期、图片预览或其他需要语言包的控件时，要同步检查文案、日期注册和样式，再看浏览器表现及原始预算。不要单靠改变 Node 或删除文案处理超限。
