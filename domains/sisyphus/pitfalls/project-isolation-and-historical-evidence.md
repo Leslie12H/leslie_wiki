@@ -91,5 +91,7 @@ links: [sisyphus]
 
 - **历史**　同项目选两个任务，把两条记录放在相邻页的页尾和页首。完全同刻应按 ID 降序。再让小 ID 晚一微秒（同秒内 `.100002` 对 `.100001`），应由小 ID 在前。另将两行放在同页，验证正序接收、反转拒收。按项目和游标 ID 回查完整的 `(created_at, id)`，逐页拼接与全量排序比对，确保无漏重。检查 `backend/internal/modules/plans/` 下的 `schedule_history.go`、`store_sql_triggers.go` 和 `frontend/src/domains/triggers/api/triggersApi.ts`，从 `DATETIME(6)` 到 Go UTC RFC3339Nano 输出、前端补齐小数位比较和游标续查都须保留微秒。
 - **解绑**　保留用户看到的关系版本，另一会话删除再同配置重建，另测只改环境。预读发现变化就停止并请用户重新核对。再把重建安排在预读之后，用原版本发 `If-Match` 到 `/confirmed`，在同一条 DELETE 中匹配项目、关系两端和包含绑定行 ID 的版本。旧确认应返回 409，回读新行及角色、环境仍在。禁止换用最新版本或回退到无条件删除。
-- **逐入口验收**　从 `backend/internal/modules/assets/` 的 `http.go`、`http_bindings.go`、`binding_version.go` 反查调用方。本机候选 `b87e7b0685` 的 `CaseRelations.tsx` 使用条件解绑，手工用例脑图 `ManualCaseMindDetailDrawer.tsx` 仍调兼容接口。抽屉仅追踪源码，旧 DELETE 经实库路由回放可删掉重建行。部署版本需另验。
+- **逐入口验收**　从 `backend/internal/modules/assets/` 的 `http.go`、`http_bindings.go`、`binding_version.go` 反查调用方。分别检查关系面板 `CaseRelations.tsx` 与脑图抽屉 `ManualCaseMindDetailDrawer.tsx` 的实际请求。两处解绑均应携带原版本。兼容的旧 DELETE 仍可无条件删除重建行，需单独回放。
 - **脑图绑定列表**　首读 500 曾同时显示错误和“未绑定”。在本机用 `ManualCaseMindDetailDrawer.test` 模拟 500、响应结构异常和合法空列表，只有最后一种能显示零条，未核实前禁用增删。另从一条绑定开始，让 DELETE 返回 204、随后 GET 失败，界面须分开提示“解绑成功，列表未核实”。点一次刷新后才返回空列表，核对零条提示此时出现，累计 GET 三次、DELETE 一次。延迟回读，分别切换项目和用例，确认旧响应不覆盖当前列表。组件桩验证请求与界面，真实服务的持久化结果需独立回读。
+- **并发添加**　首读为空不能保证提交时仍为空。A 读空后，让 B 为同项目、同功能和脚本创建带非默认角色及环境的绑定。捕获真实组件点击添加的路径和请求体，在本机隔离库按相同前置条件分别回放。旧 `POST /bindings` 兼容更新，可返回 201 并覆盖角色、清空环境。两处添加都应走仅新增的 `POST /bindings/create`，冲突返回 409 后直接查库确认 B 的角色和环境均未变。界面须撤掉旧零条提示，刷新后显示已有关系，添加请求仍只有一次。
+- **窄屏抽屉**　Ego Lite 中按钮能点时，固定 460px 的右侧抽屉在 390px 视口仍会从左侧裁掉 70px，连解绑结果都读不全。在主应用浮层容器下对照 320px、390px 和桌面宽度，量抽屉与添加、刷新按钮的左右边界，核对均在视口内。检查实际截图中的标题、提示和按钮文字，再点击验证。用长列表滚到底，核对滚动位置和末行可达性。视口模拟与真机结果分开记录。

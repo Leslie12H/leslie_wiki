@@ -4395,3 +4395,4 @@
 - 2026-12-23 在 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) 补充策略调用与仓库回调的筛选区别，以及回执详情返回原策略的复验方法。
 - 2026-12-23 在 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md#2026-12-23-v5-历史跨页排序与解绑确认) 补充多任务历史跨页排序和重建绑定后旧确认的复验方法。
 - 2026-12-23 在 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md#2026-12-23-v5-历史跨页排序与解绑确认) 补充脑图绑定列表首读异常、解绑后只重试读取及迟到响应的验收方法。
+- 2026-12-23 在 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md#2026-12-23-v5-历史跨页排序与解绑确认) 更新脑图解绑入口，补充并发添加防覆盖与窄屏裁切复验。
