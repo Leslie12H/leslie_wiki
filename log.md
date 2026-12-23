@@ -4397,3 +4397,4 @@
 - 2026-12-23 在 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md#2026-12-23-v5-历史跨页排序与解绑确认) 补充脑图绑定列表首读异常、解绑后只重试读取及迟到响应的验收方法。
 - 2026-12-23 在 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md#2026-12-23-v5-历史跨页排序与解绑确认) 更新脑图解绑入口，补充并发添加防覆盖与窄屏裁切复验。
 - 2026-12-23 在 [飞书项目上线单与分区验收](domains/sisyphus/refs/feishu-project-release-verification.md) 补充 VidMuse 原单字段、插件只读范围、项目来源诊断、分区部署时序与重跑回执核对。
+- 2026-12-23 补充[按地区选择部署基线](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)及过滤失败通知后的失效判断，归并[两项目首批高风险场景](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md)。

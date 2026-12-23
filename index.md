@@ -3,7 +3,8 @@
 - 2026-12-21：[素材上传的文件名与扩展名错误](domains/sandai-platform/pitfalls/asset-upload-extension.md) — 区分 00200 和 00003，核对 multipart 文件名。
 - 2026-12-22：[手工用例移入回收站前核对未封版计划](domains/sisyphus/pitfalls/manual-plan-live-projection.md) — 实时投影、空快照及批次恢复后的版本核验。
 - 2026-12-22：[上线单只读同步的 403 排查](domains/sisyphus/pitfalls/feishu-release-read-errors.md) — 区分平台鉴权、项目配置与飞书读取失败。
-- 2026-12-22：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 按事件核对应留档范围，区分 PR、只读工作流与实际部署。
+- 2026-12-23：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 按推送和手选部署分别选取基线，核对失败通知、地区回执、工作负载和迁移。
+- 2026-12-23：[VidMuse 与模型开放平台的上线审查场景基线](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md) — 15 项场景的服务边界、选例入口和覆盖缺口。
 - 2026-12-22：[变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md) — 核对共享桶路径、旧档读取与逐场景命中，分开判定对账和建计划。
 - 2026-12-21：[Athena 通知重试耗尽后同 ID 回调受阻](domains/sandai-platform/pitfalls/notification-order-retry.md) — 顺序键残留、隔离复现与回调吞吐口径。补充过期后同 ID 再投递验证。
 - 2026-12-21：[输入文本审核限流](domains/sandai-platform/pitfalls/content-review-unavailable.md#输入文本审核限流) — 核对 MAGI-2 内部错误与上游文本审核限流，区分任务和审核项。

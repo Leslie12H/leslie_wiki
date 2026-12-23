@@ -2,9 +2,9 @@
 name: github-receipt-and-deployment-evidence
 type: pitfall
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 tags: [sisyphus, github, webhook, acceptance]
-links: [sisyphus, change-center-archive-and-direct-trace]
+links: [sisyphus, change-center-archive-and-direct-trace, release-review-high-risk-scenarios-baseline]
 ---
 
 # GitHub 事件受理、留档与部署的分层验收
@@ -18,3 +18,13 @@ links: [sisyphus, change-center-archive-and-direct-trace]
 1. 按项目、仓库 ID、接入绑定和北京时间窗口比对两边全部分页。先按[接收处理分支](https://github.com/world-sim-dev/sisyphus/blob/bc8b5bf7fb6d96b7c553bc5e2d41660db952f142/backend/internal/modules/runs/http_github_notifications.go#L294-L325)划定应留档范围。`ping` 只更新连接状态，`workflow_run.requested` 跳过，`in_progress` 和 `completed` 独立留档。用 delivery ID 对应投递，再对 run、attempt、SHA、动作和结论。重投按逻辑事件去重。
 2. [PR 接收逻辑](https://github.com/world-sim-dev/sisyphus/blob/bc8b5bf7fb6d96b7c553bc5e2d41660db952f142/backend/internal/modules/runs/github_pull_request.go#L35-L85)保留创建、推送新提交、重新打开及已合并关闭。关闭但未合并的 PR 跳过。[响应](https://github.com/world-sim-dev/sisyphus/blob/bc8b5bf7fb6d96b7c553bc5e2d41660db952f142/backend/internal/modules/runs/github_notifications_dto.go#L117-L124)中 `pull_number` 标识 PR，`run_attempt=0` 表示不适用。按 PR 号、动作、目标分支和对应 SHA 验证。历史元数据在隔离环境重建事件，只能证明解析与去重，生产验收还需要启用后的真实投递。
 3. 仅留档时，单独回读分析与飞书均跳过、无执行副作用、其他项目无串入。判断上线须另查具体 job、目标服务、地区、部署回执和运行制品。确认实时版本还需带采样时间的当前观测。验收记录不要保存带签名的请求、Webhook 地址或凭据。
+
+## 2026-12-23 如何选择变更前后的版本
+
+**为什么要看作业明细**　仓库可以在不同地区部署不同版本。工作流也可能在部署成功后才因后续步骤失败。如果只统计整条流程成功的通知，旧评估可能继续被用于新计划。
+
+**核对步骤**
+
+1. **推送即部署。** 参考 [Blog 相邻两次主线发布](https://github.com/world-sim-dev/vidmuse-blog/compare/a42b0858db79e0af394888f6e73529e85df504ca...0efda310f8cd9c572b8d30b8b1650daa687c13f9)。先锁定项目、仓库、服务、工作流、分支与地区，再核两次实际部署作业和尝试号。保存评估、创建计划前重新判断是否已有后续完成事件，包含因通知偏好被过滤的失败。按完成时刻及重跑次数处理乱序，依据有歧义时保留旧记录供查看，暂停沿用。
+2. **手选版本与地区。** 对照[美西部署](https://github.com/world-sim-dev/zeus/actions/runs/51236927550/job/158263954838)及[上海部署](https://github.com/world-sim-dev/zeus/actions/runs/51250800456/job/158309571387)。按工作流 ID、路径和预期作业名定位。逐项核发布前的地区与目标集合、同一服务的旧镜像、实际更新镜像及所有就绪副本的镜像摘要。重复预检需一致。无法从运行名称、触发分支或同仓其他服务推断目标版本。对当前在服另查控制者 UID、镜像、流量与采样时间。
+3. **从差异到用例。** 对比同一地区的两个版本，同时检查配置类、数据库迁移和队列行为。以[模型并发迁移](https://github.com/world-sim-dev/zeus/blob/ea7f6d75a1c2f6494a7175a8ed0965ecd875570c/modules/domain/src/main/resources/db/migration/V20261221__org_model_concurrency.sql)为例，核实旧接口兼容、开关生效范围与迁移回退，分别选择在线和批量用例。参照[首批场景基线](../projects/release-review-high-risk-scenarios-baseline.md)查最新扫描结果。保存报告、建计划、实际执行、回读终态和回填要分开记录。
