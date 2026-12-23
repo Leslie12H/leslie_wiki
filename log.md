@@ -4399,3 +4399,4 @@
 - 2026-12-23 在 [飞书项目上线单与分区验收](domains/sisyphus/refs/feishu-project-release-verification.md) 补充 VidMuse 原单字段、插件只读范围、项目来源诊断、分区部署时序与重跑回执核对。
 - 2026-12-23 补充[按地区选择部署基线](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)及过滤失败通知后的失效判断，归并[两项目首批高风险场景](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md)。
 - 2026-12-23 记录[封版计划的手工判定与报告核对](domains/sisyphus/pitfalls/sealed-plan-manual-round.md)，补充四池权限下锁读和重复选轮的处理。
+- 2026-12-23 记录[Actions 业务环境和场景绑定核对](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md)，补充服务已登记但不能建立运行计划的排查方法。
