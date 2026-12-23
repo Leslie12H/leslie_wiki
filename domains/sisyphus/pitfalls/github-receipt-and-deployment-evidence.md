@@ -28,3 +28,13 @@ links: [sisyphus, change-center-archive-and-direct-trace, release-review-high-ri
 1. **推送即部署。** 参考 [Blog 相邻两次主线发布](https://github.com/world-sim-dev/vidmuse-blog/compare/a42b0858db79e0af394888f6e73529e85df504ca...0efda310f8cd9c572b8d30b8b1650daa687c13f9)。先锁定项目、仓库、服务、工作流、分支与地区，再核两次实际部署作业和尝试号。保存评估、创建计划前重新判断是否已有后续完成事件，包含因通知偏好被过滤的失败。按完成时刻及重跑次数处理乱序，依据有歧义时保留旧记录供查看，暂停沿用。
 2. **手选版本与地区。** 对照[美西部署](https://github.com/world-sim-dev/zeus/actions/runs/51236927550/job/158263954838)及[上海部署](https://github.com/world-sim-dev/zeus/actions/runs/51250800456/job/158309571387)。按工作流 ID、路径和预期作业名定位。逐项核发布前的地区与目标集合、同一服务的旧镜像、实际更新镜像及所有就绪副本的镜像摘要。重复预检需一致。无法从运行名称、触发分支或同仓其他服务推断目标版本。对当前在服另查控制者 UID、镜像、流量与采样时间。
 3. **从差异到用例。** 对比同一地区的两个版本，同时检查配置类、数据库迁移和队列行为。以[模型并发迁移](https://github.com/world-sim-dev/zeus/blob/ea7f6d75a1c2f6494a7175a8ed0965ecd875570c/modules/domain/src/main/resources/db/migration/V20261221__org_model_concurrency.sql)为例，核实旧接口兼容、开关生效范围与迁移回退，分别选择在线和批量用例。参照[首批场景基线](../projects/release-review-high-risk-scenarios-baseline.md)查最新扫描结果。保存报告、建计划、实际执行、回读终态和回填要分开记录。
+
+## 2026-12-23 公开站点按发布编号对账
+
+**Why**　同一次[手选控制台发布](https://github.com/world-sim-dev/sandai-website/actions/runs/50472255211)可以生成普通环境作业和[正式发布登记](https://api.github.com/repos/world-sim-dev/sandai-website/deployments/8685069205)。前者使用触发提交，后者指向选定版本。把触发提交作为国内站点的版本，会把别的地区才发布的功能选进用例。
+
+**How to apply**
+
+1. 在 GitHub Deployments 中按仓库、产品和地区定位 `record_production_release`。核对生产标记、目标名、版本格式、已核验标记、状态以及关联运行。回执链接可能指向[构建](https://github.com/world-sim-dev/sandai-website/actions/runs/47652216876)，仍需单独定位实际部署作业。
+2. 对采用[公开标记检查](https://github.com/world-sim-dev/sandai-website/blob/caefe0ec10fbd51901b2d33ac0202421e6e1638c/scripts/deploy/smoke.mjs#L46-L51)的站点，按[地区域名配置](https://github.com/world-sim-dev/sandai-website/blob/caefe0ec10fbd51901b2d33ac0202421e6e1638c/packages/site-config/src/index.ts#L8-L9)分别读取 `/__release.json`。记录采样时刻、状态码和 `releaseId`，只在目标地区内匹配。匹配缺失或冲突时保留未知。一次匹配只说明这次请求返回的版本，其他节点、流量和运行时配置仍待核。
+3. 按同一登记环境找前一条发布，分别检查[国内差异](https://github.com/world-sim-dev/sandai-website/compare/287467a08ebb53402e0b93b3dd6552c1b10d75ee...47752c9adc8b48ec806cb32e607ecc41ce6ce269)和[国际差异](https://github.com/world-sim-dev/sandai-website/compare/078227354df27a234832ca3d02f7f5c00a0a3ccb...caefe0ec10fbd51901b2d33ac0202421e6e1638c)。共享包、地区专用功能和同仓其他应用各自判断。单看文件名或环境名容易漏判，例如 [App 目录同步](https://github.com/world-sim-dev/Vidmuse-App/blob/68c577bd67b01c25fd554c7733f97c6da96194d7/.github/workflows/sync-apps-dev.yml#L9-L37)允许在 prod 预演，需另核实际写入结果。脱敏实例见 Orca 任务 118 的 e3698。

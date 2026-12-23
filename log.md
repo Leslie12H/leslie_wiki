@@ -4403,3 +4403,4 @@
 - 2026-12-23 补充[Sisyphus 前端压缩差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md)，记录 V5 组件中文包和日期依赖的排查入口。
 - 2026-12-23 补充 [Actions 接入的两套仓号和预检字段](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md)，说明平台绑定号的来源及同区多次预检如何比对。
 - 2026-12-23 补充[报告存储的错误处理](domains/sisyphus/pitfalls/sealed-plan-manual-round.md)与[发布交接件的配对回读](domains/sisyphus/refs/release-quality-attempt.md)，区分业务结果、数据库回执与实际发布证明。
+- 2026-12-23 补充[站点发布编号与分区版本对账](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录手选发布、构建回链和生产预演的判定依据。
