@@ -4407,3 +4407,4 @@
 - 2026-12-23 补充[发布步骤与整轮结论](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录开发环境 SourceMap 上传失败时的核对入口和影响范围。
 - 2026-12-23 补充[离线镜像证明与同版恢复](domains/sisyphus/refs/release-quality-attempt.md)，区分独立构建、镜像不一致和实际程序差异。
 - 2026-12-24 补充[同版双镜像停机恢复](domains/sisyphus/refs/release-quality-attempt.md)，记录 Rosetta 临时目录、MySQL 工作路径与容器退出证据。
+- 2026-12-24 补充[多组件发布的部分成功](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，按目标识别同一作业的两次滚动，以及失败运行中的有效回执。

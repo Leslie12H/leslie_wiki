@@ -2,7 +2,7 @@
 name: github-receipt-and-deployment-evidence
 type: pitfall
 created: 2026-12-22
-updated: 2026-12-23
+updated: 2026-12-24
 tags: [sisyphus, github, webhook, acceptance]
 links: [sisyphus, change-center-archive-and-direct-trace, release-review-high-risk-scenarios-baseline]
 ---
@@ -44,3 +44,11 @@ links: [sisyphus, change-center-archive-and-direct-trace, release-review-high-ri
 **Why**　VidMuse Web 的开发构建 [#2418](https://github.com/world-sim-dev/vidmuse.ai/actions/runs/51347907259/job/158644730776) 与 [#2419](https://github.com/world-sim-dev/vidmuse.ai/actions/runs/51355119126/job/158666713151) 都完成了部署。两个运行都显示成功，但上传 SourceMap 的步骤各返回一次 403。两次引用的是同一版[上传工作流](https://github.com/world-sim-dev/vidmuse.ai/blob/0e547d3738c8bc955d7a6bcc39362fcb92b87d51/.github/workflows/vidmuse-upload-sourcemaps.yml#L19-L44)，允许上传失败后继续。仅看工作流结论会遗漏错误定位能力可能受影响的风险。
 
 **How to apply**　按仓库、运行编号、尝试次数取本次作业和步骤，再到运行对应的提交核对复用工作流。单独记录部署目标、部署结论与上传结论。上传被拒时，在对应环境核对应用和授权范围，按版本配对 JS 和映射文件，用既有错误核对定位结果。开发环境异常不能推定生产受影响，403 自身也无法证明具体哪一项授权有误。
+
+## 2026-12-24 按发布目标拆开整轮结果
+
+Athena 的[发布规则](https://github.com/world-sim-dev/athena-admin/blob/49b94f66da0c6be60a864186392f8fca046a4c9b/docs/release.md#L30-L50)把通知服务和 API 放在同一作业。没有单独的通知任务时，按 Deployment 名核对各自的滚动完成记录。[共同作业示例](https://github.com/world-sim-dev/athena-admin/actions/runs/50292444227/job/155132956598)可以分辨两者结束时间。
+
+一轮失败也可能已经改变部分服务。[历史发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48006368900)里，预处理失败，API 作业跳过，[外部 API](https://github.com/world-sim-dev/athena-admin/actions/runs/48006368900/job/147285939485)和[后处理](https://github.com/world-sim-dev/athena-admin/actions/runs/48006368900/job/147286695118)各有滚动完成记录。用整轮成功筛选历史会漏掉它们。先按标签识别环境和所选组件，再查每次尝试的实际作业、每个目标的完成时间及镜像。触发提交、运行镜像、当前流量分开记录，确认服务状态前停用旧依据。
+
+同样检查复用作业的条件和环境声明。例如[看板的 global 作业](https://github.com/world-sim-dev/vidmuse-data-dashboard/blob/9cbb2a3f369dfd2e10a0290d9a4df22e4ef06e59/.github/workflows/vidmuse-data-dashboard-release.yml#L113-L118)声明了 dev，单凭名称无法确定生产区域。
