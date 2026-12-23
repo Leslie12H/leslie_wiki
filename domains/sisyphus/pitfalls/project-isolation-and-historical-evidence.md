@@ -64,3 +64,13 @@ links: [sisyphus]
 **如何复验**　在同一个合成报告上，只改外层阈值，保持内嵌计划和实测通过率不变。用报告 80%、内嵌计划 100%、通过率 50% 做差异组，再将报告阈值调至 100% 做对照。另验每处单独缺失、合法零值及未包含单项计划的分组报告。分别检查正文、打印视图和 HTML 导出的来源、差异提示及实际通过率。历史值出现冲突时需回查生成依据，不据此推断准入结论。再用含自动化和手工执行的样本，将汇总、收录条数和可追溯的尝试分别核对。
 
 查证从 `backend/internal/modules/plans/http_plan_reports.go` 的 `generatePlanReportCompat`、`http_compat.go` 的 `formatPlanListItemDTO` 和 `compat_state.go`、`compat_state_sql.go` 的快照保存路径开始，再检查 `frontend/src/domains/test-plans/ui/reports/TestPlanReports.tsx` 的正文和导出。上述差异由本地源码和脱敏样本确认，线上报告按实际版本另查。
+
+## 2026-12-23 定时回执、原始尝试与失败分页
+
+**Why**　调度器可以先预留运行号。只看回执顶层的单号，可能点到尚未创建的运行。派发成功后，首次失败和复验通过又可以共用同一运行号。详情默认取最新尝试时，首败会被复验结果覆盖。即使尝试选对了，先取一页再筛失败，仍可能把后页失败显示成零条。
+
+**How to apply**　从当前项目、策略 ID 和已完成的派发响应确认目标。区分计划轮次与套件运行，核对响应中的运行号、尝试号和触发来源。缺少证据时保留回执并说明缺口，避免按套件名称或时间猜关联。无回执只能说明当前查询未返回记录。
+
+- 用同一单号构造第 1 次失败、第 2 次通过，分别核对详情、用例结果、工件归属和刷新后的链接。另试不存在的第 3 次及同号异项目，确保不会回退到最新一次。
+- 把 50 条通过放在前面，第 51、53 条设为失败，第 52 条设为错误。按项目、尝试和状态先过滤再取页。翻页核对游标、匹配总数和去重，合并失败与错误时对照原始明细。
+- 复核入口在 Sisyphus 的 `backend/internal/modules/plans/store_sql_triggers.go`、`backend/internal/workflows/trigger_reconciliation.go`、`backend/internal/modules/runs` 与 `frontend/src/pages/trigger-policies/ScheduleHistory.tsx`。先核实目标版本的读接口。此次对照使用本机临时 MySQL 与合成数据，线上行为需按部署版本另验。

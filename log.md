@@ -4390,3 +4390,4 @@
 - 2026-12-23 补充[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，记录兼容报告双阈值与执行明细范围的复验方法。
 - 2026-12-23 补充[Sisyphus JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md)，记录新增列的模型预算、独立文本约束和两种字节上限的复验方法。
 - 2026-12-23 补充 [Sisyphus 旧账本与迁移身份核查](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md)，记录触发器可见性对照、预检副作用及保留账号升级的恢复条件。
+- 2026-12-23 补充 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，记录定时回执、首败与复验的关联核对，以及首个原始页无失败时的分页反例。
