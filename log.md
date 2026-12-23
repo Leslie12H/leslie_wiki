@@ -4410,3 +4410,4 @@
 - 2026-12-24 补充[多组件发布的部分成功](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，按目标识别同一作业的两次滚动，以及失败运行中的有效回执。
 - 2026-12-24 更新 [部署回执验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充 VidMuse 上海手选发布分叉及迁移漏项案例。
 - 2026-12-24 更新 [部署回执验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，区分生产诊断、客户端分发和沙箱池生效。
+- 2026-12-24 补充 [构建清单核对](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录 Athena 汇总失败仍有部分产物时的读取方法。

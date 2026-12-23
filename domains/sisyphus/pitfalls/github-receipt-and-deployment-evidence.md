@@ -74,3 +74,9 @@ Athena 的[发布规则](https://github.com/world-sim-dev/athena-admin/blob/49b9
 1. 先核工作流路径、作业步骤和目标，再找真实更新的版本与终态。区分触发提交、交付物和正在运行的实例。分发型 CLI 可从[构建](https://github.com/world-sim-dev/vidmuse-services/actions/runs/48784583512/job/149982268031)追到[分发作业](https://github.com/world-sim-dev/vidmuse-services/actions/runs/49761398048/job/153296944920)，用户安装情况仍需终端回执。
 2. 动态沙箱按池和活跃实例核对。[第 131 次](https://github.com/world-sim-dev/aion/actions/runs/49758540470/job/153287374687)和[第 134 次](https://github.com/world-sim-dev/aion/actions/runs/50759248027/job/156634252077)均选择生产目标，在读取集群 API 时超时。未取得更新回执时，保留失败记录和未知现态，不将计划镜像标成已生效。
 3. 按[沙箱发布定义](https://github.com/world-sim-dev/aion/blob/8228171ffd9646be386f435c7bf0791f69e04a75/.github/workflows/runner-sandbox-deploy.yml#L93-L167)核对期望代次、已观察代次和目标副本总数、更新数、可用数。另查在途会话中的 Runner 和伴生容器是否配对。空池、失败作业和构建成功各自只说明一个环节。
+
+## 2026-12-24 汇总失败仍需要读取当次产物
+
+**原因**　[夜间构建 #19](https://github.com/world-sim-dev/athena/actions/runs/51414342830/attempts/2) 的汇总作业只有四个目标全部成功才替换共用版本，缺项时也会写日期文件并上传清单，再返回失败。只看退出码会遗漏已保存的材料，只看附件存在又会误以为构建齐全。
+
+**核对方法**　固定运行和尝试号，按这次的[工作流定义](https://github.com/world-sim-dev/athena/blob/7d268641df7ea2df0fc1bb9f357f5a537714701f/.github/workflows/nightly_image.yml#L171-L223)确定预期目标。下载并核对附件摘要、来源提交和生成时刻，再逐行核对作业结果、标签与摘要。#19 的[第二次清单](https://github.com/world-sim-dev/athena/actions/runs/51414342830/artifacts/17697686928)有四行，只有两行有摘要。它适合定位缺项，不能充当四项齐全的交付。历史运行按各自版本的定义判断，不能套用后来增加的硬件要求。
