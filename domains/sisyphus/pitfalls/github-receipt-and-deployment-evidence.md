@@ -52,3 +52,15 @@ Athena 的[发布规则](https://github.com/world-sim-dev/athena-admin/blob/49b9
 一轮失败也可能已经改变部分服务。[历史发布](https://github.com/world-sim-dev/athena-admin/actions/runs/48006368900)里，预处理失败，API 作业跳过，[外部 API](https://github.com/world-sim-dev/athena-admin/actions/runs/48006368900/job/147285939485)和[后处理](https://github.com/world-sim-dev/athena-admin/actions/runs/48006368900/job/147286695118)各有滚动完成记录。用整轮成功筛选历史会漏掉它们。先按标签识别环境和所选组件，再查每次尝试的实际作业、每个目标的完成时间及镜像。触发提交、运行镜像、当前流量分开记录，确认服务状态前停用旧依据。
 
 同样检查复用作业的条件和环境声明。例如[看板的 global 作业](https://github.com/world-sim-dev/vidmuse-data-dashboard/blob/9cbb2a3f369dfd2e10a0290d9a4df22e4ef06e59/.github/workflows/vidmuse-data-dashboard-release.yml#L113-L118)声明了 dev，单凭名称无法确定生产区域。
+
+## 2026-12-24 上海手选部署的两个版本发生分叉时，怎样找到漏掉的迁移
+
+**问题**　审查人员需要回答从旧镜像切到新镜像后，哪些配置、表和业务行为可能变化。GitHub 比较页按共同祖先计算的提交差异会混入旧镜像已具备的变更，也可能省略旧端独有的文件。返回文件数恰好为 300 时，应先标记范围未确认。
+
+**复现依据**　从 VidMuse Zeus 的[前一次上海部署](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50064503948)和[本次上海部署](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50969010675)取得实际镜像标签，核对标签对应的两端 Git 提交，标签和镜像构建来源仍需分别留证。[比较页](https://github.com/world-sim-dev/vidmuse-zeus/compare/4c9a4774a23c9b351fdadfcc97ffa2bc7b08356b...ef2cb7083f8404848b13a058086e723a771fb8b3)对应的接口返回 300 条。把新旧文件名都计入，仍缺少两端直接比较得到的 77 条路径，包含[新增的 19 份迁移](https://github.com/world-sim-dev/vidmuse-zeus/tree/ef2cb7083f8404848b13a058086e723a771fb8b3/modules/domain/src/main/resources/db/migration)。[上海部署脚本](https://github.com/world-sim-dev/vidmuse-zeus/blob/ef2cb7083f8404848b13a058086e723a771fb8b3/deployment/scripts/zeus_shanghai.py#L197-L224)沿用现有配置，数据库变更需要另外查执行记录。
+
+**操作方法**
+
+1. 分开留存触发工作流的提交和实际被部署的镜像标签与摘要。按镜像构建来源比较应用，用执行时的工作流提交比较发布脚本和地区模板。旧部署的两种提交可能不同。
+2. 读取前后两个提交各自的根目录树，确认返回完整，若截断就分目录读取。按完整路径比对对象编号、类型和文件模式。移动文件在此规则下算一删一增。先保留全量清单，再标注所属服务和未确定范围。
+3. 分清生产迁移、独立回补、说明样例和测试结构。按地区从数据库受管记录核版本与执行结果，另核生效配置。参考 Admin 的[邮件回复表](https://github.com/world-sim-dev/vidmuse-admin/blob/76c667f142d447a7381cfbb38f6d042723048ef3/apps/admin/script/migrations/2026_12_14_feedback_email_reply.sql)与[上海账号池迁移](https://github.com/world-sim-dev/vidmuse-admin/blob/76c667f142d447a7381cfbb38f6d042723048ef3/deployment/scripts/vidmuse_cn_prod.py#L55-L131)，两者各自需要对应的执行证据。
