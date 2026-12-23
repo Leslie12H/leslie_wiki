@@ -4401,3 +4401,4 @@
 - 2026-12-23 记录[封版计划的手工判定与报告核对](domains/sisyphus/pitfalls/sealed-plan-manual-round.md)，补充四池权限下锁读和重复选轮的处理。
 - 2026-12-23 记录[Actions 业务环境和场景绑定核对](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md)，补充服务已登记但不能建立运行计划的排查方法。
 - 2026-12-23 补充[Sisyphus 前端压缩差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md)，记录 V5 组件中文包和日期依赖的排查入口。
+- 2026-12-23 补充 [Actions 接入的两套仓号和预检字段](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md)，说明平台绑定号的来源及同区多次预检如何比对。
