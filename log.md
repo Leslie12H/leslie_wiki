@@ -4409,3 +4409,4 @@
 - 2026-12-24 补充[同版双镜像停机恢复](domains/sisyphus/refs/release-quality-attempt.md)，记录 Rosetta 临时目录、MySQL 工作路径与容器退出证据。
 - 2026-12-24 补充[多组件发布的部分成功](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，按目标识别同一作业的两次滚动，以及失败运行中的有效回执。
 - 2026-12-24 更新 [部署回执验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充 VidMuse 上海手选发布分叉及迁移漏项案例。
+- 2026-12-24 更新 [部署回执验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，区分生产诊断、客户端分发和沙箱池生效。

@@ -64,3 +64,13 @@ Athena 的[发布规则](https://github.com/world-sim-dev/athena-admin/blob/49b9
 1. 分开留存触发工作流的提交和实际被部署的镜像标签与摘要。按镜像构建来源比较应用，用执行时的工作流提交比较发布脚本和地区模板。旧部署的两种提交可能不同。
 2. 读取前后两个提交各自的根目录树，确认返回完整，若截断就分目录读取。按完整路径比对对象编号、类型和文件模式。移动文件在此规则下算一删一增。先保留全量清单，再标注所属服务和未确定范围。
 3. 分清生产迁移、独立回补、说明样例和测试结构。按地区从数据库受管记录核版本与执行结果，另核生效配置。参考 Admin 的[邮件回复表](https://github.com/world-sim-dev/vidmuse-admin/blob/76c667f142d447a7381cfbb38f6d042723048ef3/apps/admin/script/migrations/2026_12_14_feedback_email_reply.sql)与[上海账号池迁移](https://github.com/world-sim-dev/vidmuse-admin/blob/76c667f142d447a7381cfbb38f6d042723048ef3/deployment/scripts/vidmuse_cn_prod.py#L55-L131)，两者各自需要对应的执行证据。
+
+## 2026-12-24 区分使用生产环境的作业、版本更新和实例生效
+
+**为什么**　同一个 GitHub 环境可以用于发版、核查和诊断。监控服务的[生产指标查询](https://github.com/world-sim-dev/vidmuse-monitoring-mcp/actions/runs/49232521892/job/151459565779)失败和[故障诊断](https://github.com/world-sim-dev/vidmuse-monitoring-mcp/actions/runs/45971204357/job/140411809498)成功都能进入环境记录。把它们计入版本历史会选错比较基线。
+
+**核对方式**
+
+1. 先核工作流路径、作业步骤和目标，再找真实更新的版本与终态。区分触发提交、交付物和正在运行的实例。分发型 CLI 可从[构建](https://github.com/world-sim-dev/vidmuse-services/actions/runs/48784583512/job/149982268031)追到[分发作业](https://github.com/world-sim-dev/vidmuse-services/actions/runs/49761398048/job/153296944920)，用户安装情况仍需终端回执。
+2. 动态沙箱按池和活跃实例核对。[第 131 次](https://github.com/world-sim-dev/aion/actions/runs/49758540470/job/153287374687)和[第 134 次](https://github.com/world-sim-dev/aion/actions/runs/50759248027/job/156634252077)均选择生产目标，在读取集群 API 时超时。未取得更新回执时，保留失败记录和未知现态，不将计划镜像标成已生效。
+3. 按[沙箱发布定义](https://github.com/world-sim-dev/aion/blob/8228171ffd9646be386f435c7bf0791f69e04a75/.github/workflows/runner-sandbox-deploy.yml#L93-L167)核对期望代次、已观察代次和目标副本总数、更新数、可用数。另查在途会话中的 Runner 和伴生容器是否配对。空池、失败作业和构建成功各自只说明一个环节。
