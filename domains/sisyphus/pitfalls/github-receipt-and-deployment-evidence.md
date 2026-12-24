@@ -181,3 +181,11 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **Why**　[美西维护 #78](https://github.com/world-sim-dev/zeus/actions/runs/51581016400/job/159422928593) 和[上海维护 #79](https://github.com/world-sim-dev/zeus/actions/runs/51583201947/job/159430246477) 的镜像与各自最近部署相同，预检中却各有一个配置资源版本发生变化。[手选部署审查](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/integrations/github/dispatch_receipt.go#L53-L78)要求源码和摘要都更新。同版重启仅看代码差异会漏掉这条配置线索。
 
 **How to apply**　按地区、服务和资源标识配对[美西发布](https://github.com/world-sim-dev/zeus/actions/runs/51579663089/job/159418413992)或[上海发布](https://github.com/world-sim-dev/zeus/actions/runs/51581987206/job/159426208277)与维护预检。比对 configVersions 时只判断同一资源的版本是否相同，分别记录新增、移除、变化和缺证。资源的元数据变化也能更新版本。保留代码发布基线，另核配置变更记录、允许展示的键名、加载时间及业务读回。不要归档配置值或密钥。
+
+## 2026-12-24 · 如何估算一次上线评估的读取成本
+
+**Why**　[Sisyphus 的单次比较限制](https://github.com/world-sim-dev/sisyphus/blob/8385b9c79540ecbd04442e94e871b0f73df23dce/backend/internal/integrations/github/release_delta.go#L44-L86)、[正文可读条件](https://github.com/world-sim-dev/sisyphus/blob/8385b9c79540ecbd04442e94e871b0f73df23dce/backend/internal/integrations/github/release_compare.go#L75-L105)和 [GitHub 安装的共享额度](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)分开约束。调大请求次数也不能解决超时或超大文件。不要把本地回放的模拟请求数算进生产账单。
+
+**How to apply**　用[美西发布的两端版本](https://github.com/world-sim-dev/zeus/compare/ea7f6d75a1c2f6494a7175a8ed0965ecd875570c...ff7d815fe061fa6b1daca95caee79b5a920d1ea6)复算时，先计入首尾身份、提交区间、关联 PR 和两棵文件树，再对批准范围内的每条路径按旧、新两端分别判断是否读取。新增和删除各只有一端。最后另计候选校验与作业读取，按同一安装合并，记录实际请求数、耗时和缺项。缺少访问额度时，先保留经核实的范围和迁移线索，不能把未扫描的配置键记成零变更。
+
+**另一个容易算错的起点**　[VidMuse 上海 Admin 前次部署](https://github.com/world-sim-dev/vidmuse-admin/actions/runs/47980250018/job/147187548310)和[后续部署](https://github.com/world-sim-dev/vidmuse-admin/actions/runs/50970263732/job/157353679098)均需核对实际镜像标签与摘要。引用工作流的触发提交会改变比较路径与成本。主机名可从[当版管理端运行环境](https://github.com/world-sim-dev/vidmuse-admin/blob/76c667f142d447a7381cfbb38f6d042723048ef3/playground/src/utils/runtimeEnv.ts#L27-L30)取得候选，再依据实际转发和服务归属确认。
