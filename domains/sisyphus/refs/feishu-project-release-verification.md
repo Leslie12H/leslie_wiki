@@ -90,3 +90,11 @@ links: [feishu-release-read-errors, sisyphus-change-validation-architecture-revi
 **如何判断。** 参考[多服务采集规则](https://github.com/world-sim-dev/sisyphus/blob/8722d1b7db9784cf68d0d2af05b6e22402ce0435/docs/architecture/version-collector.md)，按项目和服务仓库绑定分组，组内按实际地区分别核对授权代次和工作负载。环境标记为 default 时先核实地区映射。[只读采样的追加入口](https://github.com/world-sim-dev/sisyphus/blob/8722d1b7db9784cf68d0d2af05b6e22402ce0435/backend/internal/workflows/version_projection.go#L37-L57)只接受运行摘要。同一映射目标也不能由另一写入方补入推测的发布信息。
 
 上线单[选取生产基线](https://github.com/world-sim-dev/sisyphus/blob/8722d1b7db9784cf68d0d2af05b6e22402ce0435/backend/internal/modules/deliveries/review_baseline.go)要核实同一授权和仓库，另查[单版本、流量、凭证和时效](https://github.com/world-sim-dev/sisyphus/blob/8722d1b7db9784cf68d0d2af05b6e22402ce0435/backend/internal/modules/deliveries/version.go#L165-L189)。运行观测适合追踪镜像变化，做源代码审查须先准备能证明构建、部署和流量归属的独立依据。遇到 baseline_unknown 保留缺项，禁止从镜像标签猜测源提交或从就绪副本数推算满流量。
+
+## 2026-12-24 · 以服务为单位跟踪发布
+
+[飞书上线单与 Sisyphus 的流程图、架构图及跨仓案例](https://j0yswlgboxz.feishu.cn/docx/O2X9dZUnloi2VUxzxZlcXjG8nOf)适用于新业务接入。先按服务和真实部署范围登记。统一部署只登记一次，分区部署逐区留证。同仓不同服务、同服务不同地区不借用彼此的基线。
+
+**为什么不按任务计数。** 常驻 Worker 有独立的部署和版本，可以作为服务。按次创建的 Runner Job、Pod 和重试会随任务量变化。把它们逐项算入服务数会误报覆盖缺口，也会把单次任务异常当成服务故障。
+
+**如何处理模板。** 将[版本配置](https://github.com/world-sim-dev/aion/blob/f50ef07d551625a95145b2de5912365f5266e194/.github/workflows/runner-deploy.yml#L100-L111)、[任务代理](https://github.com/world-sim-dev/aion/blob/f50ef07d551625a95145b2de5912365f5266e194/runtime-sidecar/deploy/prod-sh/README.md#L3-L5)和预热池的发布记录关联回使用它们的服务。镜像或模板真正变更时检查兼容性与回退。单个实例只在具体排障时追溯。缺少单次任务记录不独立阻断上线。若有共同故障迹象，按受影响的服务和业务范围核实。

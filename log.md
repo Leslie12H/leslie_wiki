@@ -4426,3 +4426,4 @@
 - 2026-12-24 更新 [飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md)，补充企业插件按空间授权和第二项目接入验证。
 - 2026-12-24 补充[上线单与分区核验](domains/sisyphus/refs/feishu-project-release-verification.md)的两类项目入口和隔离样例归档恢复方法，并在[部署验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)记录同镜像开关切换和时区边界。
 - 2026-12-24 Sisyphus 补充多服务观测与上线单基线的区别，以及 App Hub 预演、修订与展示编排的核对方法。
+- 2026-12-24 Sisyphus 更新服务级跟踪范围，补充上线单接入、风险分析和分区验收的飞书图解。
