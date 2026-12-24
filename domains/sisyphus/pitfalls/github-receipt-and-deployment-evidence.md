@@ -211,3 +211,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **How**　从[云监控的 Prometheus 实例列表](https://cmsnext.console.aliyun.com/)按集群 ID 和实际地区选择数据源。注意上级工作区地区与实例服务地区可能不同。已接入的 [Grafana](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-stages-v2-draft) 也要核对数据源与业务集群的对应关系。只对授权的命名空间与工作负载查[十种指标](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/docs/architecture/version-collector.md#L135-L153)。用瞬时查询读取原始区间向量，逐序列保留原始点的时间和数值。不要拿图表的步长、插值、刷新时间或取数时间替代采样时间。
 
 按 Deployment、ReplicaSet 控制器名、Pod 名和 UID 以及指定容器关联。使用同一批数据中的所有副本，保留未就绪状态。按服务和环境独立调用 [VerifyProjection](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/integrations/versionprobe/projection.go#L69-L103)，后一次的最早点要晚于上一次的最晚点。原始区间内两个不同抓取点可以核对采样推进，但只对应一次读取。专用身份的两轮独立读取、版本中心入账、真实流量和业务验收都要另看回执。
+
+## 运行摘要齐全时，为什么上线单仍然没有代码差异
+
+2026-12-25 对照 Sisyphus #204 的[运行采集写入](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/workflows/versioncollector/worker/projection_capture.go#L147-L167)、[版本状态](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/modules/deliveries/version.go#L157-L185)和[上线单评估](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/workflows/review_trigger.go#L192-L214)。监控只写运行摘要，即使镜像带有完整提交也不会据此补写构建、部署作业或流量。自动预审取同目标最新有效观测，只有完整的 observed 才会发起双端比较。副本都就绪仍可能得到 baseline_unknown。独立构建回执存在也要查两种证据是否按相同项目、登记代次、仓库、服务、环境和摘要关联。
+
+遇到此问题先看[登记目录指纹](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/modules/deliveries/target_registry.go#L59-L75)，核对环境和仓库的更新时间是否已改变。共享环境的服务地址改动可能使原登记失效。然后分开核对构建关联、运行摘要与采样时间、部署回执和真实流量。需要提前安排测试时，可按唯一对应的同区镜像来源做参考比较，明确缺项。保留正式冻结与放行判断，不把 Ready 数折算成流量比例，不用旧快照填当前基线。
