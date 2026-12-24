@@ -104,3 +104,11 @@ links: [feishu-release-read-errors, sisyphus-change-validation-architecture-revi
 **为什么先看字段。** [Magi War Room 工作项管理](https://project.feishu.cn/magi-war-room/setting/workObjectSetting)将「平台功能上线」「模型版本发布」「制品版本」分开。[平台功能上线](https://project.feishu.cn/magi-war-room/story/homepage)的系统标识是 `story`。核对时这里的模型版本、更新说明和流程版本都无法表达一个服务在哪个地区部署哪次提交。仅凭标题或节点名称识别服务会把模型、应用及共享镜像的多个角色混在一起。
 
 **如何接线。** 选定承载服务发布意图的工作项类型，按该空间的复合字段、列键和地区选项值映射仓库、服务、候选、地区和批次。没有结构化字段时先准备映射，保留既有复制策略及历史单。核对[企业插件](https://project.feishu.cn/openapp/MII_6B2CB569E8038BFB)后分别打开 [VidMuse 的插件管理](https://project.feishu.cn/vidmuse/setting/integrationManagement)和 [Magi War Room 的插件管理](https://project.feishu.cn/magi-war-room/setting/integrationManagement)。商店可见、空间安装、获准字段可读和后台规则运行要分别判断。是否接通看当前项目对新单的读取结果，在 [Sisyphus 上线单](https://sisyphus.sandaii.cn/#/projects/3/changes/deliveries)和变更中心核对，不能用另一个项目的成功记录代替。
+
+## 2026-12-24 · 确认新建页能填写，平台也能按行识别
+
+**为什么要分两处核对。** 飞书项目中工作项的显示名、路由和类型键可能不同。开放平台使用[平台功能上线](https://project.feishu.cn/magi-war-room/story/homepage)，类型键仍为 `story`。表单设计器中可见的列名也不能替代接口返回的字段键。插件安装只授予应用读取能力，实际可见范围还受查单用户限制。
+
+**怎么核对。** 在空间配置中选中承载发布的工作项，新增可重复的「服务部署清单」，按行放置代码仓库、服务、候选版本、发布地区、批次与前置条件。先看新建页是否跟随详情布局，再打开真实新建弹窗，连续添加两行，确认每行独立选择地区并取消。保留原复制设置，跳过会同步已有实例的变更。复制得到的旧候选由 Sisyphus 再查当前引用、同区在服版本和来源时效。
+
+**怎么接到平台。** [查单接口](https://github.com/world-sim-dev/sisyphus/blob/8385b9c79540ecbd04442e94e871b0f73df23dce/backend/internal/workflows/release_fields.go#L73-L88)逐项匹配仓库短名、服务键和地区选项值。按空间单独配置这些字段与服务编号，先用[限定范围的页面查单](https://github.com/world-sim-dev/sisyphus/blob/8385b9c79540ecbd04442e94e871b0f73df23dce/docs/operations/order-reviews.md)核对真实单据。另查后台规则的最近检查和变更报告。新增来源引用会改变容器配置，[只换镜像的发布入口](https://github.com/world-sim-dev/sisyphus/blob/8385b9c79540ecbd04442e94e871b0f73df23dce/scripts/release/render_arguments.sh#L25-L31)会拒绝该组合。
