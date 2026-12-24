@@ -68,3 +68,9 @@ links: [sandai-api-platform-v2-input-validation-entrypoints, sandai-playground-a
 **Why**　通过参考 PE 建单校验后，上游增强服务还会限制每条消息的图片数。[Gaga4ReferenceEnhanceProvider](https://github.com/world-sim-dev/athena-admin/blob/a6c46d14/ApiService/prompt_enhancement/enhance_v2/providers/gaga4_reference_enhance.py#L150-L197) 将普通参考图和视频抽帧网格都组装为 image_url。参考图已用满时，一段视频也可能触发上游图片数超限。
 
 **How to apply**　沿 task_submitted 的 Job ID 核对 pp_moderation、pp_reference_media_validation 和 pp_prompt_enhancement。将增强步骤的错误正文与部署镜像代码对照，区分 503 中的数量错误与临时服务故障。未取得上游请求体时不要将估算网格数当实测。2026-12-24 同参数复验见本机 ~/Documents/ChatGPT/sh-magi25-1224/extreme50/repeat2259/evidence.md。
+
+## 增强重试后如何确认实际供应商
+
+**Why**　Athena 的增强步骤重试与 Model Service 单次调用内的候选轮换分属两层。成功调用的 attempts 不能代表整个增强过程的尝试次数。
+
+**How to apply**　按 Job 核对上海 inference-prod 的 PE model response received、reference PE output accepted 及 Worker 实际提示词。用 model_request_id 对齐美西 prod-model-service 的 requestId，再沿 attempt 配对 provider、seq 和终态。失败日志没有对应请求标识时，仅凭同模型同错误和时刻相邻无法判断是否换供应商。2026-12-24 复核见本机 ~/Documents/ChatGPT/sh-magi25-1224/extreme50/pe-routing.md。
