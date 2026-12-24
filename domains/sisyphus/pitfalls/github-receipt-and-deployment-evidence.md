@@ -104,3 +104,12 @@ Athena 的 [发布说明](https://github.com/world-sim-dev/athena-admin/blob/a6c
 1. 先以实际发布清单确定每个服务的集群、命名空间、工作负载和容器，再按 Deployment → ReplicaSet → Pod 的两级属主 UID 归属。将已标删除的实例单列，核对就绪数和每个活动容器的 imageID，留采样时刻。
 2. 以运行摘要查回每个组件对应的构建推送记录。参考 [独立镜像构建](https://github.com/world-sim-dev/athena-admin/actions/runs/48006368900/job/147286000328) 和 [共用镜像构建](https://github.com/world-sim-dev/athena-admin/actions/runs/51333588550/job/158586745782)。前者整轮失败仍有成功步骤，后者仅构建。两者都须另查实际部署与流量。
 3. 上线前按各自当前在服版本对候选做差异。事后追溯只能将保留的前一不同镜像视为历史线索，不能按同仓最近一次构建给所有组件设同一个基线。
+
+## 2026-12-24 按交付对象选择运行或构建依据
+
+Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所有条目都当作双区常驻服务，会在单区服务、站点和硬件制品上产生虚假的待部署项。按实际交付单元维护目标。
+
+- [Zeus Admin 的固定生产目标](https://github.com/world-sim-dev/zeus-admin/blob/acfa03f131c0be7e8212ea7917a5251691ee8d66/deployment/scripts/targets.py#L16-L25) 指向上海统一部署。区分后台管理的业务区域与后台应用自身的部署区域。
+- [官网和控制台](https://github.com/world-sim-dev/sandai-website/blob/caefe0ec10fbd51901b2d33ac0202421e6e1638c/docs/deployment-and-configuration.md#L34-L37) 分别有国内、国际两个入口。按[仓库冒烟检查](https://github.com/world-sim-dev/sandai-website/blob/caefe0ec10fbd51901b2d33ac0202421e6e1638c/scripts/deploy/smoke.mjs) 读取各站的公开版本号并对照该区域产物。同一提交可以有不同编号，触发工作流的提交也可能不同于实发版本。
+- [Athena 按硬件汇总镜像](https://github.com/world-sim-dev/athena/blob/7d268641df7ea2df0fc1bb9f357f5a537714701f/.github/workflows/nightly_image.yml#L171-L223)。CUDA、S5000、HCU、MetaX 逐个核对本次尝试和清单摘要。失败或跳过要保留原成功制品，运行池使用情况另列。
+- 飞书项目复合字段要等待详情加载完成，再按工作项编号、字段键和行值核对。页面初始空态不能确定原始行数。固定提交和跟踪分支语义不同，绑定方式需要明确。
