@@ -2,7 +2,7 @@
 name: vidmuse-access-log-entrypoints
 type: reference
 created: 2026-09-22
-updated: 2026-11-20
+updated: 2026-12-25
 tags: [vidmuse, nginx, logs]
 links: [vidmuse-aion, vidmuse-ai-frontend]
 ---
@@ -108,3 +108,11 @@ links: [vidmuse-aion, vidmuse-ai-frontend]
 上海 `beta.vidmuse.cn` 通过同地区的 `vidmuse-cn-staging-manager` 查实际 API 目的地。调用 `api-staging-cn.sandaii.cn` 时，把 Manager 的 HTTP 503 和香港国内预发 `RequestOutcome` 按 Trace 对齐，再按 OpenAPI `requestId` 和明确的 `downloadReason` 计数。两侧记录属于同一个请求。服务历史日志的覆盖单独检查，SLS 及 Pod 日志的缺口保留在结果里。[上海 Manager](https://sls.console.aliyun.com/lognext/project/k8s-log-c9838d6fa878b43c59a6d37586f0c0747/logsearch/vidmuse-cn-staging-manager?slsRegion=cn-shanghai) · [香港 OpenAPI](../../sandai-platform/refs/production-error-alerts-entrypoints.md#2026-11-20-国内预发-openapi-的素材下载超时计数)
 
 2026-11-20 的跨区对账与采集覆盖查证见 Apipltform 工作区 `.local/socket-timeout-20261120/` 中的 `vidmuse-beta-join.json`、`singapore-final.json` 与 `singapore-service.json`。
+
+## 2026-12-25 · 上海服务地址与日志采集范围
+
+**Why**　给 Sisyphus 登记服务入口时，用户站点与管理站点即使共用一个 HTTPS 监听，也可能按域名、路径、请求来源转发到不同的服务组。仅看一个域名可访问、同名日志库无记录或后端组已添加，都不足以判断具体服务收到请求或正在运行哪个版本。
+
+**How**　在[上海 ALB 控制台](https://slb.console.aliyun.com/alb/cn-shanghai/albs)按目标业务选择生产实例，进入 HTTPS 监听详情的「转发规则」。核对相关主机、路径前缀、匹配顺序、来源条件、是否重写和目标服务组，再从「后端服务器」核对目标端口。规则列表按滚动位置分段显示，应读到目标规则及其前置条件，并检查是否还有同一主机的兜底响应。无需解除配置保护。管理入口受来源条件约束时，应分别记录路由成立与执行环境可达性。
+
+在[上海应用日志](https://sls.console.aliyun.com/lognext/project/k8s-log-c1a1f9f5e8bb44808bb3fbcc20b7512e3/logsearch/vidmuse-cn-prod-zeus?slsRegion=cn-shanghai)先看索引里的采集标签。此次同一服务使用普通字段 `_namespace_`、`_pod_name_` 的统计为空，换用 `__tag__:_namespace_`、`__tag__:_pod_name_` 才与采集量匹配。按命名空间和确切工作负载前缀统计去重副本数、最早与最晚日志时间，只能说明有活动。网关配置、请求命中和[运行版本核验](../../sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)分别留证，业务目录只登记服务。
