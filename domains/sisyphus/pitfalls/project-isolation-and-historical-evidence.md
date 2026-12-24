@@ -2,7 +2,7 @@
 name: sisyphus-project-isolation-and-historical-evidence
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-23
+updated: 2026-12-24
 tags: [sisyphus, mysql, project-isolation, evidence, test-plans]
 links: [sisyphus]
 ---
@@ -95,3 +95,13 @@ links: [sisyphus]
 - **脑图绑定列表**　首读 500 曾同时显示错误和“未绑定”。在本机用 `ManualCaseMindDetailDrawer.test` 模拟 500、响应结构异常和合法空列表，只有最后一种能显示零条，未核实前禁用增删。另从一条绑定开始，让 DELETE 返回 204、随后 GET 失败，界面须分开提示“解绑成功，列表未核实”。点一次刷新后才返回空列表，核对零条提示此时出现，累计 GET 三次、DELETE 一次。延迟回读，分别切换项目和用例，确认旧响应不覆盖当前列表。组件桩验证请求与界面，真实服务的持久化结果需独立回读。
 - **并发添加**　首读为空不能保证提交时仍为空。A 读空后，让 B 为同项目、同功能和脚本创建带非默认角色及环境的绑定。捕获真实组件点击添加的路径和请求体，在本机隔离库按相同前置条件分别回放。旧 `POST /bindings` 兼容更新，可返回 201 并覆盖角色、清空环境。两处添加都应走仅新增的 `POST /bindings/create`，冲突返回 409 后直接查库确认 B 的角色和环境均未变。界面须撤掉旧零条提示，刷新后显示已有关系，添加请求仍只有一次。
 - **窄屏抽屉**　Ego Lite 中按钮能点时，固定 460px 的右侧抽屉在 390px 视口仍会从左侧裁掉 70px，连解绑结果都读不全。在主应用浮层容器下对照 320px、390px 和桌面宽度，量抽屉与添加、刷新按钮的左右边界，核对均在视口内。检查实际截图中的标题、提示和按钮文字，再点击验证。用长列表滚到底，核对滚动位置和末行可达性。视口模拟与真机结果分开记录。
+
+## 2026-12-24 功能用例分页与场景引用
+
+**为什么会漏用例**　目录记录总数，用例列表、场景列表各自分页。用首屏用例去匹配场景引用，会让后几页已有的用例在场景内消失。把这一屏当全量，还会让运行范围比使用者选中的目录小。导入的脑图可能只带节点路径，步骤为空不能推断没有验收内容。
+
+**如何复核**　从[功能用例改版](https://github.com/world-sim-dev/sisyphus/pull/204)核对代码和合入状态，按以下顺序对照。
+
+1. 先看 [manual-case-modules 的响应头](https://github.com/world-sim-dev/sisyphus/blob/4d66f5d0d1e06dfaa089aed452c88410d4e88105/backend/internal/modules/assets/http_compat.go#L288-L308)。项目总数取 `X-Total-Case-Count`，该列表各目录的 `case_count` 是直属数量，浏览子树时才逐层累加。搜索结果仅标当前加载的匹配数。其他树接口可能已聚合，不能套用这里的加总方式。
+2. 按[场景引用的原顺序](https://github.com/world-sim-dev/sisyphus/blob/4d66f5d0d1e06dfaa089aed452c88410d4e88105/frontend/src/domains/manual-cases/ui/workspace/useScenarioOutline.ts)找出缺失编号，按项目分批补读。补读项只供浏览和定位，不写入分页游标或导出选集。把未找到、读取失败、筛选隐藏和真实空场景分开核对。
+3. 用第二页场景、同一用例被多个场景引用、跨项目同号、深层子目录、超过一页的未分组用例做回归。发起整组执行时，若当前页没有加载到全部用例，按目录补齐编号，数量不符就让用户刷新。回到脑图确认路径与来源。待签数取[当前项目的场景页](https://github.com/world-sim-dev/sisyphus/blob/4d66f5d0d1e06dfaa089aed452c88410d4e88105/backend/internal/modules/assets/scenario_page.go#L82-L120)，展开详情才查证据。

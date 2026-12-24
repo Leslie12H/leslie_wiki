@@ -4439,3 +4439,4 @@
 - 2026-12-24 更新 [飞书上线单与分区验收](domains/sisyphus/refs/feishu-project-release-verification.md)，记录同一企业插件在不同工作项类型下的新建页、字段映射和只读身份核对方法。
 - 2026-12-24 更新 [参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md)，补充组合输入建单 422 的派发追踪与参考 PE 限额核对。
 - 2026-12-24 更新 [参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md)，补充视频网格对上游提示词增强图片数量的影响。
+- 2026-12-24 更新 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，补充目录总数、场景跨页引用和执行范围核对办法。
