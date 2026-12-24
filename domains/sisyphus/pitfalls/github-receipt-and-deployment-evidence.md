@@ -189,3 +189,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **How to apply**　用[美西发布的两端版本](https://github.com/world-sim-dev/zeus/compare/ea7f6d75a1c2f6494a7175a8ed0965ecd875570c...ff7d815fe061fa6b1daca95caee79b5a920d1ea6)复算时，先计入首尾身份、提交区间、关联 PR 和两棵文件树，再对批准范围内的每条路径按旧、新两端分别判断是否读取。新增和删除各只有一端。最后另计候选校验与作业读取，按同一安装合并，记录实际请求数、耗时和缺项。缺少访问额度时，先保留经核实的范围和迁移线索，不能把未扫描的配置键记成零变更。
 
 **另一个容易算错的起点**　[VidMuse 上海 Admin 前次部署](https://github.com/world-sim-dev/vidmuse-admin/actions/runs/47980250018/job/147187548310)和[后续部署](https://github.com/world-sim-dev/vidmuse-admin/actions/runs/50970263732/job/157353679098)均需核对实际镜像标签与摘要。引用工作流的触发提交会改变比较路径与成本。主机名可从[当版管理端运行环境](https://github.com/world-sim-dev/vidmuse-admin/blob/76c667f142d447a7381cfbb38f6d042723048ef3/playground/src/utils/runtimeEnv.ts#L27-L30)取得候选，再依据实际转发和服务归属确认。
+
+## 2026-12-24 · 如何把站点公开编号对应到源码
+
+**Why**　[国际控制台一次手选部署](https://github.com/world-sim-dev/sandai-website/actions/runs/51588146579)的运行标题、工作流脚本提交和发布清单中的应用修订指向三个不同编号。只比对工作流的 head_sha 会把未发布的改动算入验收范围。发布清单的 releaseId 和站点返回的 releaseId 虽同名，取值规则也不同。
+
+**How to apply**　先锚定同一次运行和尝试的[来源校验](https://github.com/world-sim-dev/sandai-website/actions/runs/51588146579/job/159446576566)、[部署](https://github.com/world-sim-dev/sandai-website/actions/runs/51588146579/job/159447985591)与[冒烟](https://github.com/world-sim-dev/sandai-website/actions/runs/51588146579/job/159448456901)，核对官方清单包的文件大小和摘要。按当版[构建入口](https://github.com/world-sim-dev/sandai-website/blob/8c3e1eb7c222a823aaca7d09cfffa10a88ca4db4/scripts/build.mjs#L103-L114)和[公开标记生成规则](https://github.com/world-sim-dev/sandai-website/blob/8c3e1eb7c222a823aaca7d09cfffa10a88ca4db4/scripts/deploy/release-identity.mjs#L25-L39)以产品、地区、环境、源码修订、构建版本重算，匹配同一站点的公开值。用清单的 revision 做版本比较，按此次读取时间标记观察结果。

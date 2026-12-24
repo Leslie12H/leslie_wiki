@@ -4435,3 +4435,4 @@
 - 2026-12-24 更新 [服务级部署证据](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，区分环境地址、采集地区与正式用例节点。
 - 2026-12-24 更新 [服务级部署证据](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充同版重启时按区比较资源版本并核实生效范围的方法。
 - 2026-12-24 更新 [服务级部署证据](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充单次比较、文件正文和共享额度的核算方法与上海管理端基线示例。
+- 2026-12-24 更新 [服务级部署证据](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充手选站点部署的三种标识和从清单复算公开编号的方法。
