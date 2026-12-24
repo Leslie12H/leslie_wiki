@@ -4423,3 +4423,4 @@
 - 2026-12-24 补充[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md)中的规则生效时间、候选校验和无评估排查顺序。
 - 2026-12-24 补充[部署依据](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)的同标签相邻修订、历史代码区间和服务迁移核对方法。
 - 2026-12-24 补充[交付对象核对](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)的站点同址回执、公开页面抽核与商店版本归属。
+- 2026-12-24 更新 [飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md)，补充企业插件按空间授权和第二项目接入验证。
