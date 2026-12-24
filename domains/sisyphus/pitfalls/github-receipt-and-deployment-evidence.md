@@ -121,3 +121,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 1. 按服务、地区、工作负载和容器保留紧邻的两次修订。先核镜像引用、运行摘要、模板差异和挂载配置。只有标签相同时，记录“同标签，制品及配置待核”。不要据此判断代码已变或配置没变。
 2. 需要追溯上一笔代码变化时，另列最近一次能定位到不同提交的区间，标明实际修订号和依据。可对照[音乐分析的历史差异](https://github.com/world-sim-dev/music_analyzer/compare/dc113df28608aab9bb0ca14cd6cff4b1409ceba9...efbab8374ccc219ff8ea4dbfd965bc57f04f17c3)。上线前仍用同区在服版本与本次候选比较。
 3. 多服务仓先清点全仓变化，再列本服务目录、共享依赖和发布配置。对照[用户事件中心的差异](https://github.com/world-sim-dev/vidmuse-services/compare/7b34625b3f0e7b9c0d7cf340c5d25165f4d2cf7b...1b86e2e71657281da83fd3c7bd89e3e681e8822b)，迁移脚本要逐项核实目标库的应用记录、既有数据兼容性和回退条件。实例就绪无法说明脚本已执行。
+
+## 2026-12-24 站点与移动客户端从公开渠道核对版本
+
+- 帮助中心的部署记录可能写着 staging，同时指向官网正式帮助页。先从[官网](https://vidmuse.ai/)的 FAQ 找到[帮助中心](https://vidmuse.ai/docs)，再用同一目标地址筛选[前次](https://api.github.com/repos/world-sim-dev/vidmuse-help-center/deployments/7709321213/statuses)和[本次](https://api.github.com/repos/world-sim-dev/vidmuse-help-center/deployments/8719489552/statuses)成功回执。对照[两次提交](https://github.com/world-sim-dev/vidmuse-help-center/compare/a9bfe7f7249306cb1e41c285b56922c6979088a1...8ac5798f1851dcdbbaf793f72a9cdc59f18eecee)，找出旧页没有的内容，再到[对应公开页面](https://vidmuse.ai/docs/credits/credits-consumption-failures)核对。按页面和语言记录抽样范围，完整站点版本仍要发布编号支持。
+- 移动端从[产品下载入口](https://github.com/world-sim-dev/vidmuse.ai/blob/9454adf0553af3969bcd48fed252afad73122bd0/apps/vidmuse/src/component/MusiAppDownload/MusiAppDownloadBanner.tsx)找商店编号。用[美国区 App Store](https://apps.apple.com/us/app/musi-by-vidmuse/id6836218388)的历史和[同区查询](https://itunes.apple.com/lookup?id=6836218388&country=us)对照版本、应用标识和发行方。仓库配置可提前变更，内测和正式包可共用标识，须按[构建与分发说明](https://github.com/world-sim-dev/vidmuse.ai/blob/9454adf0553af3969bcd48fed252afad73122bd0/apps/musi-mobile/README.md)另核归档、构建号和实际后端。单一区域查询无结果时，保留该次结果，不外推其他地区。
+- 同仓组件只覆盖开发环境时，查[工作流的触发分支和目标](https://github.com/world-sim-dev/vidmuse.ai/blob/9454adf0553af3969bcd48fed252afad73122bd0/.github/workflows/ui-docs-dev.yml)，再核该组件是否有正式交付要求。主站的发布不能证明同仓文档也已上线。
