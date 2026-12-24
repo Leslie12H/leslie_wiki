@@ -9,7 +9,7 @@
 - 2026-12-23：[VidMuse 与模型开放平台的上线审查场景基线](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md) — 15 项场景的服务边界、选例入口和覆盖缺口。
 - 2026-12-22：[变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md) — 核对共享桶路径、旧档读取与逐场景命中，分开判定对账和建计划。
 - 2026-12-21：[Athena 通知重试耗尽后同 ID 回调受阻](domains/sandai-platform/pitfalls/notification-order-retry.md) — 顺序键残留、隔离复现与回调吞吐口径。补充过期后同 ID 再投递验证。
-- 2026-12-24：[上传失败的 trace 和原始错误](domains/sandai-platform/pitfalls/content-review-unavailable.md#上传失败的-trace-和原始错误) — 区分图片写入阶段与审核异常，追踪软删记录。
+- 2026-12-24：[上传失败的 trace 和原始错误](domains/sandai-platform/pitfalls/content-review-unavailable.md#上传失败的-trace-和原始错误) — 区分图片写入阶段与审核异常，追踪软删记录并核对数美 9101 权限错误。
 - 2026-12-24：[灰度上传与生成审核交叉验证](domains/sandai-platform/pitfalls/content-review-unavailable.md#灰度上传与生成审核交叉验证) — 同账号切换与预上传对照，回收失败素材。
 - 2026-12-21：[输入文本审核限流](domains/sandai-platform/pitfalls/content-review-unavailable.md#输入文本审核限流) — 核对 MAGI-2 内部错误与上游文本审核限流，区分任务和审核项。
 

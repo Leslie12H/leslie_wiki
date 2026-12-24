@@ -69,3 +69,5 @@ Zeus 对外提示和失败码沿 [AthenaModerationProjection](https://github.com
 **Why** 2026-12-24 核对 Zeus 4fe45805 时，图片预审异常会先保存素材再抛 ModerationException，摘要阶段可显示 ASSET_INSERT。视频首帧异常则在入库前抛出。只查摘要阶段或客户端请求号会误判为写库失败或遗漏日志。
 
 **How to apply** 在所属环境限定时间和 Pod，先用 ShuMeiImageModerateExt 的调用起点找 trace，再按 trace 联查默认日志和摘要中的 bizExtraInfo，交叉核对请求号、素材、类型与错误。按 ModerationRetry.uploadPreview 的退避估算首轮时间，不能把两次方法进入计作两次上游签收。已授权时对自有图片按组织与素材 ID 点查 asset.moderation_detail 的 reason、errorCode 和 requestId 是否存在，包含软删行。只保留异常类别与供应商数字码。参考 [上传流程](https://github.com/world-sim-dev/zeus/blob/4fe45805d27e7f955423d7cd12291134dc893fe8/modules/openapi/src/main/java/co/sandai/zeus/openapi/v1/asset/MagiAssetUpload.java#L60-L78)。
+
+**数美 9101 查证。** 2026-12-24 在国内 Staging 通过 DMS 回读失败图片，确认统一的 503 可以来自数美权限拒绝。按上述方法只取自有素材错误码，再对照[数美图片 V4 文档](https://help.ishumei.com/docs/tj/image/versionV4/asyncSingleCallback/developDoc/)区分 9101（无权限操作）、1901（限流）与 1911（下载失败）。核对调用方身份对应的图片产品、应用、事件及检测项授权，不凭代码默认值认定具体缺项。视频首帧未入库时，不能将图片错误码直接写成视频实测。
