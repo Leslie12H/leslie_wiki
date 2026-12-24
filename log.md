@@ -4444,3 +4444,4 @@
 - 2026-12-25 更新 [参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md)，记录供应商 400 经网关变为 503 的核对方法。
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充 OCI 清单与配置的对应关系、按摘要复用镜像和跨页用例的线上回读。
 - 2026-12-25 更新 [VidMuse 访问日志核验入口](domains/vidmuse/refs/access-log-entrypoints.md)，补充管理域名来源条件、转发规则分段显示和普通字段查不到采集标签的判断方法。
+- 2026-12-25 更新 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，补充按项目和地区匹配变更、区分候选与覆盖以及 XMind 叶子计数。

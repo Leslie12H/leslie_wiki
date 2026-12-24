@@ -2,7 +2,7 @@
 name: sisyphus-project-isolation-and-historical-evidence
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [sisyphus, mysql, project-isolation, evidence, test-plans]
 links: [sisyphus]
 ---
@@ -105,3 +105,11 @@ links: [sisyphus]
 1. 先看 [manual-case-modules 的响应头](https://github.com/world-sim-dev/sisyphus/blob/4d66f5d0d1e06dfaa089aed452c88410d4e88105/backend/internal/modules/assets/http_compat.go#L288-L308)。项目总数取 `X-Total-Case-Count`，该列表各目录的 `case_count` 是直属数量，浏览子树时才逐层累加。搜索结果仅标当前加载的匹配数。其他树接口可能已聚合，不能套用这里的加总方式。
 2. 按[场景引用的原顺序](https://github.com/world-sim-dev/sisyphus/blob/4d66f5d0d1e06dfaa089aed452c88410d4e88105/frontend/src/domains/manual-cases/ui/workspace/useScenarioOutline.ts)找出缺失编号，按项目分批补读。补读项只供浏览和定位，不写入分页游标或导出选集。把未找到、读取失败、筛选隐藏和真实空场景分开核对。
 3. 用第二页场景、同一用例被多个场景引用、跨项目同号、深层子目录、超过一页的未分组用例做回归。发起整组执行时，若当前页没有加载到全部用例，按目录补齐编号，数量不符就让用户刷新。回到脑图确认路径与来源。待签数取[当前项目的场景页](https://github.com/world-sim-dev/sisyphus/blob/4d66f5d0d1e06dfaa089aed452c88410d4e88105/backend/internal/modules/assets/scenario_page.go#L82-L120)，展开详情才查证据。
+
+## 2026-12-25 从服务变更定位用例时，区分匹配与实际覆盖
+
+**Why**　同一个路径可能落在多个场景。上海专属场景也可能与美西共用一份代码。计费目录能匹配到积分用例，但不能推断它验证过发票渠道切换。把路径数或关联条数当作测试覆盖率，会把这些缺口掩盖掉。
+
+**How**　以每个项目、服务和地区的前态及候选提交为一组，记录文件树两端的增删改。按 [directScope](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/modules/assets/scenario_context.go#L86-L118) 使用完整路径或带斜杠的目录边界匹配，再核仓库和环境。项目内按场景 ID 查关联用例，在同一服务的同组比较内对命中路径去重。单列环境不符、只有相邻业务用例和完全未关联的场景。离线路径比较没有执行运行时授权、配置键与依赖判断，正式审查以当次报告为准。
+
+补用例时先按项目拆文件。[XMind 解析器](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/modules/assets/xmind.go#L36-L157) 只读取第一张工作表，未标记的叶子默认是 P1，标优先级的父节点也会成为用例。把前置、操作串成一条路径，末端写明用例标题和预期，优先级只标在末端。若把操作与预期画成两个叶子，预览会多出一条用例。在目标项目核对预览的目录、用例数、优先级和同名冲突。导入后还需单独核对场景关联与执行结果。
