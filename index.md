@@ -5,7 +5,7 @@
 - 2026-12-22：[手工用例移入回收站前核对未封版计划](domains/sisyphus/pitfalls/manual-plan-live-projection.md) — 实时投影、空快照及批次恢复后的版本核验。
 - 2026-12-22：[上线单只读同步的 403 排查](domains/sisyphus/pitfalls/feishu-release-read-errors.md) — 区分平台鉴权、项目配置与飞书读取失败。
 - 2026-12-23：[Actions 发布参数和项目环境如何对齐](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md) — 区分复用参数、绑定环境和地区，再核服务地址、场景路径和运行绑定。附两套仓号的填法与分区预检字段。
-- 2026-12-23：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 按交付对象区分事件、部署和生效，核对同仓组件、相邻修订、迁移、统一后台、双区站点、公开文档、移动端渠道和硬件制品。
+- 2026-12-24：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 按交付对象区分事件、部署和生效，核对同仓组件、相邻修订、迁移、统一后台、双区站点、公开文档、移动端渠道和硬件制品。 补充配置切换与状态复核的区别，以及审计用例跨日失效。
 - 2026-12-23：[VidMuse 与模型开放平台的上线审查场景基线](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md) — 15 项场景的服务边界、选例入口和覆盖缺口。
 - 2026-12-22：[变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md) — 核对共享桶路径、旧档读取与逐场景命中，分开判定对账和建计划。
 - 2026-12-21：[Athena 通知重试耗尽后同 ID 回调受阻](domains/sandai-platform/pitfalls/notification-order-retry.md) — 顺序键残留、隔离复现与回调吞吐口径。补充过期后同 ID 再投递验证。
@@ -868,7 +868,7 @@
 - 2026-12-17：[Sisyphus 场景归档约束与三路运行时观测核验](domains/sisyphus/pitfalls/scenario-archive-and-runtime-observation-verification.md) — 核对零项归档空数组与物理约束、状态列覆盖旧 JSON，以及 `GRANTS`/`HEADS`/`OBSERVATIONS` 三路重启、撤权旧样本重放与跨批次 `batch_mismatch` 边界。
 - 2026-12-23：[Sisyphus 旧表清理、历史迁移账本与 JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md) — 核对同名表、存量账本与实际约束，区分 JSON 模型预算、UTF-8 文本和二进制存储的字节上限。 补充迁移账号对历史触发器的可见性、严格预检的对象写入和跨版本切换限制。
 - 2026-12-17：[Sisyphus 列表等待分层核对与日志归档完整性](domains/sisyphus/pitfalls/queued-runs-utc-lifecycle-and-log-integrity.md) — 分开核对 UI 分页筛选、UTC 写入窗口、Pod 启动/退出/Job 终态及回调，单列准备期失败，区分日志流关闭与完整原件可下载，防范缺错误栈归因与日志残片误报完成。
-- 2026-12-24：[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md) — 企业插件按空间安装与授权，通用字段映射和候选校验，含单号试读、复制单排除、分区基线及重跑回执。
+- 2026-12-24：[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md) — 企业插件按空间接入，分别配置页面查单和后台评估，核实候选、分区基线和重跑回执。
 - 2026-12-22：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡、分页树挂载延迟和按压过程中控件替换引起的漏选。补充扫描日志首包与界面同步的隔离复现。
 - 2026-12-23：[本机与 CI 的前端 gzip 预算差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md) — 固定同一产物切换 Node 复现 CI，按实际组件检查 V5 中文包与日期依赖，保持原门限。
 - 2026-12-17：[手工记录与地区结单的事务边界](domains/sisyphus/pitfalls/verdict-and-close-transaction-evidence.md) — 双账号提交、历史快照、缺正文和跨日时区的对照方法。

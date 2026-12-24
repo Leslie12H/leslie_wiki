@@ -70,3 +70,15 @@ links: [feishu-release-read-errors, sisyphus-change-validation-architecture-revi
 按[上线单评估配置](https://github.com/world-sim-dev/sisyphus/blob/bc0d7f05257162136d55c797803dc4643a8b1195/docs/operations/order-reviews.md)为各项目分别核定只读用户和受管引用。用空间标识、简称、工作项类型、路由和复合字段键匹配业务，自定义列名映射仓库、服务、地区、候选和批次。服务图、同区基线和范围权限各自核对。保存触发规则后再新建或复制，保留复制设置和历史单。项目 1 的单号试读开关不承担新业务接入。
 
 在第二个合成项目更换空间、类型、全部六个字段和地区后，新单与复制单分别入档。错误空间返回在候选解析前被拒绝。该验证使用真实数据库和本地外部接口替身。线上可用性分别以企业商店检索、各空间安装状态、按项目的检查心跳和真实报告回读为准。
+
+## 2026-12-24 · 分别判断页面查单、自动评估和真实验收
+
+**为什么要分开。** 业务团队可能只需要在页面上核对一张单。给同一项目开通条件查询并不会自动授权后台评估。一个企业插件可以服务多个空间，各空间仍应使用各自的只读身份和字段映射，防止同号单据串项目。
+
+**如何选择入口。** 按[项目接入说明](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/docs/operations/order-reviews.md)配置。只查单时给项目声明空的 `api_grants` 列表，无需给 API 注入 GitHub 差异令牌。要做冻结行的版本差异分析再给 API 指定该项目授权。自动评估单独用 `grants`，核实工作进程、评估身份和生效规则。两种入口分开挂载受管引用。保留复制方式，启用新规则后再新建或复制一单。
+
+**如何看页面状态。** [上线单来源](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/frontend/src/pages/releases/ReleaseSources.tsx)显示配置只代表 API 本地状态，按单号取得实际结果后才能判断可见性。来源已配置但读取暂停时保留旧手工清单查看，不能改走手工冻结。自动评估看本版规则的[最近检查](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/backend/internal/workflows/review_settings.go)，再核对单号、目标、地区、候选提交与落盘报告。没有心跳不能解释为没有新单。
+
+**上线前先确认变更范围。** 使用[仅换镜像并保留运行账号](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/scripts/release/render_arguments.sh#L22-L30)时不能附带上线单来源配置。常规路径又可能触发[账号配置](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/scripts/release/deploy.sh#L109-L131)。需要保留账号的环境应先按受审范围交付应用，再另行核对配置变更能否只影响指定组件和项目。没有独立的配置交付条件时保持停用。
+
+**为什么列表里有记录，详情却读不出来。** 列表摘要与[归档正文](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/backend/internal/modules/changes/reports.go)来自不同的读取步骤。恢复旧隔离样例时，[本机启动脚本](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/scripts/local/app.py#L92-L103)会在配置缺失时生成新的本机配置。2026-12-24 的本机副本中，两份对象均与原件逐字节一致，重新引用同一份演练的受管配置后，旧详情恢复。恢复时同时核对同一批数据库、对象与受限配置的归属。缺少原配置时停止恢复，不把配置值放进演示包，也不关闭校验。线上同类报错仍要查各自的应用日志和对象读写回执。
