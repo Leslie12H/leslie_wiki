@@ -98,3 +98,9 @@ links: [feishu-release-read-errors, sisyphus-change-validation-architecture-revi
 **为什么不按任务计数。** 常驻 Worker 有独立的部署和版本，可以作为服务。按次创建的 Runner Job、Pod 和重试会随任务量变化。把它们逐项算入服务数会误报覆盖缺口，也会把单次任务异常当成服务故障。
 
 **如何处理模板。** 将[版本配置](https://github.com/world-sim-dev/aion/blob/f50ef07d551625a95145b2de5912365f5266e194/.github/workflows/runner-deploy.yml#L100-L111)、[任务代理](https://github.com/world-sim-dev/aion/blob/f50ef07d551625a95145b2de5912365f5266e194/runtime-sidecar/deploy/prod-sh/README.md#L3-L5)和预热池的发布记录关联回使用它们的服务。镜像或模板真正变更时检查兼容性与回退。单个实例只在具体排障时追溯。缺少单次任务记录不独立阻断上线。若有共同故障迹象，按受影响的服务和业务范围核实。
+
+## 2026-12-24 · 开放平台复用企业插件时如何选择工作项
+
+**为什么先看字段。** [Magi War Room 工作项管理](https://project.feishu.cn/magi-war-room/setting/workObjectSetting)将「平台功能上线」「模型版本发布」「制品版本」分开。[平台功能上线](https://project.feishu.cn/magi-war-room/story/homepage)的系统标识是 `story`。核对时这里的模型版本、更新说明和流程版本都无法表达一个服务在哪个地区部署哪次提交。仅凭标题或节点名称识别服务会把模型、应用及共享镜像的多个角色混在一起。
+
+**如何接线。** 选定承载服务发布意图的工作项类型，按该空间的复合字段、列键和地区选项值映射仓库、服务、候选、地区和批次。没有结构化字段时先准备映射，保留既有复制策略及历史单。核对[企业插件](https://project.feishu.cn/openapp/MII_6B2CB569E8038BFB)后分别打开 [VidMuse 的插件管理](https://project.feishu.cn/vidmuse/setting/integrationManagement)和 [Magi War Room 的插件管理](https://project.feishu.cn/magi-war-room/setting/integrationManagement)。商店可见、空间安装、获准字段可读和后台规则运行要分别判断。是否接通看当前项目对新单的读取结果，在 [Sisyphus 上线单](https://sisyphus.sandaii.cn/#/projects/3/changes/deliveries)和变更中心核对，不能用另一个项目的成功记录代替。
