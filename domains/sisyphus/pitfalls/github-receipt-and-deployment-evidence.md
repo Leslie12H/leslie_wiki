@@ -2,7 +2,7 @@
 name: github-receipt-and-deployment-evidence
 type: pitfall
 created: 2026-12-22
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [sisyphus, github, webhook, acceptance]
 links: [sisyphus, change-center-archive-and-direct-trace, release-review-high-risk-scenarios-baseline]
 ---
@@ -195,3 +195,11 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **Why**　[国际控制台一次手选部署](https://github.com/world-sim-dev/sandai-website/actions/runs/51588146579)的运行标题、工作流脚本提交和发布清单中的应用修订指向三个不同编号。只比对工作流的 head_sha 会把未发布的改动算入验收范围。发布清单的 releaseId 和站点返回的 releaseId 虽同名，取值规则也不同。
 
 **How to apply**　先锚定同一次运行和尝试的[来源校验](https://github.com/world-sim-dev/sandai-website/actions/runs/51588146579/job/159446576566)、[部署](https://github.com/world-sim-dev/sandai-website/actions/runs/51588146579/job/159447985591)与[冒烟](https://github.com/world-sim-dev/sandai-website/actions/runs/51588146579/job/159448456901)，核对官方清单包的文件大小和摘要。按当版[构建入口](https://github.com/world-sim-dev/sandai-website/blob/8c3e1eb7c222a823aaca7d09cfffa10a88ca4db4/scripts/build.mjs#L103-L114)和[公开标记生成规则](https://github.com/world-sim-dev/sandai-website/blob/8c3e1eb7c222a823aaca7d09cfffa10a88ca4db4/scripts/deploy/release-identity.mjs#L25-L39)以产品、地区、环境、源码修订、构建版本重算，匹配同一站点的公开值。用清单的 revision 做版本比较，按此次读取时间标记观察结果。
+
+## 2026-12-25 · 复用已构建镜像时，如何核对运行身份
+
+**Why**　[新加坡首轮发布](https://github.com/world-sim-dev/sisyphus/actions/runs/51627178989)生成了两份镜像，随后因本机镜像标识核对失败而停止，集群更新未执行。OCI 索引、指定平台的镜像清单和配置对象分别有自己的摘要。仅拿引擎返回的 ID 与配置摘要做字符串比较，无法覆盖引擎按平台清单标识镜像的情况。首轮日志没有记录实际 ID，不能据此判定那一次具体返回了哪一种。
+
+**How**　从构建回执固定镜像摘要，核对授权的应用提交和镜像清单。按平台选出唯一清单，取得该清单指向的配置摘要。导入后只接受与这份清单或其配置匹配的 ID，再按同一 ID 读回原始配置字节并复算摘要。用校验过的 ID 启动检查，遇到未知标识即停止。实现和边界见[本版修正](https://github.com/world-sim-dev/sisyphus/pull/206)和[复用原镜像的发布记录](https://github.com/world-sim-dev/sisyphus/actions/runs/51634500521)。
+
+应用发布后按服务核对期望副本、更新与就绪数、主容器及启动检查容器的版本，再从实际入口核对静态资源与登录后的业务数据。功能用例可抽取一个引用跨页用例的场景，将接口返回的引用和页面可见项逐个对照。另查各项目的来源与采集开关，单独记录业务接入状态。发布应用不会自动配好飞书身份或接通版本采集。

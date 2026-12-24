@@ -4442,3 +4442,4 @@
 - 2026-12-24 更新 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，补充目录总数、场景跨页引用和执行范围核对办法。
 - 2026-12-24 更新 [参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md)，记录增强重试与网关供应商选择的关联方法。
 - 2026-12-25 更新 [参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md)，记录供应商 400 经网关变为 503 的核对方法。
+- 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充 OCI 清单与配置的对应关系、按摘要复用镜像和跨页用例的线上回读。
