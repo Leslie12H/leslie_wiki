@@ -229,3 +229,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 同一服务的容器可能独立发布。上海数据看板的[部署定义](https://github.com/world-sim-dev/vidmuse-data-dashboard/blob/9cbb2a3f369dfd2e10a0290d9a4df22e4ef06e59/deploy/k8s/base/deployment.yml#L27-L79)包含主应用及 Hive 网关。[上海第 838 次作业](https://github.com/world-sim-dev/vidmuse-data-dashboard/actions/runs/51592645034/job/159465449803)第 667 行同时回读两个标签。只取工作流提交会把网关误报成更新。
 
 先按控制器归属找出当前副本，再按容器名配对同一时刻的 `image_spec` 和 `image_id`。逐一比对发布回执，记录两个容器各自的声明、运行摘要与改动范围。旧副本集没有当前 Pod 时不算在服。若声明只有提交标签，运行时单独给出摘要，保留两项原始证据，不能把它们拼成带摘要的部署声明。检查[采集器对镜像声明的要求](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/integrations/versionprobe/projection.go#L202-L214)，另核构建产物与摘要的对应关系。
+
+## 2026-12-25 · 镜像摘要开头的 40 位不能充当 Git 提交
+
+旧版服务清单曾把纯摘要声明中的前 40 个十六进制字符当作应用提交，导致同区构建查不到，连带漏掉管理端和后端的接口版本差异。不要使用会截断长十六进制串的宽松匹配。先按镜像引用格式分出仓库、标签和摘要。纯摘要声明的版本标签留空。只有显式标签中的完整提交才是源码线索，镜像摘要须保留算法名和完整值。
+
+按同仓、同一制品的完整推送摘要回查构建。对照美西 VidMuse Zeus [构建第 3751 至 3752 行](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50297077643/job/155142426257)和[生产部署第 435、446、449、494 行](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50298622958/job/155147152918)，再核工作负载归属与每个副本。对照[管理端传参](https://github.com/world-sim-dev/vidmuse-admin/blob/77e4be4305eef4ab50a52c95501bb965c9149059/apps/admin/service/zeus_service.py#L660-L678)和[发放服务实际计算](https://github.com/world-sim-dev/vidmuse-zeus/blob/96b672e4dc774068c2a56277f41a09024624ca7c/modules/domain/src/main/java/co/sandai/zeus/domain/credit/UserCreditService.java#L1108-L1122)。如果两者支持的字段不同，应在隔离测试中将自选日期与默认期限拉开，核对账本和用户明细。操作回执、界面预览与实际入账要分别取证。
