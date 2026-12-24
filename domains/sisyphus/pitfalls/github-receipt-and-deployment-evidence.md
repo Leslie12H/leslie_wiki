@@ -113,3 +113,11 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 - [官网和控制台](https://github.com/world-sim-dev/sandai-website/blob/caefe0ec10fbd51901b2d33ac0202421e6e1638c/docs/deployment-and-configuration.md#L34-L37) 分别有国内、国际两个入口。按[仓库冒烟检查](https://github.com/world-sim-dev/sandai-website/blob/caefe0ec10fbd51901b2d33ac0202421e6e1638c/scripts/deploy/smoke.mjs) 读取各站的公开版本号并对照该区域产物。同一提交可以有不同编号，触发工作流的提交也可能不同于实发版本。
 - [Athena 按硬件汇总镜像](https://github.com/world-sim-dev/athena/blob/7d268641df7ea2df0fc1bb9f357f5a537714701f/.github/workflows/nightly_image.yml#L171-L223)。CUDA、S5000、HCU、MetaX 逐个核对本次尝试和清单摘要。失败或跳过要保留原成功制品，运行池使用情况另列。
 - 飞书项目复合字段要等待详情加载完成，再按工作项编号、字段键和行值核对。页面初始空态不能确定原始行数。固定提交和跟踪分支语义不同，绑定方式需要明确。
+
+## 2026-12-24 相邻修订的镜像标签相同时，怎样确认上一次代码变化
+
+工作负载的修订号会随 Pod 模板变化。同一标签可以出现在相邻修订里，配置变化、重启和代码变化要分开记录。把更早的提交直接填作上一版，会把旧改动算到本次。
+
+1. 按服务、地区、工作负载和容器保留紧邻的两次修订。先核镜像引用、运行摘要、模板差异和挂载配置。只有标签相同时，记录“同标签，制品及配置待核”。不要据此判断代码已变或配置没变。
+2. 需要追溯上一笔代码变化时，另列最近一次能定位到不同提交的区间，标明实际修订号和依据。可对照[音乐分析的历史差异](https://github.com/world-sim-dev/music_analyzer/compare/dc113df28608aab9bb0ca14cd6cff4b1409ceba9...efbab8374ccc219ff8ea4dbfd965bc57f04f17c3)。上线前仍用同区在服版本与本次候选比较。
+3. 多服务仓先清点全仓变化，再列本服务目录、共享依赖和发布配置。对照[用户事件中心的差异](https://github.com/world-sim-dev/vidmuse-services/compare/7b34625b3f0e7b9c0d7cf340c5d25165f4d2cf7b...1b86e2e71657281da83fd3c7bd89e3e681e8822b)，迁移脚本要逐项核实目标库的应用记录、既有数据兼容性和回退条件。实例就绪无法说明脚本已执行。
