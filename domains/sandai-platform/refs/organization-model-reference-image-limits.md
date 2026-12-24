@@ -62,3 +62,9 @@ links: [sandai-api-platform-v2-input-validation-entrypoints, sandai-playground-a
 **Why**　组织目录放行单类素材后，参考 PE 还会依次检查每种素材和总数。Zeus 受理后可能在提交阶段失败，此时缺少 Job ID，不能按 GPU 失败归因。
 
 **How to apply**　按任务详情逐个比对素材 ID 和引用角色。用 Zeus 的 task_finished SUBMISSION 派发 trace 对齐上海 inference-prod 的 HTTP 建单记录，核对命中镜像的[校验顺序](https://github.com/world-sim-dev/athena-admin/blob/a6c46d14/ApiService/validators/reference.py#L118-L125)和 ACK 的 inference-api-service-config-v2 中 REFERENCE_*_COUNT_LIMIT。缺少 422 正文时将超限推断与响应状态分开记录。2026-12-24 上海组合验收见本机 ~/Documents/ChatGPT/sh-magi25-1224/extreme50/evidence.md。
+
+## 参考视频占用增强服务的图片额度
+
+**Why**　通过参考 PE 建单校验后，上游增强服务还会限制每条消息的图片数。[Gaga4ReferenceEnhanceProvider](https://github.com/world-sim-dev/athena-admin/blob/a6c46d14/ApiService/prompt_enhancement/enhance_v2/providers/gaga4_reference_enhance.py#L150-L197) 将普通参考图和视频抽帧网格都组装为 image_url。参考图已用满时，一段视频也可能触发上游图片数超限。
+
+**How to apply**　沿 task_submitted 的 Job ID 核对 pp_moderation、pp_reference_media_validation 和 pp_prompt_enhancement。将增强步骤的错误正文与部署镜像代码对照，区分 503 中的数量错误与临时服务故障。未取得上游请求体时不要将估算网格数当实测。2026-12-24 同参数复验见本机 ~/Documents/ChatGPT/sh-magi25-1224/extreme50/repeat2259/evidence.md。
