@@ -235,3 +235,11 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 旧版服务清单曾把纯摘要声明中的前 40 个十六进制字符当作应用提交，导致同区构建查不到，连带漏掉管理端和后端的接口版本差异。不要使用会截断长十六进制串的宽松匹配。先按镜像引用格式分出仓库、标签和摘要。纯摘要声明的版本标签留空。只有显式标签中的完整提交才是源码线索，镜像摘要须保留算法名和完整值。
 
 按同仓、同一制品的完整推送摘要回查构建。对照美西 VidMuse Zeus [构建第 3751 至 3752 行](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50297077643/job/155142426257)和[生产部署第 435、446、449、494 行](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50298622958/job/155147152918)，再核工作负载归属与每个副本。对照[管理端传参](https://github.com/world-sim-dev/vidmuse-admin/blob/77e4be4305eef4ab50a52c95501bb965c9149059/apps/admin/service/zeus_service.py#L660-L678)和[发放服务实际计算](https://github.com/world-sim-dev/vidmuse-zeus/blob/96b672e4dc774068c2a56277f41a09024624ca7c/modules/domain/src/main/java/co/sandai/zeus/domain/credit/UserCreditService.java#L1108-L1122)。如果两者支持的字段不同，应在隔离测试中将自选日期与默认期限拉开，核对账本和用户明细。操作回执、界面预览与实际入账要分别取证。
+
+## 2026-12-25 · 运行镜像存在，为什么同名构建却失败
+
+上海 VidFlow 的[构建 #169](https://github.com/world-sim-dev/aion/actions/runs/48523238154/job/149071167147)在打包前停止。[上海部署 #202](https://github.com/world-sim-dev/aion/actions/runs/46026782958/job/140600345144)使用另一个版本。运行副本对应的镜像却能在仓库找到。同名标签可以由别的流程写入。只靠标签、时间或最近一次成功作业，无法确定是谁构建和发布的。
+
+1. 以部署目标和组件定位运行摘要。在[容器镜像服务](https://cr.console.aliyun.com/)按镜像仓库所属地区、命名空间、仓库名和完整标签查版本。仓库所在地与服务部署地区分开记录。
+2. 比对版本记录的顶层摘要。若版本含多份清单，另存对应平台的子清单摘要，并标明运行时报告的是哪一层。平台不明时保留缺口。
+3. 一并记录标签是否可覆盖、最后更新时间与取证时刻。可覆盖标签仅证明该次查询时的映射。不可变标签也不能单独证明构建来源。另找能将检出提交、推送摘要、目标环境和实际部署连接起来的作业记录，缺少其中一段就只标已查明的部分。
