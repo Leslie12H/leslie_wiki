@@ -223,3 +223,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 从目标服务在服摘要往回查。先找同地区、同服务的部署记录，再找构建中制品名、标签和完整摘要同时相符的那次成功推送。部署脚本所在提交可能与应用提交不同。上海 [Zeus 部署任务](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51535973586/job/159273230341) 的第 429 行可以和[构建任务](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51526060309/job/159242742973)第 106、3235 行对照。美西 [OpenAPI 的构建作业](https://github.com/world-sim-dev/zeus/actions/runs/51577756301/job/159411920601)第 847 与 1253 行分别是两份制品，同一提交无法区分。在部署记录里按目标工作负载拆分共用镜像的多个服务。
 
 接入前分别核对入口工作流、被调用的模板和实际作业名。用同次尝试的仓库、检出分支、检出 SHA 及完整标签的推送完成行核对来源，参见[检出校验](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/integrations/github/version_checkout.go#L55-L97)。[上海 Admin 的应用构建](https://github.com/world-sim-dev/vidmuse-admin/actions/runs/50964493669/job/157334688546)使用 `admin-build.yml`。即使上述日志都满足，[当时的独立采集器](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/workflows/versioncollector/worker/actions.go#L14-L56)也限定 `base-build.yml`，写入端限定[本地隔离环境](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/workflows/versioncollector/worker/center.go#L175-L190)。真实接入还要由登记目标绑定的服务身份核实镜像清单并回读入账结果。
+
+## 2026-12-25 · 多容器服务怎样核对纯标签声明
+
+同一服务的容器可能独立发布。上海数据看板的[部署定义](https://github.com/world-sim-dev/vidmuse-data-dashboard/blob/9cbb2a3f369dfd2e10a0290d9a4df22e4ef06e59/deploy/k8s/base/deployment.yml#L27-L79)包含主应用及 Hive 网关。[上海第 838 次作业](https://github.com/world-sim-dev/vidmuse-data-dashboard/actions/runs/51592645034/job/159465449803)第 667 行同时回读两个标签。只取工作流提交会把网关误报成更新。
+
+先按控制器归属找出当前副本，再按容器名配对同一时刻的 `image_spec` 和 `image_id`。逐一比对发布回执，记录两个容器各自的声明、运行摘要与改动范围。旧副本集没有当前 Pod 时不算在服。若声明只有提交标签，运行时单独给出摘要，保留两项原始证据，不能把它们拼成带摘要的部署声明。检查[采集器对镜像声明的要求](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/integrations/versionprobe/projection.go#L202-L214)，另核构建产物与摘要的对应关系。
