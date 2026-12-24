@@ -4437,3 +4437,4 @@
 - 2026-12-24 更新 [服务级部署证据](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充单次比较、文件正文和共享额度的核算方法与上海管理端基线示例。
 - 2026-12-24 更新 [服务级部署证据](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充手选站点部署的三种标识和从清单复算公开编号的方法。
 - 2026-12-24 更新 [飞书上线单与分区验收](domains/sisyphus/refs/feishu-project-release-verification.md)，记录同一企业插件在不同工作项类型下的新建页、字段映射和只读身份核对方法。
+- 2026-12-24 更新 [参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md)，补充组合输入建单 422 的派发追踪与参考 PE 限额核对。
