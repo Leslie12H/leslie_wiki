@@ -2,7 +2,7 @@
 name: sisyphus-feishu-project-release-verification
 type: reference
 created: 2026-12-17
-updated: 2026-12-23
+updated: 2026-12-24
 tags: [sisyphus, feishu-project, delivery, evidence]
 links: [feishu-release-read-errors, sisyphus-change-validation-architecture-review, sisyphus-shared-suite-scope-and-evidence-freshness, sisyphus-scenario-archive-and-runtime-observation-verification]
 ---
@@ -42,3 +42,11 @@ links: [feishu-release-read-errors, sisyphus-change-validation-architecture-revi
 3. **定位失败层。** 沿[只读同步排查](../pitfalls/feishu-release-read-errors.md)逐副本核来源配置。若请求在本地因项目来源未配置返回 503，飞书权限仍未知。只有飞书实际返回拒读证据才归为上游拒绝，另列单据未找到和字段不匹配。用隔离反例确认越界请求未发出，首验前后回读上线单、冻结记录、执行和通知，确认无新增或回写。
 4. **按区追溯。** 统一时区比较建单、触发和部署完成时间。部署早于建单只能作历史比对，即使建单在先，也要查单号及修订与作业的触发关联。按服务逐区追构建、复制、部署作业的实际标签与摘要。“国内”不能指定城市，单区成功不能放行双区。
 5. **另行获准重跑时**，锁定项目、地区、批次、检查项及原 Run/Attempt，核对执行类型和计划，区分整套重跑与仅重跑失败项。失败列表筛选不限定按钮提交范围。核请求对象和响应，拒绝时检查可见错误与有无新增执行。受理后按回执定位新运行或尝试，独立回读新终态和原失败记录。“执行中”提示不能证明受理，非套件请求被拒也不能推断有效套件重跑失败。
+
+## 2026-12-24 怎样判断上线单真的填了版本
+
+[VidMuse 上线单](https://project.feishu.cn/vidmuse/vm_release/homepage)的服务部署清单是复合字段。列表模式用画布展示行，仅提取页面文字时可能只得到“添加一组”。先滚到字段位置让可见行加载，核对仓库、服务、候选、地区与批次。需要自动核查时，用受限读身份按单号查询指定字段。不得据空文本重建清单或补写批次。显示样式切换为表单后，再查一次原单的操作记录，并核对修改前后的字段标识与实际数据。
+
+提单阶段允许保留待填项。到上线前检查时，按服务和地区逐行确认仓库、服务、候选版本和发布地区。候选可是任意命名的分支或固定提交。地区选了“待确认”只满足非空条件，仍然缺少实际目标。分区发布填写实际版本及回执，线上验收沿用同一字段，追加结果和证据链接。完成表单负责收集资料，是否启用自动审查、能否建立计划和谁有放量权需要分别核对。
+
+复制旧单会带来旧版本的风险。保持空间现有复制设置，不批量同步旧实例。联调时要求 Sisyphus 对每个新单号单独核对项目授权、服务、仓库、地区、当前分支或提交与同一目标在服版本。不能沿用源单结论。复制来的候选若与在服版本相同、已过期或无法确认来源，应保留待核原因，避免用流水线触发分支推断部署结果。

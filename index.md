@@ -868,7 +868,7 @@
 - 2026-12-17：[Sisyphus 场景归档约束与三路运行时观测核验](domains/sisyphus/pitfalls/scenario-archive-and-runtime-observation-verification.md) — 核对零项归档空数组与物理约束、状态列覆盖旧 JSON，以及 `GRANTS`/`HEADS`/`OBSERVATIONS` 三路重启、撤权旧样本重放与跨批次 `batch_mismatch` 边界。
 - 2026-12-23：[Sisyphus 旧表清理、历史迁移账本与 JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md) — 核对同名表、存量账本与实际约束，区分 JSON 模型预算、UTF-8 文本和二进制存储的字节上限。 补充迁移账号对历史触发器的可见性、严格预检的对象写入和跨版本切换限制。
 - 2026-12-17：[Sisyphus 列表等待分层核对与日志归档完整性](domains/sisyphus/pitfalls/queued-runs-utc-lifecycle-and-log-integrity.md) — 分开核对 UI 分页筛选、UTC 写入窗口、Pod 启动/退出/Job 终态及回调，单列准备期失败，区分日志流关闭与完整原件可下载，防范缺错误栈归因与日志残片误报完成。
-- 2026-12-23：[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md) — 含 VidMuse 单号只读首验、部署时序与重跑回执。从项目事件、原单与实际部署追到分区证据，区分导入幂等、持续同步和回写权限；补充原有历史上线单的表头偏移、空行对账、抽样与全表双向冲突、短标签/预发隔离、按部署参数（非仅 `head_sha`）逐条核对部署流水七项事实及同区多批纯投影边界。
+- 2026-12-24：[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md) — 含复合字段画布漏读与复制旧单的处理、VidMuse 单号只读首验、部署时序与重跑回执。从项目事件和原单追到分区证据，区分导入、持续同步和回写权限。另见历史表头偏移、空行和双向冲突、预发隔离、按实际部署参数核对与同区多批投影。
 - 2026-12-22：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡、分页树挂载延迟和按压过程中控件替换引起的漏选。补充扫描日志首包与界面同步的隔离复现。
 - 2026-12-23：[本机与 CI 的前端 gzip 预算差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md) — 固定同一产物切换 Node 复现 CI，按实际组件检查 V5 中文包与日期依赖，保持原门限。
 - 2026-12-17：[手工记录与地区结单的事务边界](domains/sisyphus/pitfalls/verdict-and-close-transaction-evidence.md) — 双账号提交、历史快照、缺正文和跨日时区的对照方法。
