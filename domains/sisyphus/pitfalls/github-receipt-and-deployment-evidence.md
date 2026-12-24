@@ -169,3 +169,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **How to apply**　按服务分别读[美西部署](https://github.com/world-sim-dev/zeus/actions/runs/51579663089/job/159418413992)及[上海部署](https://github.com/world-sim-dev/zeus/actions/runs/51581987206/job/159426208277)对应的更新前镜像。要求同次多轮预检的目标和前态一致，按实际更新镜像与全部就绪副本复核终点。与上次历史结果不符时单列中间变更，保留缺失的部署来源。[预检脚本](https://github.com/world-sim-dev/zeus/blob/ff7d815fe061fa6b1daca95caee79b5a920d1ea6/deployment/magi/deploy.py#L803-L818)只能比较同区配置资源的版本号，无法说明具体哪个键发生变化。
 
 大改动同时查配置键时，先看[读取上限和仓库复核](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/integrations/github/release_delta.go#L44-L100)。路径清单与正文的读取成本不同。每个改动文件可能需读取新旧两个正文，耗尽次数会让最后一次仓库核对失败。应预留身份复核请求，在证据不足时标出缺口，禁止把空键名列表当成无变更。两区对照、测试建议和隔离回放见 Orca 任务 118 的 e3861。
+
+## 2026-12-24 · 服务目录、环境入口与测试范围分开登记
+
+**Why**　能列出服务，并不保证 GitHub Actions 的审查能关联该服务。环境只有通用地址时，[服务关联查询](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/modules/businessline/action_target.go#L23-L36)找不到服务键专属的地址。版本采集另有[按目标登记的地区](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/modules/deliveries/projection_pin.go#L78-L95)。把采集地区直接抄到环境查询条件中，可能导致正确的仓库和目标也无法匹配。
+
+**How to apply**　接入每个项目时，分别核对环境键、环境原地区键、实际发布地区、工作流部署名和场景使用的服务地址。以开放平台为例，先读[业务入口声明](https://github.com/world-sim-dev/zeus/blob/ff7d815fe061fa6b1daca95caee79b5a920d1ea6/deployment/magi/README.md#L205-L215)，按地区与[测试仓环境表](https://github.com/world-sim-dev/sandai_test/blob/8298b36c43aaa6456ef10c3a7f64d79460bd9837/model_open_platform/README.md#L12-L18)对照。无 HTTP 入口的独立调度服务按版本跟踪，不能借同镜像服务的地址凑齐登记。用例推荐应读取指定扫描修订的[当前节点](https://github.com/world-sim-dev/sandai_test/blob/8298b36c43aaa6456ef10c3a7f64d79460bd9837/model_open_platform/plans.json)，结合[实际断言](https://github.com/world-sim-dev/sandai_test/blob/8298b36c43aaa6456ef10c3a7f64d79460bd9837/model_open_platform/tests/cases.json)核对。能读取已有任务只证明查询链路，无法替代输入校验、并发排队和生成结果验收。

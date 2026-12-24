@@ -4432,3 +4432,4 @@
 - 2026-12-24 补录 Sisyphus 采集的两种镜像声明及风险评估基线要求，附部署源码与观测判定入口。
 - 2026-12-24 补上线单通用插件在 Magi War Room 的字段归属与分空间接入入口。
 - 2026-12-24 补充 [按服务核对分区前态与候选差异](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录同版本的不同测试范围和配置键读取上限。
+- 2026-12-24 更新 [服务级部署证据](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，区分环境地址、采集地区与正式用例节点。
