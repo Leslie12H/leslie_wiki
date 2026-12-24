@@ -4420,3 +4420,4 @@
 - 2026-12-24：补充上传预审异常的 trace 关联、重试与审核字段回读方法。
 - 2026-12-24 更新[上线单联动核对](domains/sisyphus/refs/feishu-project-release-verification.md)，补充复合字段漏读、各节点证据复用及复制候选的复核边界。
 - 2026-12-24：补充 DMS 查证数美图片 9101 权限错误与视频证据边界。
+- 2026-12-24 补充[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md)中的规则生效时间、候选校验和无评估排查顺序。
