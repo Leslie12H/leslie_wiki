@@ -4417,3 +4417,4 @@
 - 2026-12-24 补充 [上线审查范围](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) 的统一后台、四站点版本、按硬件验构建与飞书字段读取口径。
 
 - 2026-12-24：补充国内 Staging 上传预审与生成审核的交叉验证及失败图片回收方法。
+- 2026-12-24：补充上传预审异常的 trace 关联、重试与审核字段回读方法。

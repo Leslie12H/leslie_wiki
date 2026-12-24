@@ -63,3 +63,9 @@ Zeus 对外提示和失败码沿 [AthenaModerationProjection](https://github.com
 **Why** 2026-12-24 国内 Staging 验收发现，同一素材可能在切换供应商后上传失败，但已上传的素材仍能通过生成任务的输入与输出审核。只查 Athena Job 会漏掉建单前错误，上传返回 503 也可能留下图片记录。
 
 **How to apply** 在专属测试账号按默认、灰度、撤销分别上传相同图片和无声短片，记录名单变更与缓存等待时间。另在默认时上传，切换后复用素材 ID，回读每个输入槽和成片的审核状态。查 Zeus 的 MagiAssetUpload 与 AssetService，分清图片、视频首帧预审和完整视频审核。即使上传失败也应捕获 details.assetId，按原组织回读并清理。通过审核项的供应商与结果确认路由，不能仅凭网关错误码判断上游拒绝。
+
+## 上传失败的 trace 和原始错误
+
+**Why** 2026-12-24 核对 Zeus 4fe45805 时，图片预审异常会先保存素材再抛 ModerationException，摘要阶段可显示 ASSET_INSERT。视频首帧异常则在入库前抛出。只查摘要阶段或客户端请求号会误判为写库失败或遗漏日志。
+
+**How to apply** 在所属环境限定时间和 Pod，先用 ShuMeiImageModerateExt 的调用起点找 trace，再按 trace 联查默认日志和摘要中的 bizExtraInfo，交叉核对请求号、素材、类型与错误。按 ModerationRetry.uploadPreview 的退避估算首轮时间，不能把两次方法进入计作两次上游签收。已授权时对自有图片按组织与素材 ID 点查 asset.moderation_detail 的 reason、errorCode 和 requestId 是否存在，包含软删行。只保留异常类别与供应商数字码。参考 [上传流程](https://github.com/world-sim-dev/zeus/blob/4fe45805d27e7f955423d7cd12291134dc893fe8/modules/openapi/src/main/java/co/sandai/zeus/openapi/v1/asset/MagiAssetUpload.java#L60-L78)。
