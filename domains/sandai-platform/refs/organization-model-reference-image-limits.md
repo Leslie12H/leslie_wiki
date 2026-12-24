@@ -2,7 +2,7 @@
 name: sandai-organization-model-reference-image-limits
 type: reference
 created: 2026-12-02
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [sandai-platform, zeus, openapi, reference-image, testing]
 links: [sandai-api-platform-v2-input-validation-entrypoints, sandai-playground-account-generation-entrypoints]
 ---
@@ -74,3 +74,9 @@ links: [sandai-api-platform-v2-input-validation-entrypoints, sandai-playground-a
 **Why**　Athena 的增强步骤重试与 Model Service 单次调用内的候选轮换分属两层。成功调用的 attempts 不能代表整个增强过程的尝试次数。
 
 **How to apply**　按 Job 核对上海 inference-prod 的 PE model response received、reference PE output accepted 及 Worker 实际提示词。用 model_request_id 对齐美西 prod-model-service 的 requestId，再沿 attempt 配对 provider、seq 和终态。失败日志没有对应请求标识时，仅凭同模型同错误和时刻相邻无法判断是否换供应商。2026-12-24 复核见本机 ~/Documents/ChatGPT/sh-magi25-1224/extreme50/pe-routing.md。
+
+## 供应商图片数量错误被包装成可重试错误
+
+**Why**　供应商 HTTP 400 的 invalid_request_error 可能在 Model Service 分类为 provider_error，候选耗尽后 Athena 看到 HTTP 503。重试成功仅证明后一次调用可用，不能据此推断已切换供应商或自动减图。
+
+**How to apply**　将 prod-model-service 的 attempt started 与 attempt failed 用同一 attempt 对齐，分别读 provider 和 httpStatus、payload、class；再沿 requestId 分开统计 call 与候选。核对[预处理重试](https://github.com/world-sim-dev/athena-admin/blob/a6c46d14/ApiService/preprocess.py#L420-L482)、[素材检查点复用](https://github.com/world-sim-dev/athena-admin/blob/a6c46d14/ApiService/preprocessors/reference_prompt.py#L647-L669)。有调用记录权限时比较 provider_request 的图像项数及协议，勿保留签名 URL。2026-12-24 至 2026-12-25 的对照见本机 ~/Documents/ChatGPT/sh-magi25-1224/extreme50/rerun2354/evidence.md。

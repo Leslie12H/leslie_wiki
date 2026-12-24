@@ -4441,3 +4441,4 @@
 - 2026-12-24 更新 [参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md)，补充视频网格对上游提示词增强图片数量的影响。
 - 2026-12-24 更新 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，补充目录总数、场景跨页引用和执行范围核对办法。
 - 2026-12-24 更新 [参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md)，记录增强重试与网关供应商选择的关联方法。
+- 2026-12-25 更新 [参考图数量上限](domains/sandai-platform/refs/organization-model-reference-image-limits.md)，记录供应商 400 经网关变为 503 的核对方法。
