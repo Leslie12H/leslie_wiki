@@ -135,3 +135,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **按发布渠道选择比较起点。** [CLI 公开下载](https://github.com/SandAI-org/vidmuse-skills/releases)和 [prod 分发](https://github.com/world-sim-dev/vidmuse-services/actions/workflows/cli-deploy.yml)是两条记录。先查真正生成版本的作业，跳过只验存储的作业。读取公开版本的两个小型元数据文件，将清单与对应附件的发布摘要逐项比对，单独说明是否实际安装。开发环境也可能手动选源，例如 [UI 文档 #9](https://github.com/world-sim-dev/vidmuse.ai/blob/2621d717cea016b61af41e8714b5fb782bea43af/.github/workflows/ui-docs-dev.yml#L27-L36)使用另一个提交。分叉比较达到 300 个文件时，直接比较实际双端的完整目标目录，明确未涉及的依赖范围。
 
 **如何辨别测试失败与上线结果。** 同一工作流可能同时服务开发与生产。按实际作业和部署回执筛出同目标的连续两次生产版本，另核在服摘要。测试失败单独归因。例如 [审计页用例](https://github.com/world-sim-dev/zeus-admin/blob/ec6a8899dd031d1cfc543edb7d8dbab5d45ec54f/frontend/e2e/audit.spec.ts#L3-L8)固定了起始日期，而[产品边界](https://github.com/world-sim-dev/zeus-admin/blob/ec6a8899dd031d1cfc543edb7d8dbab5d45ec54f/frontend/src/shared/time/query-dates.ts#L3-L27)按上海日历滚动三个月。先核对时区与运行日，再检查页面是否发出了查询请求。隔离测试可固定时钟并保留越界用例，避免把过期数据误报成生产故障。
+
+## 2026-12-24 · 应用目录的源码修订与上架是两项核对
+
+**同一个提交可以先预演再发布。** [应用目录发布工作流](https://github.com/world-sim-dev/Vidmuse-App/blob/68c577bd67b01c25fd554c7733f97c6da96194d7/.github/workflows/sync-apps-dev.yml#L82-L90)含正式确认条件。历史手选输入空缺时，单凭作业成功无法证明该应用已经更新。正式发布也可包含修订未变的条目。
+
+**逐项核对。** 在应用管理的线上展示页按生产环境、应用编号查看[部署状态](https://github.com/world-sim-dev/vidmuse-admin/blob/f694638d387cc84a395a08481077d749e2ce9b70/playground/src/pages/appDeploymentPresentation.ts#L41-L58)与变更记录，区分预演、成功和当前修订偏离。比较前后两次正式记录关联的源码树，按[实际打包范围](https://github.com/world-sim-dev/Vidmuse-App/blob/68c577bd67b01c25fd554c7733f97c6da96194d7/standards/vidmuse-app-creator/scripts/app_source.py#L2703-L2735)和[内容指纹](https://github.com/world-sim-dev/Vidmuse-App/blob/68c577bd67b01c25fd554c7733f97c6da96194d7/standards/vidmuse-app-creator/scripts/app_source.py#L2614-L2621)排除开发材料，保留一个未变化的对照。后台修订编号与包内容摘要用途不同。最后核对[独立的展示编排](https://github.com/world-sim-dev/Vidmuse-App/blob/46d365d9c899a20be8168e329ce012d46ea84181/README.md#L42-L46)与公开入口，分开记录已发布、已上架和面向用户可用。

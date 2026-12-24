@@ -82,3 +82,11 @@ links: [feishu-release-read-errors, sisyphus-change-validation-architecture-revi
 **上线前先确认变更范围。** 使用[仅换镜像并保留运行账号](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/scripts/release/render_arguments.sh#L22-L30)时不能附带上线单来源配置。常规路径又可能触发[账号配置](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/scripts/release/deploy.sh#L109-L131)。需要保留账号的环境应先按受审范围交付应用，再另行核对配置变更能否只影响指定组件和项目。没有独立的配置交付条件时保持停用。
 
 **为什么列表里有记录，详情却读不出来。** 列表摘要与[归档正文](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/backend/internal/modules/changes/reports.go)来自不同的读取步骤。恢复旧隔离样例时，[本机启动脚本](https://github.com/world-sim-dev/sisyphus/blob/92d153cad95fe93603b4d42c83e41411f053e6b8/scripts/local/app.py#L92-L103)会在配置缺失时生成新的本机配置。2026-12-24 的本机副本中，两份对象均与原件逐字节一致，重新引用同一份演练的受管配置后，旧详情恢复。恢复时同时核对同一批数据库、对象与受限配置的归属。缺少原配置时停止恢复，不把配置值放进演示包，也不关闭校验。线上同类报错仍要查各自的应用日志和对象读写回执。
+
+## 2026-12-24 · 同一个环境里多个服务如何选基线
+
+**为什么要先问版本依据。** 服务 A 和 B 可以共用环境编号，其他项目也可能出现重号。只看环境无法确定目标。部署作业有触发提交，运行采样有镜像摘要，两者单独都不足以定位实际在服的源代码。
+
+**如何判断。** 参考[多服务采集规则](https://github.com/world-sim-dev/sisyphus/blob/8722d1b7db9784cf68d0d2af05b6e22402ce0435/docs/architecture/version-collector.md)，按项目和服务仓库绑定分组，组内按实际地区分别核对授权代次和工作负载。环境标记为 default 时先核实地区映射。[只读采样的追加入口](https://github.com/world-sim-dev/sisyphus/blob/8722d1b7db9784cf68d0d2af05b6e22402ce0435/backend/internal/workflows/version_projection.go#L37-L57)只接受运行摘要。同一映射目标也不能由另一写入方补入推测的发布信息。
+
+上线单[选取生产基线](https://github.com/world-sim-dev/sisyphus/blob/8722d1b7db9784cf68d0d2af05b6e22402ce0435/backend/internal/modules/deliveries/review_baseline.go)要核实同一授权和仓库，另查[单版本、流量、凭证和时效](https://github.com/world-sim-dev/sisyphus/blob/8722d1b7db9784cf68d0d2af05b6e22402ce0435/backend/internal/modules/deliveries/version.go#L165-L189)。运行观测适合追踪镜像变化，做源代码审查须先准备能证明构建、部署和流量归属的独立依据。遇到 baseline_unknown 保留缺项，禁止从镜像标签猜测源提交或从就绪副本数推算满流量。
