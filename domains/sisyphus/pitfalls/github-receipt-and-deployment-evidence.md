@@ -88,3 +88,11 @@ VidMuse 数据看板可以单独更新主应用或网关。用上一次流水线
 1. 从[发布计划](https://github.com/world-sim-dev/vidmuse-data-dashboard/blob/9cbb2a3f369dfd2e10a0290d9a4df22e4ef06e59/scripts/release_plan.py)核对地区、工作负载和组件。工作流名称里的 Dev 无法区分同一轮中的不同目标。
 2. 对照[两组件更新](https://github.com/world-sim-dev/vidmuse-data-dashboard/actions/runs/51316099162/job/158532116438)、[单组件更新](https://github.com/world-sim-dev/vidmuse-data-dashboard/actions/runs/51318544109/job/158539667905)和[再次同时更新](https://github.com/world-sim-dev/vidmuse-data-dashboard/actions/runs/51329276856/job/158576519570)。按[发布脚本](https://github.com/world-sim-dev/vidmuse-data-dashboard/blob/9cbb2a3f369dfd2e10a0290d9a4df22e4ef06e59/scripts/release_deploy.py)核实选中组件和最后回读的镜像映射。未更新的容器沿用自己的版本。只有计划判断的成功运行不参与前后对比。
 3. 每个组件分别比较前后标签对应的文件树。按[构建定义](https://github.com/world-sim-dev/vidmuse-data-dashboard/blob/9cbb2a3f369dfd2e10a0290d9a4df22e4ef06e59/.github/workflows/vidmuse-data-dashboard-build.yml)划分构建目录，并单列共享配置和数据库脚本。历史部署回执无法代替当前实例的运行镜像摘要或迁移执行记录。
+
+## 2026-12-24 如何记录部署后核验失败与预热池升级
+
+只查成功运行会漏掉已经应用的版本。反过来，成功改了调度配置也无法证明所有实例已切换。
+
+- 监控服务要先核对输入版本，再按步骤记录结果。[有回退的作业](https://github.com/world-sim-dev/vidmuse-monitoring-mcp/actions/runs/45959526795/job/140373775345)和[最终就绪检查失败的作业](https://github.com/world-sim-dev/vidmuse-monitoring-mcp/actions/runs/45961775972/job/140381035777)都完成过部署。逐项核清回退的对象和实际执行状态，另看当前副本，不能用整轮失败推断旧版本仍在服。
+- [Runner 发布](https://github.com/world-sim-dev/aion/actions/runs/38724944119/job/116388359318)会修改 Manager 的版本配置，等待其滚动完成。核对新任务的实际镜像和开始时间，保留既有任务的独立归属。
+- [Sidecar 的预热池升级](https://github.com/world-sim-dev/aion/blob/b7a383e842ccc708c89497b474ddf6862e3d941a/.github/workflows/sidecar-sandbox-deploy.yml)只等待目标代次和可用数。正在使用的沙箱要按会话单独核对。比较源码时先看[镜像构建范围](https://github.com/world-sim-dev/aion/blob/b7a383e842ccc708c89497b474ddf6862e3d941a/.github/workflows/runtime-sidecar-build.yml)，标签不同可以对应同一份源文件，仍要单独核实镜像摘要。
