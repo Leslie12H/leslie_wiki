@@ -2,7 +2,7 @@
 name: sandai-platform-content-review-unavailable
 type: pitfall
 created: 2026-11-26
-updated: 2026-12-21
+updated: 2026-12-24
 tags: [sandai, openapi, athena, moderation, aliyun-green]
 links: [sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -57,3 +57,9 @@ Zeus 对外提示和失败码沿 [AthenaModerationProjection](https://github.com
 **Why**　2026-12-21 海外 MAGI-2 个案中，外部看到 InternalServiceError，任务在模型开跑前已因输入文本审核限流而终止。一个任务可包含多个文本审核项，不能由建单 RPM 直接推出审核 QPS。
 
 **How to apply**　在 [Grafana](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/explore) 按 request_id 点查生产 jobs，核对 failed_stage 为 input_moderation，联查 job_moderation 的 error 与 service_unavailable，再核对 input_review.items 对象各项的 kind 和 last_error。文本项 green_throttled 可定位上游限流。按任务去重，区分项目建单量和单组织入口 RPM。低流量窗口未再出现同类失败不能证明目标峰值已经实测。
+
+## 灰度上传与生成审核交叉验证
+
+**Why** 2026-12-24 国内 Staging 验收发现，同一素材可能在切换供应商后上传失败，但已上传的素材仍能通过生成任务的输入与输出审核。只查 Athena Job 会漏掉建单前错误，上传返回 503 也可能留下图片记录。
+
+**How to apply** 在专属测试账号按默认、灰度、撤销分别上传相同图片和无声短片，记录名单变更与缓存等待时间。另在默认时上传，切换后复用素材 ID，回读每个输入槽和成片的审核状态。查 Zeus 的 MagiAssetUpload 与 AssetService，分清图片、视频首帧预审和完整视频审核。即使上传失败也应捕获 details.assetId，按原组织回读并清理。通过审核项的供应商与结果确认路由，不能仅凭网关错误码判断上游拒绝。

@@ -4415,3 +4415,5 @@
 - 2026-12-24 补充 [部署后核验失败与预热池](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) 的取证方法，区分配置已改、实例已换和业务已通过。
 - 2026-12-24 更新 [部署证据](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充按上海发布目标、两级属主和构建摘要追溯同仓多服务的方法。
 - 2026-12-24 补充 [上线审查范围](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) 的统一后台、四站点版本、按硬件验构建与飞书字段读取口径。
+
+- 2026-12-24：补充国内 Staging 上传预审与生成审核的交叉验证及失败图片回收方法。
