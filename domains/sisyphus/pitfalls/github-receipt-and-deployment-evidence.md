@@ -96,3 +96,11 @@ VidMuse 数据看板可以单独更新主应用或网关。用上一次流水线
 - 监控服务要先核对输入版本，再按步骤记录结果。[有回退的作业](https://github.com/world-sim-dev/vidmuse-monitoring-mcp/actions/runs/45959526795/job/140373775345)和[最终就绪检查失败的作业](https://github.com/world-sim-dev/vidmuse-monitoring-mcp/actions/runs/45961775972/job/140381035777)都完成过部署。逐项核清回退的对象和实际执行状态，另看当前副本，不能用整轮失败推断旧版本仍在服。
 - [Runner 发布](https://github.com/world-sim-dev/aion/actions/runs/38724944119/job/116388359318)会修改 Manager 的版本配置，等待其滚动完成。核对新任务的实际镜像和开始时间，保留既有任务的独立归属。
 - [Sidecar 的预热池升级](https://github.com/world-sim-dev/aion/blob/b7a383e842ccc708c89497b474ddf6862e3d941a/.github/workflows/sidecar-sandbox-deploy.yml)只等待目标代次和可用数。正在使用的沙箱要按会话单独核对。比较源码时先看[镜像构建范围](https://github.com/world-sim-dev/aion/blob/b7a383e842ccc708c89497b474ddf6862e3d941a/.github/workflows/runtime-sidecar-build.yml)，标签不同可以对应同一份源文件，仍要单独核实镜像摘要。
+
+## 2026-12-24 同仓多服务要先找实际发布目标，再核镜像
+
+Athena 的 [发布说明](https://github.com/world-sim-dev/athena-admin/blob/a6c46d145688c63f3902f6613569505c0f028b17/docs/release.md#L30-L60) 和 [灰度说明](https://github.com/world-sim-dev/athena-admin/blob/a6c46d145688c63f3902f6613569505c0f028b17/docs/canary-rollout.md#L10-L28) 说明了为什么只查双区或只查发布工作流会漏掉服务。生产命名空间在上海，外部 API 使用独立镜像，另四个组件可能共用同一镜像，升级时机仍可不同。不能把未核的地区统一列成待补的第二套实例，也不能以标签中的 canary 推断承接的流量。
+
+1. 先以实际发布清单确定每个服务的集群、命名空间、工作负载和容器，再按 Deployment → ReplicaSet → Pod 的两级属主 UID 归属。将已标删除的实例单列，核对就绪数和每个活动容器的 imageID，留采样时刻。
+2. 以运行摘要查回每个组件对应的构建推送记录。参考 [独立镜像构建](https://github.com/world-sim-dev/athena-admin/actions/runs/48006368900/job/147286000328) 和 [共用镜像构建](https://github.com/world-sim-dev/athena-admin/actions/runs/51333588550/job/158586745782)。前者整轮失败仍有成功步骤，后者仅构建。两者都须另查实际部署与流量。
+3. 上线前按各自当前在服版本对候选做差异。事后追溯只能将保留的前一不同镜像视为历史线索，不能按同仓最近一次构建给所有组件设同一个基线。
