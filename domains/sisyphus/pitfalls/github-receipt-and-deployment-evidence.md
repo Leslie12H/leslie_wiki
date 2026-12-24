@@ -141,3 +141,15 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **同一个提交可以先预演再发布。** [应用目录发布工作流](https://github.com/world-sim-dev/Vidmuse-App/blob/68c577bd67b01c25fd554c7733f97c6da96194d7/.github/workflows/sync-apps-dev.yml#L82-L90)含正式确认条件。历史手选输入空缺时，单凭作业成功无法证明该应用已经更新。正式发布也可包含修订未变的条目。
 
 **逐项核对。** 在应用管理的线上展示页按生产环境、应用编号查看[部署状态](https://github.com/world-sim-dev/vidmuse-admin/blob/f694638d387cc84a395a08481077d749e2ce9b70/playground/src/pages/appDeploymentPresentation.ts#L41-L58)与变更记录，区分预演、成功和当前修订偏离。比较前后两次正式记录关联的源码树，按[实际打包范围](https://github.com/world-sim-dev/Vidmuse-App/blob/68c577bd67b01c25fd554c7733f97c6da96194d7/standards/vidmuse-app-creator/scripts/app_source.py#L2703-L2735)和[内容指纹](https://github.com/world-sim-dev/Vidmuse-App/blob/68c577bd67b01c25fd554c7733f97c6da96194d7/standards/vidmuse-app-creator/scripts/app_source.py#L2614-L2621)排除开发材料，保留一个未变化的对照。后台修订编号与包内容摘要用途不同。最后核对[独立的展示编排](https://github.com/world-sim-dev/Vidmuse-App/blob/46d365d9c899a20be8168e329ce012d46ea84181/README.md#L42-L46)与公开入口，分开记录已发布、已上架和面向用户可用。
+
+## 2026-12-24 · 镜像标签已成功，构建为何仍失败
+
+**原因**　排查构建失败时，分开看业务镜像和缓存的推送结果。[新加坡 V5 首次私网构建](https://github.com/world-sim-dev/sisyphus/actions/runs/51565357365/job/159370511964)已把控制面镜像写到本轮唯一标签。随后构建器导出共享缓存，仓库拒绝覆盖已有的 `buildcache`。作业此时失败，后续启动检查和部署均未运行。对照[原发布入口的推送失败](https://github.com/world-sim-dev/sisyphus/actions/runs/51559529425)，后者在发布业务镜像时已返回 `insufficient_scope`，故障阶段不同。
+
+**处理**　先按作业步骤定位最后一个成功的目标、镜像摘要及失败标签。[本次修复](https://github.com/world-sim-dev/sisyphus/pull/201)在两次 `acr-build-push` 调用上设置 `cache-enabled: 'false'`，保留唯一版本标签和仓库的不可覆盖策略。镜像可用性看后续按摘要启动的结果，是否上线看正式部署、数据库升级及服务回执。
+
+## 2026-12-24 · 生产任务创建成功，解除暂停却被拒绝
+
+**原因**　[新加坡发布任务](https://github.com/world-sim-dev/sisyphus/actions/runs/51568928885/job/159383837701)读到五个服务正常，在只读预检阶段提示 `job execution policy`。集群审计按该任务名查到创建 201、修改 403。控制台的任务参数与请求相符，任务暂停且没有启动容器。原因是原控制器在修改失败后重读状态，拿仍然暂停的任务去校验已启动状态，掩盖了首次修改被拒绝的事实。
+
+**处理**　先用运行号和尝试号定位唯一任务，分开记录创建、修改和实际启动。不要从控制器最后的错误猜哪个字段漂移。沿用[原发布入口](https://github.com/world-sim-dev/sisyphus/blob/155a624abc088569b9a8ae6d74bd651f00dab635/scripts/release/deploy.sh#L623-L656)允许的任务创建能力。[修订后的流程](https://github.com/world-sim-dev/sisyphus/pull/202)在停写前预演部署和任务，排空后创建一次。创建响应丢失时，只按原任务名查询并核对模板与 UID。明确拒绝且确认任务不存在时，才恢复原程序。未知结果禁止重复提交迁移。
