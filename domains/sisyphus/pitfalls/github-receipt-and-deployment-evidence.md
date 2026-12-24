@@ -80,3 +80,11 @@ Athena 的[发布规则](https://github.com/world-sim-dev/athena-admin/blob/49b9
 **原因**　[夜间构建 #19](https://github.com/world-sim-dev/athena/actions/runs/51414342830/attempts/2) 的汇总作业只有四个目标全部成功才替换共用版本，缺项时也会写日期文件并上传清单，再返回失败。只看退出码会遗漏已保存的材料，只看附件存在又会误以为构建齐全。
 
 **核对方法**　固定运行和尝试号，按这次的[工作流定义](https://github.com/world-sim-dev/athena/blob/7d268641df7ea2df0fc1bb9f357f5a537714701f/.github/workflows/nightly_image.yml#L171-L223)确定预期目标。下载并核对附件摘要、来源提交和生成时刻，再逐行核对作业结果、标签与摘要。#19 的[第二次清单](https://github.com/world-sim-dev/athena/actions/runs/51414342830/artifacts/17697686928)有四行，只有两行有摘要。它适合定位缺项，不能充当四项齐全的交付。历史运行按各自版本的定义判断，不能套用后来增加的硬件要求。
+
+## 2026-12-24 同一个工作负载的两个容器怎样取前态
+
+VidMuse 数据看板可以单独更新主应用或网关。用上一次流水线的提交给两个组件做比较，会漏掉网关改动，也可能把应用已带过的数据库脚本算成网关本次要执行的迁移。
+
+1. 从[发布计划](https://github.com/world-sim-dev/vidmuse-data-dashboard/blob/9cbb2a3f369dfd2e10a0290d9a4df22e4ef06e59/scripts/release_plan.py)核对地区、工作负载和组件。工作流名称里的 Dev 无法区分同一轮中的不同目标。
+2. 对照[两组件更新](https://github.com/world-sim-dev/vidmuse-data-dashboard/actions/runs/51316099162/job/158532116438)、[单组件更新](https://github.com/world-sim-dev/vidmuse-data-dashboard/actions/runs/51318544109/job/158539667905)和[再次同时更新](https://github.com/world-sim-dev/vidmuse-data-dashboard/actions/runs/51329276856/job/158576519570)。按[发布脚本](https://github.com/world-sim-dev/vidmuse-data-dashboard/blob/9cbb2a3f369dfd2e10a0290d9a4df22e4ef06e59/scripts/release_deploy.py)核实选中组件和最后回读的镜像映射。未更新的容器沿用自己的版本。只有计划判断的成功运行不参与前后对比。
+3. 每个组件分别比较前后标签对应的文件树。按[构建定义](https://github.com/world-sim-dev/vidmuse-data-dashboard/blob/9cbb2a3f369dfd2e10a0290d9a4df22e4ef06e59/.github/workflows/vidmuse-data-dashboard-build.yml)划分构建目录，并单列共享配置和数据库脚本。历史部署回执无法代替当前实例的运行镜像摘要或迁移执行记录。
