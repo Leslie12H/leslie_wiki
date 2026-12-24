@@ -4447,3 +4447,4 @@
 - 2026-12-25 更新 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，补充按项目和地区匹配变更、区分候选与覆盖以及 XMind 叶子计数。
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充按集群选择监控来源、按控制器隔离服务以及识别原始采样时间。
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充运行采样齐全却未生成上线单差异的原因和排查顺序。
+- 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充同一构建作业的多制品识别方法，以及工作流模板和采集器匹配条件。
