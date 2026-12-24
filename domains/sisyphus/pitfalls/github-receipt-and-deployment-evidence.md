@@ -153,3 +153,11 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **原因**　[新加坡发布任务](https://github.com/world-sim-dev/sisyphus/actions/runs/51568928885/job/159383837701)读到五个服务正常，在只读预检阶段提示 `job execution policy`。集群审计按该任务名查到创建 201、修改 403。控制台的任务参数与请求相符，任务暂停且没有启动容器。原因是原控制器在修改失败后重读状态，拿仍然暂停的任务去校验已启动状态，掩盖了首次修改被拒绝的事实。
 
 **处理**　先用运行号和尝试号定位唯一任务，分开记录创建、修改和实际启动。不要从控制器最后的错误猜哪个字段漂移。沿用[原发布入口](https://github.com/world-sim-dev/sisyphus/blob/155a624abc088569b9a8ae6d74bd651f00dab635/scripts/release/deploy.sh#L623-L656)允许的任务创建能力。[修订后的流程](https://github.com/world-sim-dev/sisyphus/pull/202)在停写前预演部署和任务，排空后创建一次。创建响应丢失时，只按原任务名查询并核对模板与 UID。明确拒绝且确认任务不存在时，才恢复原程序。未知结果禁止重复提交迁移。
+
+## 2026-12-24 · 上海服务只有镜像摘要，采集时不能反推提交标签
+
+**为什么同一采集器在不同地区表现不同。** [VidMuse Zeus 上海发布](https://github.com/world-sim-dev/vidmuse-zeus/blob/42ae44fe04d8cf046975693f01556b873eba5025/deployment/scripts/zeus_shanghai.py#L175-L182)和 [VidMuse Admin 上海发布](https://github.com/world-sim-dev/vidmuse-admin/blob/76c667f142d447a7381cfbb38f6d042723048ef3/deployment/scripts/vidmuse_cn_prod.py#L37-L51)把 Deployment 镜像写为 `仓库@sha256:摘要`。[开放平台 Zeus](https://github.com/world-sim-dev/zeus/blob/ea7f6d75a1c2f6494a7175a8ed0965ecd875570c/deployment/magi/deploy.py#L948-L962)在摘要前同时带有 40 位提交标签。[V5 首发版的采集器](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/integrations/versionprobe/projection.go#L181-L196)要求标签与摘要同时存在。直接用前两种服务的原始声明做核对会被拒收。推断来自这几份代码，不能据此声称现场已经采集过。
+
+**如何核对。** 逐服务、逐环境核对部署脚本与主容器声明，逐副本核对运行时镜像仓和完整摘要。只带摘要的目标按自己的格式登记，不用工作流触发提交补标签。滚动时存在两种格式或多个摘要则保留缺口。修改目标指纹时同步更新路由和[生效授权清单](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/workflows/versioncollector/worker/projection_routes.go)，避免旧指纹使其他服务也停止追加。
+
+**风险评估还缺什么。** [受控采集](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/workflows/versioncollector/worker/projection_capture.go#L146-L162)只记录运行摘要。[上线单基线](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/modules/deliveries/review_baseline.go#L36-L57)还要求同一授权下的新鲜、单版本[完整观测](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/modules/deliveries/version.go#L157-L187)。构建来源、部署尝试和实际流量都要独立取得。所有副本就绪只能说明运行状态，不能直接填写流量占比或宣布生产验收通过。
