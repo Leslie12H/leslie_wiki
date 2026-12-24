@@ -161,3 +161,11 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **如何核对。** 逐服务、逐环境核对部署脚本与主容器声明，逐副本核对运行时镜像仓和完整摘要。只带摘要的目标按自己的格式登记，不用工作流触发提交补标签。滚动时存在两种格式或多个摘要则保留缺口。修改目标指纹时同步更新路由和[生效授权清单](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/workflows/versioncollector/worker/projection_routes.go)，避免旧指纹使其他服务也停止追加。
 
 **风险评估还缺什么。** [受控采集](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/workflows/versioncollector/worker/projection_capture.go#L146-L162)只记录运行摘要。[上线单基线](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/modules/deliveries/review_baseline.go#L36-L57)还要求同一授权下的新鲜、单版本[完整观测](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/modules/deliveries/version.go#L157-L187)。构建来源、部署尝试和实际流量都要独立取得。所有副本就绪只能说明运行状态，不能直接填写流量占比或宣布生产验收通过。
+
+## 2026-12-24 · 同一目标版本，两区上线差异为什么不一样
+
+**Why**　同一个部署工作流可以跳过某个地区，也可能在工作流之外切换镜像。模型开放平台的[上海历史部署](https://github.com/world-sim-dev/zeus/actions/runs/51250800456/job/158309571387)与后续[上海维护预检](https://github.com/world-sim-dev/zeus/actions/runs/51577766539/job/159412084750)显示的版本不同。若直接拿历史成功作业作前态，就会把上海已包含的发票和内容审核改动再算一次。两地最后的镜像相同，也不能合用一份测试范围。
+
+**How to apply**　按服务分别读[美西部署](https://github.com/world-sim-dev/zeus/actions/runs/51579663089/job/159418413992)及[上海部署](https://github.com/world-sim-dev/zeus/actions/runs/51581987206/job/159426208277)对应的更新前镜像。要求同次多轮预检的目标和前态一致，按实际更新镜像与全部就绪副本复核终点。与上次历史结果不符时单列中间变更，保留缺失的部署来源。[预检脚本](https://github.com/world-sim-dev/zeus/blob/ff7d815fe061fa6b1daca95caee79b5a920d1ea6/deployment/magi/deploy.py#L803-L818)只能比较同区配置资源的版本号，无法说明具体哪个键发生变化。
+
+大改动同时查配置键时，先看[读取上限和仓库复核](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/integrations/github/release_delta.go#L44-L100)。路径清单与正文的读取成本不同。每个改动文件可能需读取新旧两个正文，耗尽次数会让最后一次仓库核对失败。应预留身份复核请求，在证据不足时标出缺口，禁止把空键名列表当成无变更。两区对照、测试建议和隔离回放见 Orca 任务 118 的 e3861。

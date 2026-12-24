@@ -4431,3 +4431,4 @@
 - 2026-12-24 更新 [部署回执验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，区分镜像写入与缓存导出、任务创建与实际启动，补充创建回执丢失时避免重复迁移的处理。
 - 2026-12-24 补录 Sisyphus 采集的两种镜像声明及风险评估基线要求，附部署源码与观测判定入口。
 - 2026-12-24 补上线单通用插件在 Magi War Room 的字段归属与分空间接入入口。
+- 2026-12-24 补充 [按服务核对分区前态与候选差异](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录同版本的不同测试范围和配置键读取上限。
