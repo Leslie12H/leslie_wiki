@@ -175,3 +175,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **Why**　能列出服务，并不保证 GitHub Actions 的审查能关联该服务。环境只有通用地址时，[服务关联查询](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/modules/businessline/action_target.go#L23-L36)找不到服务键专属的地址。版本采集另有[按目标登记的地区](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/modules/deliveries/projection_pin.go#L78-L95)。把采集地区直接抄到环境查询条件中，可能导致正确的仓库和目标也无法匹配。
 
 **How to apply**　接入每个项目时，分别核对环境键、环境原地区键、实际发布地区、工作流部署名和场景使用的服务地址。以开放平台为例，先读[业务入口声明](https://github.com/world-sim-dev/zeus/blob/ff7d815fe061fa6b1daca95caee79b5a920d1ea6/deployment/magi/README.md#L205-L215)，按地区与[测试仓环境表](https://github.com/world-sim-dev/sandai_test/blob/8298b36c43aaa6456ef10c3a7f64d79460bd9837/model_open_platform/README.md#L12-L18)对照。无 HTTP 入口的独立调度服务按版本跟踪，不能借同镜像服务的地址凑齐登记。用例推荐应读取指定扫描修订的[当前节点](https://github.com/world-sim-dev/sandai_test/blob/8298b36c43aaa6456ef10c3a7f64d79460bd9837/model_open_platform/plans.json)，结合[实际断言](https://github.com/world-sim-dev/sandai_test/blob/8298b36c43aaa6456ef10c3a7f64d79460bd9837/model_open_platform/tests/cases.json)核对。能读取已有任务只证明查询链路，无法替代输入校验、并发排队和生成结果验收。
+
+## 2026-12-24 · 同一镜像重启时如何定位配置变化
+
+**Why**　[美西维护 #78](https://github.com/world-sim-dev/zeus/actions/runs/51581016400/job/159422928593) 和[上海维护 #79](https://github.com/world-sim-dev/zeus/actions/runs/51583201947/job/159430246477) 的镜像与各自最近部署相同，预检中却各有一个配置资源版本发生变化。[手选部署审查](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/integrations/github/dispatch_receipt.go#L53-L78)要求源码和摘要都更新。同版重启仅看代码差异会漏掉这条配置线索。
+
+**How to apply**　按地区、服务和资源标识配对[美西发布](https://github.com/world-sim-dev/zeus/actions/runs/51579663089/job/159418413992)或[上海发布](https://github.com/world-sim-dev/zeus/actions/runs/51581987206/job/159426208277)与维护预检。比对 configVersions 时只判断同一资源的版本是否相同，分别记录新增、移除、变化和缺证。资源的元数据变化也能更新版本。保留代码发布基线，另核配置变更记录、允许展示的键名、加载时间及业务读回。不要归档配置值或密钥。
