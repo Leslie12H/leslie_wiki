@@ -203,3 +203,11 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **How**　从构建回执固定镜像摘要，核对授权的应用提交和镜像清单。按平台选出唯一清单，取得该清单指向的配置摘要。导入后只接受与这份清单或其配置匹配的 ID，再按同一 ID 读回原始配置字节并复算摘要。用校验过的 ID 启动检查，遇到未知标识即停止。实现和边界见[本版修正](https://github.com/world-sim-dev/sisyphus/pull/206)和[复用原镜像的发布记录](https://github.com/world-sim-dev/sisyphus/actions/runs/51634500521)。
 
 应用发布后按服务核对期望副本、更新与就绪数、主容器及启动检查容器的版本，再从实际入口核对静态资源与登录后的业务数据。功能用例可抽取一个引用跨页用例的场景，将接口返回的引用和页面可见项逐个对照。另查各项目的来源与采集开关，单独记录业务接入状态。发布应用不会自动配好飞书身份或接通版本采集。
+
+## 2026-12-25 · 从监控核实服务版本时怎样保留采样时间
+
+**Why**　控制台的瞬时查询会显示求值时间。它可能跟随打开页面的时间，也可能让多个采集点显示为一个时刻。仅凭这个时间无法判断副本数据是否更新过。多个服务还可能共享同一镜像摘要，按摘要汇总会把调度服务也算进 API。
+
+**How**　从[云监控的 Prometheus 实例列表](https://cmsnext.console.aliyun.com/)按集群 ID 和实际地区选择数据源。注意上级工作区地区与实例服务地区可能不同。已接入的 [Grafana](https://grafana-cn-to345ha5507.grafana.aliyuncs.com/d/openapi-stages-v2-draft) 也要核对数据源与业务集群的对应关系。只对授权的命名空间与工作负载查[十种指标](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/docs/architecture/version-collector.md#L135-L153)。用瞬时查询读取原始区间向量，逐序列保留原始点的时间和数值。不要拿图表的步长、插值、刷新时间或取数时间替代采样时间。
+
+按 Deployment、ReplicaSet 控制器名、Pod 名和 UID 以及指定容器关联。使用同一批数据中的所有副本，保留未就绪状态。按服务和环境独立调用 [VerifyProjection](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/integrations/versionprobe/projection.go#L69-L103)，后一次的最早点要晚于上一次的最晚点。原始区间内两个不同抓取点可以核对采样推进，但只对应一次读取。专用身份的两轮独立读取、版本中心入账、真实流量和业务验收都要另看回执。

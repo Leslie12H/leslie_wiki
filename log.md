@@ -4445,3 +4445,4 @@
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充 OCI 清单与配置的对应关系、按摘要复用镜像和跨页用例的线上回读。
 - 2026-12-25 更新 [VidMuse 访问日志核验入口](domains/vidmuse/refs/access-log-entrypoints.md)，补充管理域名来源条件、转发规则分段显示和普通字段查不到采集标签的判断方法。
 - 2026-12-25 更新 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，补充按项目和地区匹配变更、区分候选与覆盖以及 XMind 叶子计数。
+- 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充按集群选择监控来源、按控制器隔离服务以及识别原始采样时间。
