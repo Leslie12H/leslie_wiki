@@ -2,7 +2,7 @@
 name: sisyphus-schema-cleanup-ledger-and-json-checks
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-23
+updated: 2026-12-24
 tags: [sisyphus, mysql, migrations, schema-cleanup, json-constraints]
 links: [sisyphus, sisyphus-project-isolation-and-historical-evidence, sisyphus-queued-runs-utc-lifecycle-and-log-integrity]
 ---
@@ -50,6 +50,14 @@ links: [sisyphus, sisyphus-project-isolation-and-historical-evidence, sisyphus-q
 1. 先用实际迁移身份只读核库、账号、角色及可见的历史结构，和独立管理视角交叉核对。七个匹配项只核对名称、时点和部分正文，仍需检查键、列及其他迁移。可见性不明时停止，保留原账本。
 2. 分开核对[迁移入口](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/backend/internal/workflows/migrate_cli.go#L48-L96)和[严格预检](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/backend/internal/platform/db/preserve.go#L129-L167)。仅传迁移连接可以跳过四池账号配置，迁移成功也可能在[第 02 项权限检查](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/backend/internal/platform/db/polardb_preflight_grants.go#L10-L39)失败。预检会继续执行后续项，即使 02 或 03 已经失败，08 仍可能写、读、删除[对象存储探针](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/backend/internal/platform/objectstore/strict_canary.go#L25-L75)。只读核查时不要运行整套预检。
 3. 对照[现行、候选与恢复包的契约](https://github.com/world-sim-dev/sisyphus/blob/d91d7a2d2e7a270bce973f966cc9d17adf595d4f/scripts/release/preserve_evidence.py#L68-L90)。单独升库不会改变旧包的迁移清单。首次跨版本切换须先验证过渡方案和恢复路径。隔离演练中，改表已提交而记账中断时，重试和预检均被拒绝。先停写留证，在确认后续写入保全后，从经验证的一致备份恢复再升级，禁止手工补记账本。
+
+## 2026-12-24 · 直接升级时如何保留四个运行账号
+
+**为什么要拆开看。** [发布构建](https://github.com/world-sim-dev/sisyphus/actions/runs/51559529425)记录中，登录镜像仓库成功，随后前后端的推送同时收到 `insufficient_scope`。已有镜像能拉取，也不能由此推断同一身份可以推送。另一个容易混淆的地方是[迁移入口](https://github.com/world-sim-dev/sisyphus/blob/e41c2d7054bedc804cf2ed6517fba602e07f2056/backend/internal/workflows/migrate_cli.go)。即使没有显式的账号配置参数，程序仍可能从四个连接推导密码并执行账号配置。
+
+**处理方法。** 按[统一私网 CI/CD 方案](https://j0yswlgboxz.feishu.cn/wiki/HdpfwHgpsiC5fPknIimc6fdAnRe)区分构建身份、拉取权限和部署身份。固定应用源码和运行镜像摘要，数据库任务只传入迁移连接和内置迁移目录。需要保留账号时不能把应用的四个连接一起挂进迁移任务。
+
+**丢失回执时。** [新加坡 V5 的单次升级实现](https://github.com/world-sim-dev/sisyphus/pull/200)在排空写入后重读同一 Job 的 UID、模板和版本。放行响应丢失时，接回原任务。数据库任务失败后再按原连接读取迁移记录并核对实际结构。旧结构完整才恢复旧程序，已升级则只启动兼容程序，两者不一致时保持停写。不要用第二次 DDL 试探第一次是否成功。
 
 ## 查证入口
 
