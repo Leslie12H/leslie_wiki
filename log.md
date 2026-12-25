@@ -4456,3 +4456,4 @@
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充收件对账的超时判定、数字投递编号精度与跨窗口运行处理。
 - 2026-12-25 更新 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，补充快速执行切项目时区分路由通知、页面重建和套件响应的方法。
 - 2026-12-25 新增 [AI 参与交付时的验收方法](disciplines/testing/ai-assisted-delivery-verification.md)，收录生成代码、变更反例、模型评测和分批发布的公开工程案例。
+- 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充滚动期间就绪数达标的反例和模拟新单、迟到构建回执与候选移动的隔离复验方法。

@@ -268,3 +268,15 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **Why**　GitHub 投递记录中的失败码可能是等待响应头超时的结果。不能只看数值就认定是应用返回错误。[一次开始前的超时](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51282098428)发生在 requested，开始和完成都已入库。[另一次超时](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51527968216)发生在 completed，平台只收到开始。两次对版本跟踪的影响不同。
 
 **How to apply**　从[仓库投递记录](https://docs.github.com/en/rest/repos/webhooks#list-deliveries-for-a-repository-webhook)逐页取事件类型、动作、时间、尝试和接收结果。详情路径需要的数字 ID 可能超过 JavaScript 安全整数上限，用可保留完整精度的解析器转换为字符串，避免精度丢失引起 404。只按运行号、尝试号、提交和动作核应入库项，窗口开始之前创建但窗口内完成的运行也要计入。超时先区分是否收到响应头，再查入口时窗与邻近成功请求。入口没有匹配只能定位证据缺口。按[GitHub 失败投递说明](https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries)，补投需要另行处理。经授权只补缺少的事件，不能拿重跑业务作业代替。
+
+## 2026-12-25 · 为什么就绪数达到期望仍不能更新版本基线
+
+**为什么会误判**　在 [VidMuse Blog 第 446 次发布](https://github.com/world-sim-dev/vidmuse-blog/actions/runs/51724307413)中，12:28:08 的美西样本显示期望 2、就绪 2，实际上有 3 个副本，只有 1 个已更新。旧版仍可能提供服务。另一类误判来自工作流名称。[Dashboard 第 844 次国内作业](https://github.com/world-sim-dev/vidmuse-data-dashboard/actions/runs/51734184823/job/159933965951)与[海外作业](https://github.com/world-sim-dev/vidmuse-data-dashboard/actions/runs/51734184823/job/159933966475)同属名称含 Dev 的工作流，一个落到上海生产集群的看板，另一个落到开发环境。两边都只替换主容器，网关沿用旧版。
+
+**如何核对**　先用作业回执核实项目、服务、地区、环境、工作负载及容器，再按同一采样时刻核对非零的期望、实际、就绪和已更新副本数。滚动期间保留上个稳定基线。对固定工作负载的每个业务容器分别取运行摘要，要求所有活跃副本一致，间隔复采，再关联对应构建。短标签、工作流分支或健康状态单独出现时均不足以决定代码范围。参考 Orca 任务 118 的美西回放与连续部署核对。
+
+## 2026-12-25 · 如何拆开上线单预审和生产放行
+
+**为什么要拆开**　运行摘要与同一登记目标的构建相符时，可以用提交差异选择测试范围。即使路径全部找齐，配置或迁移依然可能只有文件线索。比如 [上海发票变更](https://github.com/world-sim-dev/vidmuse-zeus/compare/ef2cb7083f8404848b13a058086e723a771fb8b3...e72b315d5e717aedfe5e2ea31a110d361fc37ed6)的配置相关路径包含预发 YAML、API 文档、样例和 Java 类。逐一核实生效地区、配置键和迁移执行证据才能评估上线条件。
+
+**如何复验**　用[同一版评估器](https://github.com/world-sim-dev/sisyphus/blob/cae71c652831fda105ecaa151817f05b7ac2ed57/backend/internal/workflows/review_image_mysql_test.go)依次输入旧单、新单、重复读取、补齐回执后移动分支、恢复原候选、再次读取。预期各轮新增评估数为 0、1、0、0、1、0。另验错项目、错地区、构建方冒充观测方都应拒绝。只得到参考提交时，保留正式基线为空并验证建计划被拒绝。独立回放结果见 Orca 任务 118 的 e4024，在线验收另需真实读单、采集、调度与回读。
