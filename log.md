@@ -4454,3 +4454,4 @@
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充同区重名部署的归属、待删除副本的处理以及硬件构建的重试和跳过口径。
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充用站点和任务消费条件区分两区的建表检查与隔离回归。
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充收件对账的超时判定、数字投递编号精度与跨窗口运行处理。
+- 2026-12-25 更新 [Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，补充快速执行切项目时区分路由通知、页面重建和套件响应的方法。

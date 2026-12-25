@@ -113,3 +113,11 @@ links: [sisyphus]
 **How**　以每个项目、服务和地区的前态及候选提交为一组，记录文件树两端的增删改。按 [directScope](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/modules/assets/scenario_context.go#L86-L118) 使用完整路径或带斜杠的目录边界匹配，再核仓库和环境。项目内按场景 ID 查关联用例，在同一服务的同组比较内对命中路径去重。单列环境不符、只有相邻业务用例和完全未关联的场景。离线路径比较没有执行运行时授权、配置键与依赖判断，正式审查以当次报告为准。
 
 补用例时先按项目拆文件。[XMind 解析器](https://github.com/world-sim-dev/sisyphus/blob/bb20ba5d997c296498075691902ee01495c75e09/backend/internal/modules/assets/xmind.go#L36-L157) 只读取第一张工作表，未标记的叶子默认是 P1，标优先级的父节点也会成为用例。把前置、操作串成一条路径，末端写明用例标题和预期，优先级只标在末端。若把操作与预期画成两个叶子，预览会多出一条用例。在目标项目核对预览的目录、用例数、优先级和同名冲突。导入后还需单独核对场景关联与执行结果。
+
+## 2026-12-25 快速执行切项目时，分开观察路由、表单和新数据
+
+[首轮 CI](https://github.com/world-sim-dev/sisyphus/actions/runs/51705403221/job/159838677020) 在 [QuickExecutionScope.test.tsx](https://github.com/world-sim-dev/sisyphus/blob/224060aae8a028e464ef6b7c718ef78612e77403/frontend/src/app/composition/QuickExecutionScope.test.tsx#L84-L87) 第 85 行读到旧搜索词。该次日志没有记录当时的页面项目名。相同前端代码的本机隔离探针把项目 3 的套件响应挂起，观察到内存路由已变、页面仍标项目 1 的时段。项目 3 首次显示时旧表单已卸载，搜索词为空，新套件尚未返回。该探针能解释测试的时间差，没有证明生产环境发生串项。
+
+**Why**　路由通知订阅者和 React 更新页面可以发生在不同时间。[快速执行页](https://github.com/world-sim-dev/sisyphus/blob/224060aae8a028e464ef6b7c718ef78612e77403/frontend/src/app/composition/ApplicationComposition.tsx#L436-L440) 通过项目与用户标识重建表单。只等路径变化可能读到旧页，只等新请求完成又会漏掉新页刚显示时的错误。
+
+**How to apply**　取消切换时核原草稿。确认切换后挂起新项目的套件查询，同时记录首个目标项目标题、表单节点和请求归属。看到新项目名就检查旧表单已卸载、旧搜索词与选项已清空。最后放回新结果，再放回旧项目的迟到响应，确认选择和默认值始终属于新项目。
