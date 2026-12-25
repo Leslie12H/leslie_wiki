@@ -399,3 +399,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **为什么**　同一提交可以打出官网和控制台的国内、国际四份包。[网站标记生成规则](https://github.com/world-sim-dev/sandai-website/blob/f959b19112b9573d735839d28c22dc596db5857c/scripts/deploy/release-identity.mjs#L25-L38)把产品、地区、环境、提交和版本一起编码。只按提交合并会漏掉单站未换版，也可能把不同渠道的正常差异当成回滚。[帮助站的部署记录](https://api.github.com/repos/world-sim-dev/vidmuse-help-center/deployments/8719489552/statuses)还显示登记环境名和面向用户的目标域名需要分别核实。
 
 **怎么核**　先列目标域名及其对应产品、地区和分发方式。网站读取公开发布标记，独立校验该轮 GitHub 归档摘要和清单中的五个字段，用项目自己的规则重算后再比对。把前一份不同的清单和逐个替换字段的样本作反例。没有版本标记时，在相同目标地址逐个核对新修订才有的可见内容，结论只覆盖实际读取的页面。客户端分开记录源码声明、商店地区版本和已安装版本。插件分开记录[接收目录核验](https://github.com/world-sim-dev/vidmuse-plugins/blob/54bca1bc6e185fc5232df2678ffd1d902296a330/scripts/plugin_deploy/receive_bundle.py#L88-L146)与进程加载。可复验材料见 Orca 任务 118 的 e4183 附件。
+
+## 2026-12-26 · 超时后逐服务确认换版，按实际版本核对跨仓依赖
+
+**为什么**　[Aion 的工作流](https://github.com/world-sim-dev/aion/blob/710ad6791b00457505f08149b76fa514e58e0103/.github/workflows/manager-deploy.yml#L91-L96)先提交 Manager 和事件发送服务，再依次等待。第一个服务超时只能说明这次等待失败。按成功作业筛选会漏掉已经生效的变化。只看期望数、更新数和就绪数，也可能漏掉仍在删除的旧副本。
+
+**怎么核**　分别保留作业结论、每个服务的运行摘要和首次连续核验通过的时间。时间用相邻两个有效原始采样的后一个，不推断首次切流时刻。超时后若部署代次又改变，在找到对应操作记录前保留归因缺口。用镜像路径和完整摘要回查构建与实际发布提交，再读取该提交声明的依赖。例如 [Aion 发布提交](https://github.com/world-sim-dev/aion/commit/710ad6791b00457505f08149b76fa514e58e0103)要求先部署 [VidMuse Zeus 的配套改动](https://github.com/world-sim-dev/vidmuse-zeus/pull/769)。核验接收端每个地区的实际代码，不能拿主线合并时间替代。把相同输入送入选定的两端判断逻辑，确认开关、已有授权和余额的组合。再用同一路径、同一时长的响应计数比较换版前后，区分正常业务拒绝和兼容问题。汇总指标不能证明单次误拒或受影响人数。复验方法与脱敏材料见 Orca 任务 118 的 e4184 附件。
