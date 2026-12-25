@@ -2,7 +2,7 @@
 name: sisyphus-shared-suite-scope-and-evidence-freshness
 type: pitfall
 created: 2026-12-16
-updated: 2026-12-21
+updated: 2026-12-26
 tags: [sisyphus, sandai-test, regression, evidence, release]
 links: [sisyphus, sisyphus-change-validation-architecture-review, runner-job-checkout-and-scan-attempt]
 ---
@@ -29,3 +29,9 @@ links: [sisyphus, sisyphus-change-validation-architecture-review, runner-job-che
 2. 对应到同仓同引用的成功扫描修订与实际检出提交，分支和提交的关系以扫描证据为准。缺少对应关系时列为待核。列表范围错误、实际创建的计划选错、Runner 执行错要分别核实。隔离回归至少覆盖空仓、同名节点、已停用仓、无归属、翻页、切仓、重扫和历史选集。
 3. 逐条核对准备、目标请求、断言与清理。[线程列表](https://github.com/world-sim-dev/sandai_test/blob/0ac44ce5150bf41490307ac10dcaa1721d7e0802/tests/api/integration/thread/test_threads.py#L51-L61)只验证基础响应和列表类型。[线程详情](https://github.com/world-sim-dev/sandai_test/blob/0ac44ce5150bf41490307ac10dcaa1721d7e0802/tests/api/integration/thread/test_threads.py#L137-L176)包含创建前置数据。目标请求为 GET 仍需按写入场景安排隔离数据。缺失文档的回退语义要有专门断言。
 4. 从[业务场景和功能用例](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/center_coverage.go#L82-L149)核对变更路径、配置键、有效关联与可检验的预期。另验[生成计划](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/modules/plans/change_selection.go#L103-L137)的轨道和执行记录，区分待人工回归、自动化候选、实际执行和验证通过。
+
+## 2026-12-26 · 分开核对项目绑定、分支脚本与同版执行
+
+**为什么**　[主线的脚本范围判断](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/modules/assets/case_scope.go#L47-L71)已区分项目范围和仓库分支范围。指定仓库与分支时，只取[成功扫描修订包含的成员](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/modules/assets/case_scope.go#L133-L158)。功能用例即使已绑定自动化节点，该分支仍可能没有可列出的脚本。项目范围有记录也不能证明该版本跑过。
+
+**怎么核**　用同一项目、同一节点分别请求项目清单和指定仓库分支的清单。记录仓库、分支、扫描修订及节点是否属于该次扫描，再独立检查执行报告的修订。没有成功修订时保留接口返回的缺失状态，提示核对分支和扫描记录。不要改用项目总数填充分支列表，也不要自动发起扫描。带实际 Go 处理器、隔离 MySQL 和合成数据的对照见 Orca 任务 136 的 e4186。

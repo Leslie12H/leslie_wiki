@@ -6,7 +6,7 @@
 - 2026-12-22：[上线单只读同步的 403 排查](domains/sisyphus/pitfalls/feishu-release-read-errors.md) — 区分平台鉴权、项目配置与飞书读取失败。
 - 2026-12-26：[Actions 发布参数和项目环境如何对齐](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md) — 区分复用参数、绑定环境和地区，再核服务地址、场景路径和运行绑定。附两套仓号的填法、分区预检字段，以及普通 dev 与上海 cn-dev 同名服务的辨别方法。
 - 2026-12-25：[单环境草稿与矩阵的冲突复验](domains/sisyphus/pitfalls/environment-draft-and-matrix-conflicts.md) — 核对跨视图保存、同名变量和掩码凭据的判冲边界。
-- 2026-12-26：[原型动效与操作含义的复核](domains/sisyphus/pitfalls/prototype-motion-acceptance.md) — 核对折叠断点、二级入口、滚动后的提示位置、项目切换、键盘、系统偏好，以及如何用冷启动对照定位导航超时。
+- 2026-12-26：[原型动效与操作含义的复核](domains/sisyphus/pitfalls/prototype-motion-acceptance.md) — 核对折叠断点、二级入口、滚动后的提示位置、项目切换、键盘、系统偏好，冷启动导航超时，以及双区上线单选中与悬停的差异。
 - 2026-12-26：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 核对回执、运行制品、阶段性 PR、强推历史、跨仓提测、默认部署、首服务冒烟、高风险回执转存、换版采样、相邻部署差异与待核迁移、多环境回执逐项核验、同一代码树的测试范围与多服务部署、双区构建路由、共享镜像预检错区反例、运行摘要复核、CI 漏选、数据库条件跳过、独立冻结必测清单、同刻预检、工作负载反查、多容器和跨区异名登记冲突、动态任务的同标签多摘要核对、站点与分发渠道的发布证据、超时后逐服务核对换版与跨仓依赖、定时任务退出与业务结果。
 - 2026-12-23：[VidMuse 与模型开放平台的上线审查场景基线](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md) — 15 项场景的服务边界、选例入口和覆盖缺口。
 - 2026-12-22：[变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md) — 核对共享桶路径、旧档读取与逐场景命中，分开判定对账和建计划。
@@ -874,7 +874,7 @@
 - 2026-12-25：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡、分页树挂载延迟和按压过程中控件替换引起的漏选。补充日志首包、登记控件与侧栏过渡逐帧检查。
 - 2026-12-23：[本机与 CI 的前端 gzip 预算差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md) — 固定同一产物切换 Node 复现 CI，按实际组件检查 V5 中文包与日期依赖，保持原门限。
 - 2026-12-17：[手工记录与地区结单的事务边界](domains/sisyphus/pitfalls/verdict-and-close-transaction-evidence.md) — 双账号提交、历史快照、缺正文和跨日时区的对照方法。
-- 2026-12-16：[共享测试仓的选集边界与证据时效](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md) — 同仓既有套件对照、场景解绑后的重新预检、分区回执与单用户配置的适用条件。 补充[仓库与分支范围、扫描修订及用例前置写入核验](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md#2026-12-21-选用例前先核对仓库分支和副作用)。
+- 2026-12-26：[共享测试仓的选集边界与证据时效](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md) — 同仓既有套件对照、场景解绑后的重新预检、分区回执与单用户配置的适用条件，以及项目绑定、分支脚本与同版执行的区别。 补充[仓库与分支范围、扫描修订及用例前置写入核验](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md#2026-12-21-选用例前先核对仓库分支和副作用)。
 - 2026-12-16：[Sisyphus 变更验证与架构审计入口](domains/sisyphus/refs/change-validation-architecture-review.md) — 对照测试修订、候选目标与逐项证据，附现状、技术架构和团队评审三份飞书指针。
 - 2026-12-15：[单仓部署公钥与采集凭据核验](domains/sisyphus/pitfalls/repository-deploy-key-checkout.md) — 对照密钥生成、引用归属、挂载、主机验证与冻结提交回执，核验跨页选仓和 SQL 提交后的确认重试。
 - 2026-12-15：[计划执行的跨实例验收](domains/sisyphus/pitfalls/plan-execution-receipt-verification.md) — 从目标类型和逐项回执核对 Runner 实际终态。
