@@ -4,7 +4,7 @@
 - 2026-12-23：[封版后按执行轮次记录手工结果](domains/sisyphus/pitfalls/sealed-plan-manual-round.md) — 同轮待办、四池实际权限、结果落库与报告门槛核对。附写库失败和零行更新的处理。
 - 2026-12-22：[手工用例移入回收站前核对未封版计划](domains/sisyphus/pitfalls/manual-plan-live-projection.md) — 实时投影、空快照及批次恢复后的版本核验。
 - 2026-12-22：[上线单只读同步的 403 排查](domains/sisyphus/pitfalls/feishu-release-read-errors.md) — 区分平台鉴权、项目配置与飞书读取失败。
-- 2026-12-23：[Actions 发布参数和项目环境如何对齐](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md) — 区分复用参数、绑定环境和地区，再核服务地址、场景路径和运行绑定。附两套仓号的填法与分区预检字段。
+- 2026-12-26：[Actions 发布参数和项目环境如何对齐](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md) — 区分复用参数、绑定环境和地区，再核服务地址、场景路径和运行绑定。附两套仓号的填法、分区预检字段，以及普通 dev 与上海 cn-dev 同名服务的辨别方法。
 - 2026-12-25：[单环境草稿与矩阵的冲突复验](domains/sisyphus/pitfalls/environment-draft-and-matrix-conflicts.md) — 核对跨视图保存、同名变量和掩码凭据的判冲边界。
 - 2026-12-25：[原型动效与操作含义的复核](domains/sisyphus/pitfalls/prototype-motion-acceptance.md) — 同视口核对侧栏、页签、键盘和系统偏好。
 - 2026-12-26：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 核对回执、运行制品、阶段性 PR、强推历史、跨仓提测、默认部署、首服务冒烟、高风险回执转存、换版采样、相邻部署差异与待核迁移、多环境回执逐项核验、同一代码树的测试范围与多服务部署、双区构建路由、共享镜像预检错区反例、运行摘要复核、CI 漏选、数据库条件跳过与独立冻结必测清单。

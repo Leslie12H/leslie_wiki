@@ -4471,3 +4471,4 @@
 - 2026-12-25 更新[上线单与环境版本](domains/sisyphus/refs/version-center-evidence.md)，记录跨仓整单拒绝与写入后丢回执的区分方法及隔离复核路径。
 - 2026-12-25 更新 [Sisyphus 部署回执](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充区分 CI 漏选、数据库条件跳过和隔离补测的复核方式。
 - 2026-12-26 更新 [Sisyphus 部署回执](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录防止执行回执缩减应测范围的反例与复验步骤。
+- 2026-12-26 更新 [Actions 发布参数与项目环境](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md)，补充地区参数与集群输入不一致时如何确认目标。
