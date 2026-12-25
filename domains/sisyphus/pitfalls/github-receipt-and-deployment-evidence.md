@@ -357,3 +357,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **Why**　[Zeus #829](https://github.com/world-sim-dev/zeus/actions/runs/51779464640) 一个构建作业产出两个镜像，其中一个镜像同时给多个服务使用。只调整[采集器的作业名匹配](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/versioncollector/worker/actions.go#L14-L62)后，按两区四服务、正式环境键与兼容别名重放时，把预检全部换到另一区、只换一条或删除预检，三个反例都能误通过。这是本地人为变造回执的对照实验，不能据此断言线上发生过错收。
 
 **How**　选用同一轮的成功预检，逐项比对完整镜像仓库路径、标签、区域、服务与摘要，再检查每个工作负载的实际副本。验收时保留未改动的阳性对照，另做单条错区、全部错区、证据缺失、路径同名异仓、服务缺失和授权不一致的反例。让作业名、运行号和提交保持一致，才能证明校验识别了真正的差异。
+
+## 2026-12-25 · PR 通过后，怎样发现被过滤和有条件跳过的业务用例
+
+**Why**　[VidMuse Zeus #804](https://github.com/world-sim-dev/vidmuse-zeus/pull/804) 修改支付宝结算和发票。[HotSpot 检查](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51801013236)有通过记录，但[工作流选中的测试类](https://github.com/world-sim-dev/vidmuse-zeus/blob/766977fd72699d8ee8f140dc14f33ae031fcbcb5/.github/workflows/hotspot23-check.yml#L59-L65)与本次修改的四个业务测试类没有重叠。隔离补跑时，即使这四个类都入选，[还原已下架套餐的用例](https://github.com/world-sim-dev/vidmuse-zeus/blob/766977fd72699d8ee8f140dc14f33ae031fcbcb5/modules/domain/src/test/java/co/sandai/zeus/domain/payment/invoice/AlipayInvoicePurchaseNamesTest.java#L44-L74)仍会在默认 H2 环境跳过。
+
+**How to apply**　先按提交与作业下载测试报告，将风险路径对应的类和方法逐项标为未选中、已跳过、通过或失败。对数据库条件核对[测试夹具](https://github.com/world-sim-dev/vidmuse-zeus/blob/766977fd72699d8ee8f140dc14f33ae031fcbcb5/modules/domain/src/test/java/co/sandai/zeus/domain/payment/invoice/InvoiceTestFixture.java#L50-L75)和实际测试库类型。使用本机临时实例，确认进程、数据目录和连接归属后复跑。逐项读 XML，原 CI 和隔离补测分别留存，重复用例不相加。dev 部署另从[实际分支使用的命名空间](https://github.com/world-sim-dev/vidmuse-zeus/blob/766977fd72699d8ee8f140dc14f33ae031fcbcb5/.github/workflows/base-deployment.yml#L92-L109)和运行摘要核对，不能按区域参数认领同名部署。对照样本见 Orca #118 的 e4146。
