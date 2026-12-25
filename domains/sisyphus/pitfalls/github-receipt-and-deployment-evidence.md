@@ -337,3 +337,11 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **Why**　[Zeus #1071](https://github.com/world-sim-dev/zeus/actions/runs/51769601823) 的工作流头提交与候选镜像标签不同。两个环境内同一个服务的副本数可能不同，多个服务也会共用摘要。两份日志中 dispatcher 和 batch_dispatcher 的就绪顺序相反。按行号关联会串服务，按摘要合并会少验目标。[dev 相邻两版](https://github.com/world-sim-dev/zeus/compare/9855463b754083a75c31c6e3d42bb60f4ab3704c...7aebcc8c7fb3561a0fc5b30848d59ea5c9258b66)没有新增迁移，[预发布旧标签到候选](https://github.com/world-sim-dev/zeus/compare/ff7d815fe061fa6b1daca95caee79b5a920d1ea6...7aebcc8c7fb3561a0fc5b30848d59ea5c9258b66)却有三份。
 
 **How to apply**　逐环境、作业、服务、部署对象关联预检、更新和就绪事件。对照更新前的镜像声明和更新目标，核对每个就绪副本的仓库及摘要。按该环境自己的基线比较，分开记录迁移文件、实际执行证据和被测时间窗。没有独立构建回执时，标签只能作为反查线索。多份相同的预检也不能证明更新后配置未变。[回执选择](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/integrations/github/dispatch_receipt.go#L59-L123)和[逐副本验证](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/integrations/github/version_receipt.go#L103-L152)可单独回放。
+
+## 2026-12-25 · 同一代码树如何区分两轮测试与两次服务部署
+
+**Why**　[Admin #1132](https://github.com/world-sim-dev/vidmuse-admin/pull/1132) 的分支提交、合并预览和主线提交各有不同的提交号，Git 根目录树相同。[PR 测试](https://github.com/world-sim-dev/vidmuse-admin/actions/runs/51769216906/job/160042306724) 与[主线测试](https://github.com/world-sim-dev/vidmuse-admin/actions/runs/51771910275/job/160051037803) 的选择条件却有差异。若只认目录树就会复用不完整的测试结果。若只认环境和提交号，还会把两个不同服务的部署合成一条。
+
+**How**　从测试作业的检出记录确认实际提交。把源码树、[测试选择条件](https://github.com/world-sim-dev/vidmuse-admin/blob/bf959e3109fe83417bf11875faa6cedd20a73fad/.github/workflows/admin-test.yml#L116-L122)、执行环境和用例版本一起核对。比较通过数量前先比已执行、跳过和被过滤的用例清单。没有清单就保留各轮统计，不能由数量差推出覆盖了哪些测试。
+
+按[部署依赖](https://github.com/world-sim-dev/vidmuse-admin/blob/bf959e3109fe83417bf11875faa6cedd20a73fad/.github/workflows/admin-cicd.yml#L27-L56)逐个关联部署编号、作业和工作负载。用[匹配应用仓库及标签的推送完成行](https://github.com/world-sim-dev/vidmuse-admin/actions/runs/51771910233/job/160051038398)确认构建摘要，排除构建工具和缓存。区分部署成功时已经完成的测试与随后补到的结果。实际运行摘要和冒烟结果按服务另取，两者缺失就标待核。

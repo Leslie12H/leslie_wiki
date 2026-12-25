@@ -4465,3 +4465,4 @@
 - 2026-12-25 更新 [GitHub 事件与部署验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充 PR 强推前的检查溯源和分母核验方法。
 - 2026-12-25 更新 [GitHub 事件与部署验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充同一 PR 多次部署时的范围核对、待核风险与测试报告边界。
 - 2026-12-25 更新 [Sisyphus 部署回执](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) 和 [历史证据](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md)，补充分环境基线、扫描身份、测试跳过和跨版本回放核验。
+- 2026-12-25 更新 [Sisyphus 部署回执](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充同一代码树下的测试选择差异、逐服务部署关联和镜像摘要辨别方法。
