@@ -894,6 +894,7 @@
 - [定时用例的 Admin 会话凭据过期](domains/sisyphus/pitfalls/scheduled-admin-jwt-expiry.md) — `event-tracking` setup 401 的时间线、Runner 凭据映射、Attempt 2 验证与账号池探测陷阱（2026-09-29）。补充 REST 与号池 MCP 凭据入口、环境变量明文边界以及 Job Secret 投影核对（2026-11-25）。 含 AI UI 创建权限与新注册 MCP 模式核对。 含长期凭据的有效期和轮换查证。 补跨发版验签查证。 补 GitHub Secret 保存与 Runner 生效边界。 补国内与海外签发入口。 含国内 Beta 列表 500 两层排查。
 
 ## Disciplines(职业知识)
+- 2026-12-25：[AI 参与交付时的验收方法](disciplines/testing/ai-assisted-delivery-verification.md) — 分开验收 Agent 生成代码、生成反例和模型本身，核对重试口径、分组评测与灰度恢复。
 - 2026-12-22：[对象写入幂等与索引恢复测试](disciplines/testing/object-write-idempotency.md) — 分别验证业务结果、写调用与持久索引。
 - 2026-12-14：[Orca 项目分组与工作树依赖安装](disciplines/dev/orca-project-groups-and-worktree-setup.md) — 回读分组成员、核对文件夹工作区的跨仓范围及 Node 子目录的初始化脚本。
 - 2026-12-22：[按组织和模型验收并发变更](disciplines/testing/model-concurrency-acceptance.md) — 七组对照实验、隔离资源、状态编排和放行证据。
