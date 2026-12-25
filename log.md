@@ -4475,3 +4475,4 @@
 - 2026-12-26 更新 [共享构建预检](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)和[侧栏验收](domains/sisyphus/pitfalls/prototype-motion-acceptance.md)，记录同刻日志、单一负例、折叠断点和提示位置复验。
 - 2026-12-26 补充[侧栏滚动与切项目验收](domains/sisyphus/pitfalls/prototype-motion-acceptance.md)，记录滚动量与提示偏差的测量方法和慢请求反例。
 - 2026-12-26 更新[服务与部署对照](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充同镜像多部署、同部署多容器和旧 Pod 的独立验证方法。
+- 2026-12-26 更新[前端交互验收](domains/sisyphus/pitfalls/prototype-motion-acceptance.md)，补充导航超时、业务断言和打包预览的分层复核方法。

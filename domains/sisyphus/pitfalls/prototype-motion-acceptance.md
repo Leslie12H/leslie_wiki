@@ -29,3 +29,9 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 **Why**　[导航实测修订](https://github.com/world-sim-dev/sisyphus/commit/c91033b1826094e624e5a2a9495e19dbb3977714)中，提示为了越过滚动容器边界而参照外侧栏定位。在 1024 × 450 像素的本地窗口，滚动 94 像素就让提示纵向偏离 94 像素。只量第一行会漏掉。另一次[切换项目检查](https://github.com/world-sim-dev/sisyphus/actions/runs/51818184515/job/160200817222)也显示，路由状态和界面更新可以有先后。同步观察路由发布的 8 次隔离对照里，发布当下仍然显示旧项目与旧筛选。
 
 **How to apply**　把最后一项滚动至可见，确认滚动量非零，依次用键盘和鼠标触发，测图标与提示中心的纵向距离。检查项目切换时，[先让新项目的套件请求保持未返回](https://github.com/world-sim-dev/sisyphus/blob/c91033b1826094e624e5a2a9495e19dbb3977714/frontend/src/app/composition/QuickExecutionScope.test.tsx#L70-L99)，从项目按钮确认目标界面已出现，立刻核对旧筛选、Git 引用与用例值，再放开请求核对新数据。负例只在临时副本去掉快速执行表单的项目隔离，验证残留能被测试抓到，恢复后重跑。
+
+## 2026-12-26 · 页面还未打开时如何区分功能失败与导航超时
+
+**为什么会误判**　[运行选项用例](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/frontend/e2e/ai-ui-runtime-options.spec.ts#L15-L24)先设置默认等待时限再打开页面。[浏览器配置](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/frontend/playwright.config.ts)默认启动本地开发服务，多个用例可以同时请求开发模块。用例名称描述的是后续业务操作，不能从名称判断执行到了哪一步。
+
+**如何核对**　对照[原失败作业](https://github.com/world-sim-dev/sisyphus/actions/runs/51823811312/job/160218752719)和[同提交重跑](https://github.com/world-sim-dev/sisyphus/actions/runs/51823811312/job/160223061928)。在追踪制品过期前校验摘要，再用同一时钟比较导航起止、脚本请求、首次业务接口及首次控件断言。超时后才发出的请求要单列，不能倒推为先前失败的原因。以同一提交、同一路由和相同模拟接口做开发服务与打包预览对照，分别记录页面加载和按钮出现时间。本机无法复现时保留未决原因，不能把开发服务超时换算为生产时延。详见 Orca 任务 136 的主线验收与浏览器启动对照。
