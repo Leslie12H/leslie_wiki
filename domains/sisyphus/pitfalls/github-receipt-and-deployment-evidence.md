@@ -381,3 +381,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **为什么会误判**　从服务目录查工作负载，会看不到未登记的部署。从镜像去重，又会把共用制品的多个发布对象合并。[Aion 的发布作业](https://github.com/world-sim-dev/aion/blob/710ad6791b00457505f08149b76fa514e58e0103/.github/workflows/manager-deploy.yml#L80-L97)会分开等候 Manager 和 Event Emitter。[A/B 服务](https://github.com/world-sim-dev/vidmuse-ab-test/blob/76dc709497d433b98fdd8685e2058b7646d9cf4b/deploy/k8s/base/deployment.yml#L29-L81)则在同一个 Pod 中声明应用与网关，另有[独立任务进程](https://github.com/world-sim-dev/vidmuse-ab-test/blob/76dc709497d433b98fdd8685e2058b7646d9cf4b/deploy/k8s/base/task-runner.yml#L1-L30)。[投影清单解析器](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/workflows/versioncollector/worker/projection_routes.go#L38-L98)对每组固定部署名和容器名，并拒绝重复项目和绑定。单项回放均通过，仍可能无法合并登记。
 
 **如何核对**　分别从项目目录和实际控制器列清单。按项目、环境、地区、命名空间、控制器、容器取交集和差集，另列定时任务、代理与观测组件。用同一采样时刻的 Deployment、ReplicaSet、Pod UID 及容器记录逐项对照，保留原始仓库写法。容器就绪、Pod 就绪与节点可用要分开。遇到旧记录先比较删除时间、所属副本集、节点状态和独立用量指标，队列消费者还要核对消费或租约。不要过滤掉不一致的记录来凑齐副本数，也不要从第三方镜像推断配置版本。用[离线回放入口](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/workflows/versioncollector/worker/projection_replay.go)重复验证相邻样本，再单测整份路由清单。合成环境号与新绑定只用于对照，生产独立核对真实授权。详见 Orca 任务 118 的 2026-12-26 主线回放。
+
+## 2026-12-26 · 单独能读入的部署组合后可能让整份映射不可用
+
+**为什么**　[路由读取](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/workflows/versioncollector/worker/projection_routes.go#L36-L103)约束同一绑定下两区的部署、容器同名，且禁止拆成多个同绑定组。双区 Web 同一服务有不同部署名，A/B 和数据看板同一环境有两个容器。即使修改了解析器，[登记映射](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/modules/deliveries/projection_pin.go#L25-L47)仍会拒绝相同绑定与环境的第二条记录。授权键可区分两个指纹，不能据此推断登记接口也支持。
+
+**怎么查**　按项目、服务、仓库、绑定、环境、实际部署和容器对齐。逐个读取后，分别测同组、拆组、加入已验证的其他项目、倒序、重复登记、跨环境和撤销。分别看采集器能否解析、API 是否返回每个项目的映射、是否已授权。模拟改名或拆绑定只能定位约束。不能用不存在的同名部署代替真实目标，也不能因模拟组合失败就断言生产加载过错误文件。复验材料见 Orca 任务 118 的 46 条绑定核对包。
