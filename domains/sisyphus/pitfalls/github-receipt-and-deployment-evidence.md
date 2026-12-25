@@ -262,3 +262,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **Why**　首页跨环境导入的[初始化脚本](https://github.com/world-sim-dev/vidmuse-admin/blob/e0613dfbb8f4d0c709f3fb352c7e44b9976485ee/apps/admin/script/migrate_home_import.py#L9-L19)依据表名决定是否创建，未校验已有表的字段和索引。[导入接口](https://github.com/world-sim-dev/vidmuse-admin/blob/e0613dfbb8f4d0c709f3fb352c7e44b9976485ee/apps/admin/service/home_promotion.py#L149-L154)和[后台消费入口](https://github.com/world-sim-dev/vidmuse-admin/blob/e0613dfbb8f4d0c709f3fb352c7e44b9976485ee/apps/admin/service/home_import_worker.py#L130-L146)另外检查站点和环境。把仓库里新增的脚本套到两地，会把未启用功能的地区误判为漏迁移，也可能忽略同名旧表的结构差异。
 
 **How to apply**　先从上线单确定地区和实际候选提交，逐区查最终渲染的启动顺序、站点、环境及目标库。对照[国际站启动配置](https://github.com/world-sim-dev/vidmuse-admin/blob/e0613dfbb8f4d0c709f3fb352c7e44b9976485ee/apps/admin/deploy/base/deployment.yml#L78-L95)与[上海发布脚本](https://github.com/world-sim-dev/vidmuse-admin/blob/e0613dfbb8f4d0c709f3fb352c7e44b9976485ee/deployment/scripts/vidmuse_cn_prod.py#L77-L103)。启用地区查建表顺序、唯一约束、已有表兼容性和多副本恢复。未启用地区查入口不可用、服务拒绝和任务不消费。仅凭代码无法认定站点实际配置。测试范围按在服到拟发布版本的完整差异取并集，同一路径可能既含前序改动，又含本次 PR 的改动。
+
+## 2026-12-25 · GitHub 投递超时怎样判断是否漏收
+
+**Why**　GitHub 投递记录中的失败码可能是等待响应头超时的结果。不能只看数值就认定是应用返回错误。[一次开始前的超时](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51282098428)发生在 requested，开始和完成都已入库。[另一次超时](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51527968216)发生在 completed，平台只收到开始。两次对版本跟踪的影响不同。
+
+**How to apply**　从[仓库投递记录](https://docs.github.com/en/rest/repos/webhooks#list-deliveries-for-a-repository-webhook)逐页取事件类型、动作、时间、尝试和接收结果。详情路径需要的数字 ID 可能超过 JavaScript 安全整数上限，用可保留完整精度的解析器转换为字符串，避免精度丢失引起 404。只按运行号、尝试号、提交和动作核应入库项，窗口开始之前创建但窗口内完成的运行也要计入。超时先区分是否收到响应头，再查入口时窗与邻近成功请求。入口没有匹配只能定位证据缺口。按[GitHub 失败投递说明](https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries)，补投需要另行处理。经授权只补缺少的事件，不能拿重跑业务作业代替。

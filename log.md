@@ -4453,3 +4453,4 @@
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充构建失败时追查镜像来源的方法，分开记录仓库地区、标签策略与顶层和平台摘要。
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充同区重名部署的归属、待删除副本的处理以及硬件构建的重试和跳过口径。
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充用站点和任务消费条件区分两区的建表检查与隔离回归。
+- 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充收件对账的超时判定、数字投递编号精度与跨窗口运行处理。
