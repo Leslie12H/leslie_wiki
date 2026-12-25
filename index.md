@@ -7,7 +7,7 @@
 - 2026-12-23：[Actions 发布参数和项目环境如何对齐](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md) — 区分复用参数、绑定环境和地区，再核服务地址、场景路径和运行绑定。附两套仓号的填法与分区预检字段。
 - 2026-12-25：[单环境草稿与矩阵的冲突复验](domains/sisyphus/pitfalls/environment-draft-and-matrix-conflicts.md) — 核对跨视图保存、同名变量和掩码凭据的判冲边界。
 - 2026-12-25：[原型动效与操作含义的复核](domains/sisyphus/pitfalls/prototype-motion-acceptance.md) — 同视口核对侧栏、页签、键盘和系统偏好。
-- 2026-12-25：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 按服务核对版本、回调超时、运行证据和测试范围，涵盖同区同名对象、站点标记、构建重试、滚动发布、分区启用条件与上线单预审。
+- 2026-12-25：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 按服务核对版本、回调超时、运行证据和测试范围，涵盖同区同名对象、站点标记、构建重试、滚动发布、分区启用条件与上线单预审，补充阶段性 PR、跨仓提测与部署范围的辨别。
 - 2026-12-23：[VidMuse 与模型开放平台的上线审查场景基线](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md) — 15 项场景的服务边界、选例入口和覆盖缺口。
 - 2026-12-22：[变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md) — 核对共享桶路径、旧档读取与逐场景命中，分开判定对账和建计划。
 - 2026-12-21：[Athena 通知重试耗尽后同 ID 回调受阻](domains/sandai-platform/pitfalls/notification-order-retry.md) — 顺序键残留、隔离复现与回调吞吐口径。补充过期后同 ID 再投递验证。
