@@ -393,3 +393,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **为什么**　[第 740 次工作流](https://github.com/world-sim-dev/aion/actions/runs/44560301471)里，[Runner 构建](https://github.com/world-sim-dev/aion/actions/runs/44560301471/job/135687558898)的检出和推送可以核对，其他服务失败使整轮标为失败。[按整轮状态选作业](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/integrations/github/version_pull.go#L53-L80)会漏掉这份构建依据。反过来，拿输出中的提交标签替所有任务认领版本，会把同一完整镜像名和标签下的另一份摘要也算进去。
 
 **怎么核对**　以项目、环境、地区和任务模板限定范围。在同一监控源里用命名空间、Pod UID、容器名及同一原始采样时间关联 Job 归属、容器镜像和运行状态。只在运行值为 1 时按非空镜像摘要汇总去重实例。将缺样、已结束和当前在运行分开，留意启动时短暂存在空摘要的序列。重新构建、镜像复制或节点缓存都需要额外证据，不能单凭两个摘要归因。核对[构建定义](https://github.com/world-sim-dev/aion/blob/e35d2a3a735421f6e6f95ea8050ce613483bcdf4/.github/workflows/runner-build.yml#L36-L64)、同一次尝试的作业、实际检出和完整推送路径，按摘要分别认领，保留总流程的失败。已发布模板、预热池、已领取沙箱、独立任务的证据分别保存。复验入口见 Orca 任务 118 的 Aion 动态任务与预热池附件。
+
+## 2026-12-26 · 同一提交在不同渠道需要不同的发布证据
+
+**为什么**　同一提交可以打出官网和控制台的国内、国际四份包。[网站标记生成规则](https://github.com/world-sim-dev/sandai-website/blob/f959b19112b9573d735839d28c22dc596db5857c/scripts/deploy/release-identity.mjs#L25-L38)把产品、地区、环境、提交和版本一起编码。只按提交合并会漏掉单站未换版，也可能把不同渠道的正常差异当成回滚。[帮助站的部署记录](https://api.github.com/repos/world-sim-dev/vidmuse-help-center/deployments/8719489552/statuses)还显示登记环境名和面向用户的目标域名需要分别核实。
+
+**怎么核**　先列目标域名及其对应产品、地区和分发方式。网站读取公开发布标记，独立校验该轮 GitHub 归档摘要和清单中的五个字段，用项目自己的规则重算后再比对。把前一份不同的清单和逐个替换字段的样本作反例。没有版本标记时，在相同目标地址逐个核对新修订才有的可见内容，结论只覆盖实际读取的页面。客户端分开记录源码声明、商店地区版本和已安装版本。插件分开记录[接收目录核验](https://github.com/world-sim-dev/vidmuse-plugins/blob/54bca1bc6e185fc5232df2678ffd1d902296a330/scripts/plugin_deploy/receive_bundle.py#L88-L146)与进程加载。可复验材料见 Orca 任务 118 的 e4183 附件。
