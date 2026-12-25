@@ -4478,3 +4478,4 @@
 - 2026-12-26 更新[前端交互验收](domains/sisyphus/pitfalls/prototype-motion-acceptance.md)，补充导航超时、业务断言和打包预览的分层复核方法。
 - 2026-12-26 更新[前端交互验收](domains/sisyphus/pitfalls/prototype-motion-acceptance.md)，补充开发服务首页可访问与页面脚本准备完成的隔离对照方法。
 - 2026-12-26 补充[版本跟踪验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，区分单路可读、批量配置可用、映射返回与授权。
+- 2026-12-26 补充[版本跟踪验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，按同一采样时间核动态任务，分别确认构建成功和各摘要的来源。

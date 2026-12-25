@@ -387,3 +387,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **为什么**　[路由读取](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/workflows/versioncollector/worker/projection_routes.go#L36-L103)约束同一绑定下两区的部署、容器同名，且禁止拆成多个同绑定组。双区 Web 同一服务有不同部署名，A/B 和数据看板同一环境有两个容器。即使修改了解析器，[登记映射](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/modules/deliveries/projection_pin.go#L25-L47)仍会拒绝相同绑定与环境的第二条记录。授权键可区分两个指纹，不能据此推断登记接口也支持。
 
 **怎么查**　按项目、服务、仓库、绑定、环境、实际部署和容器对齐。逐个读取后，分别测同组、拆组、加入已验证的其他项目、倒序、重复登记、跨环境和撤销。分别看采集器能否解析、API 是否返回每个项目的映射、是否已授权。模拟改名或拆绑定只能定位约束。不能用不存在的同名部署代替真实目标，也不能因模拟组合失败就断言生产加载过错误文件。复验材料见 Orca 任务 118 的 46 条绑定核对包。
+
+## 2026-12-26 · 动态 Runner 同一标签出现多个实际摘要
+
+**为什么**　[第 740 次工作流](https://github.com/world-sim-dev/aion/actions/runs/44560301471)里，[Runner 构建](https://github.com/world-sim-dev/aion/actions/runs/44560301471/job/135687558898)的检出和推送可以核对，其他服务失败使整轮标为失败。[按整轮状态选作业](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/integrations/github/version_pull.go#L53-L80)会漏掉这份构建依据。反过来，拿输出中的提交标签替所有任务认领版本，会把同一完整镜像名和标签下的另一份摘要也算进去。
+
+**怎么核对**　以项目、环境、地区和任务模板限定范围。在同一监控源里用命名空间、Pod UID、容器名及同一原始采样时间关联 Job 归属、容器镜像和运行状态。只在运行值为 1 时按非空镜像摘要汇总去重实例。将缺样、已结束和当前在运行分开，留意启动时短暂存在空摘要的序列。重新构建、镜像复制或节点缓存都需要额外证据，不能单凭两个摘要归因。核对[构建定义](https://github.com/world-sim-dev/aion/blob/e35d2a3a735421f6e6f95ea8050ce613483bcdf4/.github/workflows/runner-build.yml#L36-L64)、同一次尝试的作业、实际检出和完整推送路径，按摘要分别认领，保留总流程的失败。已发布模板、预热池、已领取沙箱、独立任务的证据分别保存。复验入口见 Orca 任务 118 的 Aion 动态任务与预热池附件。
