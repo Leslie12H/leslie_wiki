@@ -256,3 +256,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 [第 19 次构建的第三次尝试](https://github.com/world-sim-dev/athena/actions/runs/51414342830/attempts/3)补齐了四份有效摘要。[第 20 次](https://github.com/world-sim-dev/athena/actions/runs/51649482415)虽成功，[工作流已停用 HCU](https://github.com/world-sim-dev/athena/blob/f9814d0428f2758a5509895d7aacc4e631c4c03c/.github/workflows/nightly_image.yml#L85-L87)，MUSA 作业仍使用 [S5000 构建文件](https://github.com/world-sim-dev/athena/blob/f9814d0428f2758a5509895d7aacc4e631c4c03c/.github/workflows/nightly_image.yml#L55-L68)。
 
 按运行编号和尝试次数复核作业，校验当次清单包的摘要、提交和各行结果。跳过的型号显示本次未构建，上一份有效摘要留作历史。按硬件验收制品即可，不额外要求业务部署或逐个追踪任务实例。
+
+## 2026-12-25 · 同仓带建表脚本，哪些地区需要拦截
+
+**Why**　首页跨环境导入的[初始化脚本](https://github.com/world-sim-dev/vidmuse-admin/blob/e0613dfbb8f4d0c709f3fb352c7e44b9976485ee/apps/admin/script/migrate_home_import.py#L9-L19)依据表名决定是否创建，未校验已有表的字段和索引。[导入接口](https://github.com/world-sim-dev/vidmuse-admin/blob/e0613dfbb8f4d0c709f3fb352c7e44b9976485ee/apps/admin/service/home_promotion.py#L149-L154)和[后台消费入口](https://github.com/world-sim-dev/vidmuse-admin/blob/e0613dfbb8f4d0c709f3fb352c7e44b9976485ee/apps/admin/service/home_import_worker.py#L130-L146)另外检查站点和环境。把仓库里新增的脚本套到两地，会把未启用功能的地区误判为漏迁移，也可能忽略同名旧表的结构差异。
+
+**How to apply**　先从上线单确定地区和实际候选提交，逐区查最终渲染的启动顺序、站点、环境及目标库。对照[国际站启动配置](https://github.com/world-sim-dev/vidmuse-admin/blob/e0613dfbb8f4d0c709f3fb352c7e44b9976485ee/apps/admin/deploy/base/deployment.yml#L78-L95)与[上海发布脚本](https://github.com/world-sim-dev/vidmuse-admin/blob/e0613dfbb8f4d0c709f3fb352c7e44b9976485ee/deployment/scripts/vidmuse_cn_prod.py#L77-L103)。启用地区查建表顺序、唯一约束、已有表兼容性和多副本恢复。未启用地区查入口不可用、服务拒绝和任务不消费。仅凭代码无法认定站点实际配置。测试范围按在服到拟发布版本的完整差异取并集，同一路径可能既含前序改动，又含本次 PR 的改动。
