@@ -309,3 +309,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 
 1. 使用模拟工作流及隔离 MySQL，分别输入已允许范围内的 SQL、YAML 和普通内容变动。核对 Actions 审查状态、具体缺口、保存权限、按 notice_id 提交的响应，再读原审查。冲突要区分缺证、已失效及归属不符。不可为了展示风险而取消资格校验。
 2. 上线单另走[自动预审风险描述](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/center_trigger.go#L36-L55)，应分开核对待核状态与必核项，不能从上述响应推论全部评估被丢弃。真实接入还需核对事件来源和对应项目。三组隔离复验见 Orca #118 e4073。
+
+## 2026-12-25 · 如何把多次运行采样归为一次真实换版
+
+**为什么要分开核对**　[Blog #76](https://github.com/world-sim-dev/vidmuse-blog/pull/76) 有 PR 检查、[主线构建](https://github.com/world-sim-dev/vidmuse-blog/actions/runs/51752495001/job/159988391376)、[部署](https://github.com/world-sim-dev/vidmuse-blog/actions/runs/51752495001/job/159989101924)与持续采样。同一版会出现很多条记录。源码匹配、当前在服和已生成的评估各需各自的证据。以 [5d12fcc0 的采集路由](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/versioncollector/worker/actions.go) 为例，隔离对照只改 build-only 入口文件名，实际 cicd.yml 被拒，base-build.yml 通过。手工能对上摘要时，仍需检查自动接收条件。
+
+**怎样复验**　先对照同一次构建的检出提交、制品与完整摘要，保留所有副本的原始采样。以项目、服务、环境和地区为范围，对照前后稳定状态。保留中间换版记录，稳定后连续相同的观测只续记时间。A → B → A 包含两次变化，按摘要永久去重会漏报回退。配置也需独立比较。再用隔离库分开核对观测入账、回执迟到、重复请求、来源冲突及变更档案。此次补到匹配回执只得到参考提交，冲突后参考撤销，直接写入后未出现变更档案。无后台任务的隔离回放只验证写入行为。复核样本及可重跑测试见 Orca #118 e4074。
