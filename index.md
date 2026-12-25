@@ -6,8 +6,8 @@
 - 2026-12-22：[上线单只读同步的 403 排查](domains/sisyphus/pitfalls/feishu-release-read-errors.md) — 区分平台鉴权、项目配置与飞书读取失败。
 - 2026-12-26：[Actions 发布参数和项目环境如何对齐](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md) — 区分复用参数、绑定环境和地区，再核服务地址、场景路径和运行绑定。附两套仓号的填法、分区预检字段，以及普通 dev 与上海 cn-dev 同名服务的辨别方法。
 - 2026-12-25：[单环境草稿与矩阵的冲突复验](domains/sisyphus/pitfalls/environment-draft-and-matrix-conflicts.md) — 核对跨视图保存、同名变量和掩码凭据的判冲边界。
-- 2026-12-26：[原型动效与操作含义的复核](domains/sisyphus/pitfalls/prototype-motion-acceptance.md) — 核对折叠断点、二级入口、滚动后的提示位置、项目切换、键盘、系统偏好，冷启动导航超时，以及双区上线单选中与悬停的差异。
-- 2026-12-26：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 核对回执、运行制品、阶段性 PR、强推历史、跨仓提测、默认部署、首服务冒烟、高风险回执转存、换版采样、相邻部署差异与待核迁移、多环境回执逐项核验、同一代码树的测试范围与多服务部署、双区构建路由、共享镜像预检错区反例、运行摘要复核、CI 漏选、数据库条件跳过、独立冻结必测清单、同刻预检、工作负载反查、多容器和跨区异名登记冲突、动态任务的同标签多摘要核对、站点与分发渠道的发布证据、超时后逐服务核对换版与跨仓依赖、定时任务退出与业务结果、迟到更新与补收副作用。
+- 2026-12-26：[原型动效与操作含义的复核](domains/sisyphus/pitfalls/prototype-motion-acceptance.md) — 核对折叠断点、二级入口、滚动后的提示位置、项目切换、键盘、系统偏好，冷启动导航超时，双区上线单选中与悬停的差异，以及运行回执提示与项目切换。
+- 2026-12-26：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 核对回执、运行制品、阶段性 PR、强推历史、跨仓提测、默认部署、首服务冒烟、高风险回执转存、换版采样、相邻部署差异与待核迁移、多环境回执逐项核验、同一代码树的测试范围与多服务部署、双区构建路由、共享镜像预检错区反例、运行摘要复核、CI 漏选、数据库条件跳过、独立冻结必测清单、同刻预检、工作负载反查、多容器和跨区异名登记冲突、动态任务的同标签多摘要核对、站点与分发渠道的发布证据、超时后逐服务核对换版与跨仓依赖、定时任务退出与业务结果、迟到更新与补收副作用、夜测执行和性能判定。
 - 2026-12-23：[VidMuse 与模型开放平台的上线审查场景基线](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md) — 15 项场景的服务边界、选例入口和覆盖缺口。
 - 2026-12-22：[变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md) — 核对共享桶路径、旧档读取与逐场景命中，分开判定对账和建计划。
 - 2026-12-21：[Athena 通知重试耗尽后同 ID 回调受阻](domains/sandai-platform/pitfalls/notification-order-retry.md) — 顺序键残留、隔离复现与回调吞吐口径。补充过期后同 ID 再投递验证。

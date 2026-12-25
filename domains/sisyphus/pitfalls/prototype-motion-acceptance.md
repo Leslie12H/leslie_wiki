@@ -47,3 +47,9 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 **为什么**　[分区按钮](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/frontend/src/pages/releases/DeliveryPage.tsx#L262-L280)可以把当前分区正确写入地址与 aria-pressed，但[公共按钮](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/frontend/src/shared/ui/primitives/actions.tsx#L98-L105)的内联样式会覆盖选中轮廓。当指针停在另一个地区，用户可能把悬停当成选中。只检查地址和接口数据发现不了这个问题。
 
 **怎么核**　在隔离库中为同一上线单准备两个地区、各自的环境与快照。选中第二个地区，先把鼠标移出，再悬停第一个。对照实际选中标记、计算后的轮廓、地址、详情环境与刷新后的回读值。在深色主题下用键盘切换并缩窄视口。页面要能分辨当前查看的地区和每个地区的审查结论。复核样例见 Orca 任务 136 的 e4186 图册与接口明细。
+
+## 2026-12-26 · 验证运行按钮时先看回执里有什么
+
+**为什么**　[变更中心的工作流状态](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/frontend/src/pages/platform-home/ChangeCenter.tsx#L91-L96)来自 GitHub 的完成通知。[详情](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/frontend/src/pages/platform-home/ChangeCenter.tsx#L629-L660)可能同时显示分析和发送都跳过。只看绿色状态和“查看审查”会误以为已经审查过。另一个反例是外部检查成功，本地仍只有开始回执。
+
+**怎么核**　在隔离库重建脱敏读表，按绑定、仓库、运行和轮次对照列表与详情，分别核对工作流、审查和消息送达。以载荷内的 PR 编号核验回链。切换至慢响应空项目和同号对照项目，逐帧区分地址先变、旧项目名仍在、标题已变后仍见旧详情。收起导航后可能看不到标题，另看请求归属与数据内容。参见 Orca 任务 136 的 e4188，含主线和本地候选的对照。

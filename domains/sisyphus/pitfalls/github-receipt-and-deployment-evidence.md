@@ -417,3 +417,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **为什么**　[VidMuse Zeus 的 PR 802](https://github.com/world-sim-dev/vidmuse-zeus/pull/802) 最后一次更新回调超时，[同一提交的检查](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51718330674)却带有 PR 号，合并事件也已留档。在隔离库里把缺失的更新补回，按收件编号倒序会先读到更新、再读到合并。更新不会撤销合并。另一个容易忽略的差别是[分析与群发送条件](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/modules/runs/github_notifications_facade.go#L219-L246)按接收时的绑定判断。另一条已开启分析的绑定收到同一完成事件时，会独立产生任务。
 
 **怎么核**　先按项目和仓库区分未绑定与已绑定。按运行号、轮次、动作与完整提交核对 Actions。PR 以仓库、编号、动作、分支头、结果提交和事件更新时间识别同一次更新，单独保留接收时间。用源端合并状态、检查回执里的 PR 号和提交关系交叉核对。需要恢复时先在临时库重建收件，分别试一次缺失事件、同轮重复、并发重复和另一绑定，检查队列及实际新增记录。只给缺项制定补收范围，重新确认当前绑定和外发条件。参见 Orca 任务 118 的 e4187。
+
+## 2026-12-26 · 性能任务退出成功仍需单独读业务判定
+
+**为什么**　[Athena 夜测汇总](https://github.com/world-sim-dev/athena/actions/runs/51834861057/job/160314410060)里，成功退出的作业也有用例触发了性能回退提示。[判定规则](https://github.com/world-sim-dev/athena/blob/86b0bbb6494fd6da706651704455b4f158b57892/athena/disagg/devtools/perf/perf_report.py#L740-L774)分别比较端到端、处理阶段和保留显存。极短阶段增加几毫秒也可能触发标记。[自动定位](https://github.com/world-sim-dev/athena/blob/86b0bbb6494fd6da706651704455b4f158b57892/.github/scripts/perf_bisect.py#L173-L208)每条硬件路线只选择一个指标，首次抽样的提交不能直接归责。
+
+**怎么核**　同时保留构建摘要、作业是否完成、性能判定、实际在服版本。先从汇总分出资源不足且没有有效结果的组合，再以卡型和用例为单位统计标记。对照[定位任务的入参来源](https://github.com/world-sim-dev/athena/blob/86b0bbb6494fd6da706651704455b4f158b57892/.github/scripts/perf_bisect.py#L280-L321)，分开记录基线中位数、判定线、最近一次达标值与本轮观测。阶段变化给出绝对量，另取端到端证据。后续递归产生的验证镜像归入同一服务的检查记录。参见 Orca 任务 118 的 e4189。
