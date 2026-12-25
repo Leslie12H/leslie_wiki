@@ -345,3 +345,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **How**　从测试作业的检出记录确认实际提交。把源码树、[测试选择条件](https://github.com/world-sim-dev/vidmuse-admin/blob/bf959e3109fe83417bf11875faa6cedd20a73fad/.github/workflows/admin-test.yml#L116-L122)、执行环境和用例版本一起核对。比较通过数量前先比已执行、跳过和被过滤的用例清单。没有清单就保留各轮统计，不能由数量差推出覆盖了哪些测试。
 
 按[部署依赖](https://github.com/world-sim-dev/vidmuse-admin/blob/bf959e3109fe83417bf11875faa6cedd20a73fad/.github/workflows/admin-cicd.yml#L27-L56)逐个关联部署编号、作业和工作负载。用[匹配应用仓库及标签的推送完成行](https://github.com/world-sim-dev/vidmuse-admin/actions/runs/51771910233/job/160051038398)确认构建摘要，排除构建工具和缓存。区分部署成功时已经完成的测试与随后补到的结果。实际运行摘要和冒烟结果按服务另取，两者缺失就标待核。
+
+## 2026-12-25 · 双区发布怎样定位“回执能解析、任务却接不进来”
+
+**Why**　[Zeus #601](https://github.com/world-sim-dev/zeus/pull/601) 的[测试部署](https://github.com/world-sim-dev/zeus/actions/runs/51769601823)和合并后的[生产构建](https://github.com/world-sim-dev/zeus/actions/runs/51779464640)对应的 Git 根树相同，构建的两种镜像摘要都变了。同一构建作业输出多份镜像，多个服务又共享一份镜像。[Sisyphus 的 Magi 规则](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/versioncollector/worker/actions.go#L38-L51)仍按旧作业名分别匹配镜像。单独回放解析器会漏掉[工作负载登记校验](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/versioncollector/worker/grant.go#L56-L64)的拒绝。只拉构建的方式也[不读取部署工作流](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/versioncollector/worker/producer.go#L70-L74)。
+
+**How**　先核仓库、工作流版本、作业全名、环境和镜像对应的路由，用只替换作业名的对照定位差异。再按镜像仓库和完整摘要关联构建、跨区同步与[国内](https://github.com/world-sim-dev/zeus/actions/runs/51780203768/job/160077964990)、[美西](https://github.com/world-sim-dev/zeus/actions/runs/51780997916/job/160080291180)每个工作负载的逐副本结果。交叉交换两区回执、删掉共享镜像的任一服务或只改一个副本，均须拒绝。Git 根树相同只能支持源码对照，不能继承制品验证。另按变更清单为每区逐份查数据库工单、执行结果和时间，和首次换版时间比对，不能用分支名中的 migration 或部署成功代证。
