@@ -4481,3 +4481,4 @@
 - 2026-12-26 补充[版本跟踪验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，按同一采样时间核动态任务，分别确认构建成功和各摘要的来源。
 - 2026-12-26 补充[分渠道发布验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，分别核对各域名的发布清单、页面内容与客户端实际版本。
 - 2026-12-26 补充[超时后的换版核验](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，由实际发布提交定位配套仓库和依赖顺序，分开核验兼容性与接口指标。
+- 2026-12-26 补充[定时任务分层核验](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，按计划、作业、运行镜像和入口业务结果分别取证。
