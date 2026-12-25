@@ -7,7 +7,7 @@
 - 2026-12-23：[Actions 发布参数和项目环境如何对齐](domains/sisyphus/pitfalls/action-environment-and-scenario-binding.md) — 区分复用参数、绑定环境和地区，再核服务地址、场景路径和运行绑定。附两套仓号的填法与分区预检字段。
 - 2026-12-25：[单环境草稿与矩阵的冲突复验](domains/sisyphus/pitfalls/environment-draft-and-matrix-conflicts.md) — 核对跨视图保存、同名变量和掩码凭据的判冲边界。
 - 2026-12-25：[原型动效与操作含义的复核](domains/sisyphus/pitfalls/prototype-motion-acceptance.md) — 同视口核对侧栏、页签、键盘和系统偏好。
-- 2026-12-25：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 核对回执、运行制品、阶段性 PR、强推历史、跨仓提测、默认部署、首服务冒烟、高风险回执转存、换版采样、相邻部署差异与待核迁移。
+- 2026-12-25：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 核对回执、运行制品、阶段性 PR、强推历史、跨仓提测、默认部署、首服务冒烟、高风险回执转存、换版采样、相邻部署差异与待核迁移、多环境回执逐项核验。
 - 2026-12-23：[VidMuse 与模型开放平台的上线审查场景基线](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md) — 15 项场景的服务边界、选例入口和覆盖缺口。
 - 2026-12-22：[变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md) — 核对共享桶路径、旧档读取与逐场景命中，分开判定对账和建计划。
 - 2026-12-21：[Athena 通知重试耗尽后同 ID 回调受阻](domains/sandai-platform/pitfalls/notification-order-retry.md) — 顺序键残留、隔离复现与回调吞吐口径。补充过期后同 ID 再投递验证。
@@ -22,7 +22,7 @@
 - 2026-12-17：[Zeus 风控和错误映射的 Dev 验收入口](domains/sandai-platform/refs/zeus-risk-control-dev-acceptance.md) — 核对在线镜像与 Batch Worker 独立发布、逐行错误和余额暂停，按 Trace 与求值指标区分漏拦证据，按 ApiService 上报矩阵核对异步回包和退款，补充双区 Staging 规则快照 SQL 异常、库名核对、标识协议和规则求值超预算的取证，并记录旧任务按模态回退与真实参考媒体异步编解码测试，含正则修复与 Staging 独立 Batch Worker 的复验。
 
 - 2026-12-22：[MySQL 8.0.18 四池锁读 1142](domains/sisyphus/pitfalls/mysql8018-locking-reads.md) — 隔离复现、区分夹具和业务失败、项目行串行化、域内 guard 列权限与自增主键间隙锁、客户端超时后仍可能提交、单连接串读、归档与普通写入排队、跨池断连、套件目录夹具和迁移残表预检。 补充发布前后四池授权、首笔建目录与全量标签对账。核对停写迁移跳过条件和四池账号操作。
-- 2026-12-25：[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) — 扫描成员、重绑签认、计划冻结、缓存与迟到回包、报告子行归属、双阈值、定时回执、首败与复验隔离、分页总数、运行来源与返回路径、V5 微秒跨页排序、解绑版本校验、绑定列表回读失败、并发添加与窄屏抽屉、功能用例跨页引用和整组执行范围、服务变更路径去重与跨区排除、XMind 叶子计数、快速执行切项目时的路由与表单时序。
+- 2026-12-25：[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) — 扫描成员、重绑签认、计划冻结、缓存与迟到回包、报告子行归属、双阈值、定时回执、首败与复验隔离、分页总数、运行来源与返回路径、V5 微秒跨页排序、解绑版本校验、绑定列表回读失败、并发添加与窄屏抽屉、功能用例跨页引用和整组执行范围、服务变更路径去重与跨区排除、XMind 叶子计数、快速执行切项目时的路由与表单时序、扫描成员身份、集成测试跳过与历史数据准备。
 
 - 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 按执行尝试、实际检出与产物摘要核实发布，排查换基线后仍检出旧树、缓存失效和重复构建。附 Runner 配对材料的来源和比对方法。 附离线 OCI 导出名称、证明主体与同版恢复能力的判定。 含同版恢复、进程目录和退出回执核对。
 

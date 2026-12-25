@@ -331,3 +331,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 1. 从构建检出的提交和推送的镜像摘要出发，按服务逐一对齐部署前的镜像和就绪实例的运行摘要。多个服务可以共用一个镜像，仍要分别核对是否运转正常。部署时的就绪记录只能证明当时的状态。
 2. 同时保留[阶段累计变化](https://github.com/world-sim-dev/zeus/compare/ff7d815fe061fa6b1daca95caee79b5a920d1ea6...7aebcc8c7fb3561a0fc5b30848d59ea5c9258b66)和[相邻运行版本差异](https://github.com/world-sim-dev/zeus/compare/9855463b754083a75c31c6e3d42bb60f4ab3704c...7aebcc8c7fb3561a0fc5b30848d59ea5c9258b66)。本轮补测新增影响，同时继承在该服务、地区和版本组合下仍缺证的风险。迁移要查目标库的实际执行记录，不能据文件数判通过。
 3. 对[检查的附件](https://github.com/world-sim-dev/zeus/actions/runs/51756383389)先核对提交、运行轮次和附件摘要，再区分测试行、用例、套件与跳过项。报告未列出某个测试，只能记作这份报告未证明。其他工作流、本地复测和在线环境验证分开记录。共享 dev 还要排除验证期间被其他版本覆盖后又恢复的情形。
+
+## 2026-12-25 · 同一批镜像从 dev 进入两个预发布环境，如何核对
+
+**Why**　[Zeus #1071](https://github.com/world-sim-dev/zeus/actions/runs/51769601823) 的工作流头提交与候选镜像标签不同。两个环境内同一个服务的副本数可能不同，多个服务也会共用摘要。两份日志中 dispatcher 和 batch_dispatcher 的就绪顺序相反。按行号关联会串服务，按摘要合并会少验目标。[dev 相邻两版](https://github.com/world-sim-dev/zeus/compare/9855463b754083a75c31c6e3d42bb60f4ab3704c...7aebcc8c7fb3561a0fc5b30848d59ea5c9258b66)没有新增迁移，[预发布旧标签到候选](https://github.com/world-sim-dev/zeus/compare/ff7d815fe061fa6b1daca95caee79b5a920d1ea6...7aebcc8c7fb3561a0fc5b30848d59ea5c9258b66)却有三份。
+
+**How to apply**　逐环境、作业、服务、部署对象关联预检、更新和就绪事件。对照更新前的镜像声明和更新目标，核对每个就绪副本的仓库及摘要。按该环境自己的基线比较，分开记录迁移文件、实际执行证据和被测时间窗。没有独立构建回执时，标签只能作为反查线索。多份相同的预检也不能证明更新后配置未变。[回执选择](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/integrations/github/dispatch_receipt.go#L59-L123)和[逐副本验证](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/integrations/github/version_receipt.go#L103-L152)可单独回放。

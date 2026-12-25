@@ -121,3 +121,15 @@ links: [sisyphus]
 **Why**　路由通知订阅者和 React 更新页面可以发生在不同时间。[快速执行页](https://github.com/world-sim-dev/sisyphus/blob/224060aae8a028e464ef6b7c718ef78612e77403/frontend/src/app/composition/ApplicationComposition.tsx#L436-L440) 通过项目与用户标识重建表单。只等路径变化可能读到旧页，只等新请求完成又会漏掉新页刚显示时的错误。
 
 **How to apply**　取消切换时核原草稿。确认切换后挂起新项目的套件查询，同时记录首个目标项目标题、表单节点和请求归属。看到新项目名就检查旧表单已卸载、旧搜索词与选项已清空。最后放回新结果，再放回旧项目的迟到响应，确认选择和默认值始终属于新项目。
+
+## 2026-12-25 · 三阶段验证没有计划，先查扫描成员和 CI 跳过项
+
+**Why**　[三阶段集成测试](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/bootstrap/ci_runs_fourpool_mysql_test.go#L282-L315)在扫描后又手工写入同名用例，路径相同但 ID 与本次扫描成员不同。场景能匹配，计划仍会缺失。另一条测试直接使用空计划，掩盖了首个缺口。分权限账号或独立 MySQL socket 未提供时，相关测试会跳过，测试命令仍可成功退出。
+
+**How to apply**　先对照 [场景成员解析](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/modules/assets/scenario_versions.go) 与页面实际读取的用例列表。固定项目、仓库、分支、提交和扫描修订，选择正确的成员 ID，核对绑定与报告缺口，再验证可执行计划、运行记录和业务结果。让第二次扫描排队、成功，分别验证新建与旧请求重放的运行号和落库提交。用 `go test -json` 核对必跑测试都有终态及其跳过原因，单列基础环境、分权限环境和历史样本结果。
+
+## 2026-12-25 · 用旧写入器准备历史回放样本
+
+**Why**　[历史回放](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/modules/runs/project_replay_mysql_test.go#L21-L56)只建到 0014 就调用新版写入代码，后者已依赖 [0024 的写入保护](https://github.com/world-sim-dev/sisyphus/pull/178)，会在准备数据时先报 1146。此时尚未开始升级。
+
+**How to apply**　用[引入保护前的版本](https://github.com/world-sim-dev/sisyphus/commit/d39a3139b4f4d9c2b0df54e59ae21fcef518571c)在独立离线实例生成样本。先核对相同历史版本的迁移文件无差异，再用候选版本升级。含旧式对象链接的 0015 审查须验证预检拒绝、无迁移和原记录保留。0023 正例要验证重复升级零新增、两区结果回读、跨项目引用拒绝与旧制品仍未核验。保留保护表约束，不能为通过旧测试降低当前权限检查。
