@@ -315,3 +315,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **为什么要分开核对**　[Blog #76](https://github.com/world-sim-dev/vidmuse-blog/pull/76) 有 PR 检查、[主线构建](https://github.com/world-sim-dev/vidmuse-blog/actions/runs/51752495001/job/159988391376)、[部署](https://github.com/world-sim-dev/vidmuse-blog/actions/runs/51752495001/job/159989101924)与持续采样。同一版会出现很多条记录。源码匹配、当前在服和已生成的评估各需各自的证据。以 [5d12fcc0 的采集路由](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/versioncollector/worker/actions.go) 为例，隔离对照只改 build-only 入口文件名，实际 cicd.yml 被拒，base-build.yml 通过。手工能对上摘要时，仍需检查自动接收条件。
 
 **怎样复验**　先对照同一次构建的检出提交、制品与完整摘要，保留所有副本的原始采样。以项目、服务、环境和地区为范围，对照前后稳定状态。保留中间换版记录，稳定后连续相同的观测只续记时间。A → B → A 包含两次变化，按摘要永久去重会漏报回退。配置也需独立比较。再用隔离库分开核对观测入账、回执迟到、重复请求、来源冲突及变更档案。此次补到匹配回执只得到参考提交，冲突后参考撤销，直接写入后未出现变更档案。无后台任务的隔离回放只验证写入行为。复核样本及可重跑测试见 Orca #118 e4074。
+
+## 2026-12-25 · 强推后怎样还原一次 PR 触发的多次检查
+
+**为什么会少算或重复算**　[Zeus #601](https://github.com/world-sim-dev/zeus/pull/601) 同一版本会产生多条工作流。[Zeus Admin #57](https://github.com/world-sim-dev/zeus-admin/pull/57) 强制推送后，在最终提交列表里看不到先前跑过检查的部分代码。历史运行中关联 PR 数组有时为空，数组里的 PR 头也可能已更新。只比较当前分支头会漏算早期版本。
+
+**怎样核对**　按仓库数字 ID 与运行 ID 核对工作流数量，单独保留重试轮次。版本按仓库和运行自身的 head_sha 分组。优先采用原始运行关联的 PR 编号，再核对仓库、同名分支、PR 开放时间以及提交历史。强推时核对时间线 HeadRefForcePushedEvent 的前后提交。仅能通过旧版父提交链与时间推定的记录单列，附去除推定后的结果。同名分支可以复用，存在歧义时保留未关联。需求号与提测批次由工作项或明确的提测记录确认。样本范围与逐次链接见 Orca #118 e4075。

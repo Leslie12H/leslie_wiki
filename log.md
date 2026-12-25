@@ -4462,3 +4462,4 @@
 - 2026-12-25 更新 [GitHub 事件与部署验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充默认开发部署副作用、首服务冒烟及分阶段工作项反查。
 - 2026-12-25 更新 [GitHub 事件与部署验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充配置和迁移的回执转存反例及上线单预审边界。
 - 2026-12-25 更新 [GitHub 事件与部署验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充构建路由与运行采样对照、重复采样和回退的判别。
+- 2026-12-25 更新 [GitHub 事件与部署验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充 PR 强推前的检查溯源和分母核验方法。
