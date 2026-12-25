@@ -2,7 +2,7 @@
 name: sisyphus-browser-checks-and-visible-controls
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [sisyphus, playwright, ci, frontend, accessibility]
 links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 ---
@@ -65,3 +65,9 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 **Why**　2026-12-22 [主线 Frontend quality](https://github.com/world-sim-dev/sisyphus/actions/runs/51013185254/job/157497732700) 失败在 [CaseIndexLiveLogPanel.test.tsx 第 57 行](https://github.com/world-sim-dev/sisyphus/blob/611a98854251d127f0508a5c65082b7cc866f933/frontend/src/domains/automation-cases/ui/CaseIndexLiveLogPanel.test.tsx#L49-L65)。面板已经挂载、连接状态已显示时，首包可能还没到，或界面还没同步正文。等待面板标签后立即同步查询进度文本会读到中间状态。
 
 **How to apply**　2026-12-22 本地隔离实验每轮只改变一个条件，分别仅延迟首包 80 ms、仅延迟界面同步 80 ms，原测试两组各失败 20/20。改为异步等待原文 `Receiving objects: 42%` 出现，保留 41% 已消失、工具栏、非弹窗和订阅等断言，两组各通过 20/20。80 ms 只用于注入延迟。实验说明两条路径都能触发失败，无法据此确定 Linux 当次自然触发路径，也未证明修复已上线。
+
+## 2026-12-25 · 控件可见性和过渡中间帧要分开验证
+
+**Why**　[服务登记脚本](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/frontend/scripts/version-joint.mjs#L89-L125)使用旧入口名称，未覆盖[管理员手动填写折叠区](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/frontend/src/pages/releases/versions/RegisteredTargets.tsx#L158-L175)。脚本找不到按钮并不能说明后端拒绝。另一次侧栏候选版验收中，起点和终点截图正常，展开的第一帧却出现标志压住正文、分组标题竖排。单看整页横向滚动宽度也查不到。
+
+**How**　先按真实可见名称操作，核对选项标签、折叠状态、合法与不合法输入，再刷新并由后端断言登记关系。替换了浏览器驱动就单列验证范围。过渡测试从编译后的页面读取网格和侧栏的 CSS 动画，暂停在相同进度，分别测量标志边缘、侧栏宽度、正文起点、图标纵坐标和整页溢出。收起和展开要分开测。根据当时可用宽度显示文字，保持图标位置稳定。再查系统减弱动效、个人偏好和小屏切换。逐帧取样能检查布局，不能用来报告实际帧率。

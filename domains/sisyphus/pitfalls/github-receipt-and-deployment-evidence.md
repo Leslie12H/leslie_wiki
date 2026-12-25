@@ -351,3 +351,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **Why**　[Zeus #601](https://github.com/world-sim-dev/zeus/pull/601) 的[测试部署](https://github.com/world-sim-dev/zeus/actions/runs/51769601823)和合并后的[生产构建](https://github.com/world-sim-dev/zeus/actions/runs/51779464640)对应的 Git 根树相同，构建的两种镜像摘要都变了。同一构建作业输出多份镜像，多个服务又共享一份镜像。[Sisyphus 的 Magi 规则](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/versioncollector/worker/actions.go#L38-L51)仍按旧作业名分别匹配镜像。单独回放解析器会漏掉[工作负载登记校验](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/versioncollector/worker/grant.go#L56-L64)的拒绝。只拉构建的方式也[不读取部署工作流](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/versioncollector/worker/producer.go#L70-L74)。
 
 **How**　先核仓库、工作流版本、作业全名、环境和镜像对应的路由，用只替换作业名的对照定位差异。再按镜像仓库和完整摘要关联构建、跨区同步与[国内](https://github.com/world-sim-dev/zeus/actions/runs/51780203768/job/160077964990)、[美西](https://github.com/world-sim-dev/zeus/actions/runs/51780997916/job/160080291180)每个工作负载的逐副本结果。交叉交换两区回执、删掉共享镜像的任一服务或只改一个副本，均须拒绝。Git 根树相同只能支持源码对照，不能继承制品验证。另按变更清单为每区逐份查数据库工单、执行结果和时间，和首次换版时间比对，不能用分支名中的 migration 或部署成功代证。
+
+## 2026-12-25 · 共享构建只补作业名会错收其他地区的证据
+
+**Why**　[Zeus #829](https://github.com/world-sim-dev/zeus/actions/runs/51779464640) 一个构建作业产出两个镜像，其中一个镜像同时给多个服务使用。只调整[采集器的作业名匹配](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/versioncollector/worker/actions.go#L14-L62)后，按两区四服务、正式环境键与兼容别名重放时，把预检全部换到另一区、只换一条或删除预检，三个反例都能误通过。这是本地人为变造回执的对照实验，不能据此断言线上发生过错收。
+
+**How**　选用同一轮的成功预检，逐项比对完整镜像仓库路径、标签、区域、服务与摘要，再检查每个工作负载的实际副本。验收时保留未改动的阳性对照，另做单条错区、全部错区、证据缺失、路径同名异仓、服务缺失和授权不一致的反例。让作业名、运行号和提交保持一致，才能证明校验识别了真正的差异。
