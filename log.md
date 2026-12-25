@@ -4459,3 +4459,4 @@
 - 2026-12-25 更新 [GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充滚动期间就绪数达标的反例和模拟新单、迟到构建回执与候选移动的隔离复验方法。
 - 2026-12-25 新增 [环境草稿冲突复验](domains/sisyphus/pitfalls/environment-draft-and-matrix-conflicts.md) 与 [原型动效验收](domains/sisyphus/pitfalls/prototype-motion-acceptance.md)，记录跨视图写入和减少动态效果的反例。
 - 2026-12-25 更新 [GitHub 事件与部署验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，增加画布分档报价的跨仓提测反例与共享环境复验方法。
+- 2026-12-25 更新 [GitHub 事件与部署验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充默认开发部署副作用、首服务冒烟及分阶段工作项反查。

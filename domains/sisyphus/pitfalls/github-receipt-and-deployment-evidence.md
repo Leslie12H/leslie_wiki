@@ -291,3 +291,12 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 2. 分别核对需求范围和环境范围。前者按各 PR 的共同祖先到分支头核对。后者按同一环境、地区、服务上一个已知版本到实际候选制品核对，另外列出配置、开关和夹带的变更。缺运行证据时只列候选。共享 dev 在运行前后都要复核版本，换版影响的结果须重新确认。
 3. 提测时保存可复现的集成版本、环境、验收条件和配置依据。同仓多个分支须先确认合并后的代码，跨仓无序来源可归一化去重，保留真正的发布先后依赖。重放同一提测不应产生新评估。有意回退仍保留为新修订。
 4. 上线单引用本次发布涉及的提测结果，并另查未覆盖差异。受监控环境确实换版时，即使缺单也要识别并单列。以上为验收方法与方案，核实系统能力要另查[多来源修订实现](https://github.com/world-sim-dev/sisyphus/blob/615ef418f7d2a10eacb906f18d3bde7100ccf1c2/backend/internal/workflows/center_analysis.go#L64-L157)、实际启用的规则及评估记录。
+
+## 2026-12-25 · 为什么要把提测与开发环境部署分开
+
+**Why:** [创建发布包](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/modules/pipelines/service.go#L54-L105)在未传模式且满足制品、权限和环境条件时进入 dev_integration。[部署结束后的冒烟](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/modules/pipelines/rollout.go#L184-L201)只按部署顺序首个服务选择预设。把开发进度记录直接接到该接口可能覆盖共享环境，且 ready 无法证明整项需求已通过。
+
+**How to apply:**
+
+1. 用内存记录器替代外部部署与测试，传两个完整制品，不配置额外服务顺序。交换输入，核对部署调用、冒烟目标和最终状态。再分别检查缺镜像摘要、显式开发集成、受控发布。记录中的服务名只代表请求目标，需要另看实际套件结果才能认定业务覆盖。复验包见 Orca #118 e4069。
+2. 提测先关联工作项和候选范围，保存版本依据。确需部署时另行确认目标和制品。用项目、空间、类型、编号组合反查[用例](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/modules/assets/http.go#L18-L22)与[计划](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/modules/plans/http_plans.go#L14-L18)。跨阶段可共享用例或计划，不能据此推断通过或飞书已同步。
