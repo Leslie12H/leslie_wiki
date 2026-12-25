@@ -2,7 +2,7 @@
 name: github-receipt-and-deployment-evidence
 type: pitfall
 created: 2026-12-22
-updated: 2026-12-25
+updated: 2026-12-26
 tags: [sisyphus, github, webhook, acceptance]
 links: [sisyphus, change-center-archive-and-direct-trace, release-review-high-risk-scenarios-baseline]
 ---
@@ -363,3 +363,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **Why**　[VidMuse Zeus #804](https://github.com/world-sim-dev/vidmuse-zeus/pull/804) 修改支付宝结算和发票。[HotSpot 检查](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51801013236)有通过记录，但[工作流选中的测试类](https://github.com/world-sim-dev/vidmuse-zeus/blob/766977fd72699d8ee8f140dc14f33ae031fcbcb5/.github/workflows/hotspot23-check.yml#L59-L65)与本次修改的四个业务测试类没有重叠。隔离补跑时，即使这四个类都入选，[还原已下架套餐的用例](https://github.com/world-sim-dev/vidmuse-zeus/blob/766977fd72699d8ee8f140dc14f33ae031fcbcb5/modules/domain/src/test/java/co/sandai/zeus/domain/payment/invoice/AlipayInvoicePurchaseNamesTest.java#L44-L74)仍会在默认 H2 环境跳过。
 
 **How to apply**　先按提交与作业下载测试报告，将风险路径对应的类和方法逐项标为未选中、已跳过、通过或失败。对数据库条件核对[测试夹具](https://github.com/world-sim-dev/vidmuse-zeus/blob/766977fd72699d8ee8f140dc14f33ae031fcbcb5/modules/domain/src/test/java/co/sandai/zeus/domain/payment/invoice/InvoiceTestFixture.java#L50-L75)和实际测试库类型。使用本机临时实例，确认进程、数据目录和连接归属后复跑。逐项读 XML，原 CI 和隔离补测分别留存，重复用例不相加。dev 部署另从[实际分支使用的命名空间](https://github.com/world-sim-dev/vidmuse-zeus/blob/766977fd72699d8ee8f140dc14f33ae031fcbcb5/.github/workflows/base-deployment.yml#L92-L109)和运行摘要核对，不能按区域参数认领同名部署。对照样本见 Orca #118 的 e4146。
+
+## 2026-12-26 · 必测清单要独立于执行回执
+
+**Why**　[VidMuse Zeus #804](https://github.com/world-sim-dev/vidmuse-zeus/pull/804) 的 [CI 检查](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51801013236)没有选中本次核对的计费方法，本地 H2 补测又[有条件地跳过了已下架套餐还原](https://github.com/world-sim-dev/vidmuse-zeus/blob/766977fd72699d8ee8f140dc14f33ae031fcbcb5/modules/domain/src/test/java/co/sandai/zeus/domain/payment/invoice/AlipayInvoicePurchaseNamesTest.java#L44-L74)。若执行器只用已跑方法填写应测项与实测项，两份清单会完全相同，缺项却没有消失。此问题在 Sisyphus 隔离架构稿复现，不能当成一次真实生产放行。
+
+**How to apply**　明确提测时由可信方按项目、修订、服务、环境和地区保存必测项。按稳定标识区分类与方法，用冻结清单对照逐项执行结果，分别列出未选、跳过与失败。回执不可缩减范围，换序、去重和相同制品重跑不改变范围，调整必测集合需重新评估。验收时故意同时删除两个列表中的一项，并把结果换成同项目另一服务的回执，确认仍能点名漏测或错配。真实运行版本与逐服务冒烟要另外核实。离线复验脚本与修订记录在 Orca #159 e4152 和 #118 e4153。

@@ -4470,3 +4470,4 @@
 - 2026-12-25 更新 [Sisyphus 部署回执](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) 与[浏览器验收](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md)，补充共享镜像预检反例、登记控件与收展中间帧核验。
 - 2026-12-25 更新[上线单与环境版本](domains/sisyphus/refs/version-center-evidence.md)，记录跨仓整单拒绝与写入后丢回执的区分方法及隔离复核路径。
 - 2026-12-25 更新 [Sisyphus 部署回执](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充区分 CI 漏选、数据库条件跳过和隔离补测的复核方式。
+- 2026-12-26 更新 [Sisyphus 部署回执](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，记录防止执行回执缩减应测范围的反例与复验步骤。
