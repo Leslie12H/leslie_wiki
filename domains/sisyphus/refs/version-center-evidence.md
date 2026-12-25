@@ -2,7 +2,7 @@
 name: sisyphus-version-center-evidence
 type: reference
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-25
 tags: [sisyphus, feishu-project, github-actions, version-center, release]
 links: [sisyphus-feishu-project-release-verification, release-quality-attempt, mysql8018-locking-reads]
 ---
@@ -84,3 +84,9 @@ links: [sisyphus-feishu-project-release-verification, release-quality-attempt, m
 1. 按项目读取[服务目录](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/version_http.go)直至最后一页。用项目、仓库和服务键分别比较写前、写后与独立页面。检查默认测试仓及扫描开关，另外读取[已授权目标](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/workflows/version_targets.go)和[工作流通知](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/modules/runs/http_github_notifications.go#L294-L325)。构建制品、客户端和文档站各自核对发布渠道。
 2. 对同一服务、地区与工作负载，取前后两次实际部署制品对应的源码范围。对照 VidMuse 的[完整差异](https://github.com/world-sim-dev/vidmuse-zeus/compare/b50c66b44914ce8ff7f3b1fcd1c6eb72b130af0a...4c9a4774a23c9b351fdadfcc97ffa2bc7b08356b)与[最后一次提交](https://github.com/world-sim-dev/vidmuse-zeus/commit/4c9a4774a23c9b351fdadfcc97ffa2bc7b08356b)，仅查后者会漏掉 Thread 主文档缺失场景。对照同镜像的[Dispatcher](https://github.com/world-sim-dev/zeus/actions/runs/50794637826/job/156753430391)与[OpenAPI](https://github.com/world-sim-dev/zeus/actions/runs/50795138397/job/156755122558)时，核对实际 Deployment 和容器。按服务核查配置键、迁移和断言，保留未覆盖场景。
 3. 用监控作旁证时取区间向量最后的**原始样本时间**，不能用面板求值时刻刷新旧样本。每区至少核对两轮。先查控制器观察代次与期望代次，再核对期望、实际、已更新与就绪副本数。沿 ReplicaSet 和 Pod 控制器名称核对归属，按命名空间、Pod 名、UID 和指定容器逐个比对就绪与运行摘要。只得到名称时不要声称核过上层对象 UID。监控账号的查询成功、采集服务真实读取、数据落库和版本页面刷新需要分别取证。
+
+## 2026-12-25 跨仓整单冲突与确认回执丢失
+
+**Why**　同样是页面没有显示成功，业务结果可能相反。在本机临时 MySQL、模拟飞书来源和编译版页面上复核，两仓两区共四行。[服务端最后一次核单](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/bootstrap/version_source_mysql_test.go#L117-L149)时只改最后一行，确认请求返回 409，查询本次回执返回 404，数据库没有新增确认。另一个[丢回执样本](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/bootstrap/version_recovery_mysql_test.go#L93-L125)在写入后模拟 503，再查回执得到 200 和第 1 版的四行。此时原单已变。两个样本都不能用最新原单替代当时的提交。
+
+**How**　按项目、空间、工作项类型与 ID 核对原请求，保留父修订、请求号与完整候选。在[原请求的回执查询](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/frontend/src/pages/releases/releaseSource.ts#L73-L105)中核对历史标记、请求号和修订，查到后只展示历史结果，单独说明原单是否变化。遇到冲突，先分清是读取来源还是提交确认被拒绝。只有明确拒绝并查无本次回执时，才提示整单未确认。超时、服务错误或回执接口读失败都要保留不确定性，禁止盲目重发。验收时统计提交请求次数，另外回读确认记录数、候选逐行内容，再查正式档案和外部写入各自的证据。

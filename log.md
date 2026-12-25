@@ -4468,3 +4468,4 @@
 - 2026-12-25 更新 [Sisyphus 部署回执](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充同一代码树下的测试选择差异、逐服务部署关联和镜像摘要辨别方法。
 - 2026-12-25 更新 [Sisyphus 部署回执](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，补充双区构建路由拒绝的定位方法、同树异制品与迁移核验边界。
 - 2026-12-25 更新 [Sisyphus 部署回执](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) 与[浏览器验收](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md)，补充共享镜像预检反例、登记控件与收展中间帧核验。
+- 2026-12-25 更新[上线单与环境版本](domains/sisyphus/refs/version-center-evidence.md)，记录跨仓整单拒绝与写入后丢回执的区分方法及隔离复核路径。
