@@ -4483,3 +4483,4 @@
 - 2026-12-26 补充[超时后的换版核验](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，由实际发布提交定位配套仓库和依赖顺序，分开核验兼容性与接口指标。
 - 2026-12-26 补充[定时任务分层核验](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，按计划、作业、运行镜像和入口业务结果分别取证。
 - 2026-12-26 补充[双区选中反馈](domains/sisyphus/pitfalls/prototype-motion-acceptance.md)与[分支脚本核对](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md)，记录悬停下的分区辨认和无成功扫描时的取数差异。
+- 2026-12-26 补充[PR 迟到更新与补收核验](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，区分事件时间、收件次序、源端合并状态与不同绑定的任务入队。

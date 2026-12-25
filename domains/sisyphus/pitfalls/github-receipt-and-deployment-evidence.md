@@ -411,3 +411,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **为什么**　清理策略会删掉历史 Job，只看当前列表可能漏掉失败。执行入口决定了进程的返回值。在 [Aion 扣费清理入口](https://github.com/world-sim-dev/aion/blob/710ad6791b00457505f08149b76fa514e58e0103/apps/manager/script/model_api_deduction_sweeper.py#L44-L70)，取消失败和缺配置跳过会写入日志，但这两项自身不会使入口返回失败。[闲置清理入口](https://github.com/world-sim-dev/aion/blob/710ad6791b00457505f08149b76fa514e58e0103/apps/manager/script/pa_schedule_inactivity.py#L39-L48)遇到处理失败或通知失败都会返回失败。只看 Job 的颜色既可能漏报，也分不清失败环节。
 
 **怎么核**　固定时区和窗口，按每个计划应运行的时间独立计数。分段查创建时间、成功状态与失败条件，按创建时间选取窗口，按集群、命名空间和作业名去重后与整窗汇总对照，另列无终态的次数。缺 Job 到计划的归属时，写明名称和时间的匹配依据。按 Job 与 Pod 归属、UID、容器名核对实际镜像摘要，再回查构建提交和对应入口。对同版本入口模拟成功、跳过、部分失败和全失败，核对真实日志的业务计数。缺日志时保留未知，不能用合成数据代替或直接重跑有副作用的任务。固定查询和离线复验见 Orca 任务 118 的 e4185 附件。
+
+## 2026-12-26 · 迟到的 PR 更新与补收的副作用
+
+**为什么**　[VidMuse Zeus 的 PR 802](https://github.com/world-sim-dev/vidmuse-zeus/pull/802) 最后一次更新回调超时，[同一提交的检查](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51718330674)却带有 PR 号，合并事件也已留档。在隔离库里把缺失的更新补回，按收件编号倒序会先读到更新、再读到合并。更新不会撤销合并。另一个容易忽略的差别是[分析与群发送条件](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/backend/internal/modules/runs/github_notifications_facade.go#L219-L246)按接收时的绑定判断。另一条已开启分析的绑定收到同一完成事件时，会独立产生任务。
+
+**怎么核**　先按项目和仓库区分未绑定与已绑定。按运行号、轮次、动作与完整提交核对 Actions。PR 以仓库、编号、动作、分支头、结果提交和事件更新时间识别同一次更新，单独保留接收时间。用源端合并状态、检查回执里的 PR 号和提交关系交叉核对。需要恢复时先在临时库重建收件，分别试一次缺失事件、同轮重复、并发重复和另一绑定，检查队列及实际新增记录。只给缺项制定补收范围，重新确认当前绑定和外发条件。参见 Orca 任务 118 的 e4187。
