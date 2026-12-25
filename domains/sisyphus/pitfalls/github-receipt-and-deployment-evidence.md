@@ -300,3 +300,12 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 
 1. 用内存记录器替代外部部署与测试，传两个完整制品，不配置额外服务顺序。交换输入，核对部署调用、冒烟目标和最终状态。再分别检查缺镜像摘要、显式开发集成、受控发布。记录中的服务名只代表请求目标，需要另看实际套件结果才能认定业务覆盖。复验包见 Orca #118 e4069。
 2. 提测先关联工作项和候选范围，保存版本依据。确需部署时另行确认目标和制品。用项目、空间、类型、编号组合反查[用例](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/modules/assets/http.go#L18-L22)与[计划](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/modules/plans/http_plans.go#L14-L18)。跨阶段可共享用例或计划，不能据此推断通过或飞书已同步。
+
+## 2026-12-25 · 高风险变更为什么在 Actions 详情可见，却没有变更档案
+
+**Why:** 在 [5d12fcc0](https://github.com/world-sim-dev/sisyphus/tree/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890) 的相同文件树上，[差异识别](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/integrations/github/release_delta.go#L94-L102)会为配置和迁移标记缺证。[按回执转存](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/center_notice.go#L17-L56)要求当前有效、状态就绪且没有缺口。仅看变更中心的报告数会忽略已被识别但留在收件详情的高风险项。
+
+**How to apply:**
+
+1. 使用模拟工作流及隔离 MySQL，分别输入已允许范围内的 SQL、YAML 和普通内容变动。核对 Actions 审查状态、具体缺口、保存权限、按 notice_id 提交的响应，再读原审查。冲突要区分缺证、已失效及归属不符。不可为了展示风险而取消资格校验。
+2. 上线单另走[自动预审风险描述](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/workflows/center_trigger.go#L36-L55)，应分开核对待核状态与必核项，不能从上述响应推论全部评估被丢弃。真实接入还需核对事件来源和对应项目。三组隔离复验见 Orca #118 e4073。
