@@ -23,3 +23,9 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 **Why**　桌面布局可以隐藏顶栏，折叠又能隐藏侧栏子项。两个条件相交时，用户失去二级入口。不同模块用导航或页签表达同一用途，检查单一角色会漏测。项目、导航、账户的提示即使共用相同 CSS，绝对定位的参照容器也可能不同。见 [Sisyphus 侧栏修订](https://github.com/world-sim-dev/sisyphus/pull/212)。
 
 **How to apply**　用[导航回归用例](https://github.com/world-sim-dev/sisyphus/pull/212/files)对照当前断点，在断点前后各一像素和中间宽度分别展开、收起、打开移动抽屉。逐个验证设置、交付质量和工作台子项能获得焦点且能点击。鼠标和键盘分别触发项目、导航、账户提示，量提示框左缘到侧栏右缘的实际间隔，排除原生与自定义提示重叠。用带浮动控件的页面验证菜单层级，按 Esc 检查焦点归还。关闭动效后直接加载项目管理页，检查计算样式，区分实际复现和单靠静态导入顺序推测的风险。
+
+## 2026-12-26 · 滚动定位与切换项目都要观测实际界面
+
+**Why**　[导航实测修订](https://github.com/world-sim-dev/sisyphus/commit/c91033b1826094e624e5a2a9495e19dbb3977714)中，提示为了越过滚动容器边界而参照外侧栏定位。在 1024 × 450 像素的本地窗口，滚动 94 像素就让提示纵向偏离 94 像素。只量第一行会漏掉。另一次[切换项目检查](https://github.com/world-sim-dev/sisyphus/actions/runs/51818184515/job/160200817222)也显示，路由状态和界面更新可以有先后。同步观察路由发布的 8 次隔离对照里，发布当下仍然显示旧项目与旧筛选。
+
+**How to apply**　把最后一项滚动至可见，确认滚动量非零，依次用键盘和鼠标触发，测图标与提示中心的纵向距离。检查项目切换时，[先让新项目的套件请求保持未返回](https://github.com/world-sim-dev/sisyphus/blob/c91033b1826094e624e5a2a9495e19dbb3977714/frontend/src/app/composition/QuickExecutionScope.test.tsx#L70-L99)，从项目按钮确认目标界面已出现，立刻核对旧筛选、Git 引用与用例值，再放开请求核对新数据。负例只在临时副本去掉快速执行表单的项目隔离，验证残留能被测试抓到，恢复后重跑。
