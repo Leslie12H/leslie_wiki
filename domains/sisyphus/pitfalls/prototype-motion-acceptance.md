@@ -2,7 +2,7 @@
 name: sisyphus-prototype-motion-acceptance
 type: pitfall
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 tags: [sisyphus, frontend, accessibility, motion]
 links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 ---
@@ -17,3 +17,9 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 2. 对页签、复选框和菜单同时验按下、变化中和完成三段。分别观察选中指示是否跟随、内容是否衔接、焦点是否正确。样品数据联动与真实业务写入能力分开验收。
 3. 分别测系统默认、手动暂停、刷新恢复、系统减少动态效果、运行中切换系统偏好。手动选择和系统限制分开记录。按钮应能说明当前状态，系统减少动态效果时所有核心工作仍可完成。
 4. 保存原型和实装的对照证据，标清本地、隔离或生产。另做的交互演示只能说明设计意图，不能算作产品已交付。
+
+## 2026-12-26 · 侧栏折叠后的二级入口和提示位置
+
+**Why**　桌面布局可以隐藏顶栏，折叠又能隐藏侧栏子项。两个条件相交时，用户失去二级入口。不同模块用导航或页签表达同一用途，检查单一角色会漏测。项目、导航、账户的提示即使共用相同 CSS，绝对定位的参照容器也可能不同。见 [Sisyphus 侧栏修订](https://github.com/world-sim-dev/sisyphus/pull/212)。
+
+**How to apply**　用[导航回归用例](https://github.com/world-sim-dev/sisyphus/pull/212/files)对照当前断点，在断点前后各一像素和中间宽度分别展开、收起、打开移动抽屉。逐个验证设置、交付质量和工作台子项能获得焦点且能点击。鼠标和键盘分别触发项目、导航、账户提示，量提示框左缘到侧栏右缘的实际间隔，排除原生与自定义提示重叠。用带浮动控件的页面验证菜单层级，按 Esc 检查焦点归还。关闭动效后直接加载项目管理页，检查计算样式，区分实际复现和单靠静态导入顺序推测的风险。

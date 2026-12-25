@@ -369,3 +369,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **Why**　[VidMuse Zeus #804](https://github.com/world-sim-dev/vidmuse-zeus/pull/804) 的 [CI 检查](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/51801013236)没有选中本次核对的计费方法，本地 H2 补测又[有条件地跳过了已下架套餐还原](https://github.com/world-sim-dev/vidmuse-zeus/blob/766977fd72699d8ee8f140dc14f33ae031fcbcb5/modules/domain/src/test/java/co/sandai/zeus/domain/payment/invoice/AlipayInvoicePurchaseNamesTest.java#L44-L74)。若执行器只用已跑方法填写应测项与实测项，两份清单会完全相同，缺项却没有消失。此问题在 Sisyphus 隔离架构稿复现，不能当成一次真实生产放行。
 
 **How to apply**　明确提测时由可信方按项目、修订、服务、环境和地区保存必测项。按稳定标识区分类与方法，用冻结清单对照逐项执行结果，分别列出未选、跳过与失败。回执不可缩减范围，换序、去重和相同制品重跑不改变范围，调整必测集合需重新评估。验收时故意同时删除两个列表中的一项，并把结果换成同项目另一服务的回执，确认仍能点名漏测或错配。真实运行版本与逐服务冒烟要另外核实。离线复验脚本与修订记录在 Orca #159 e4152 和 #118 e4153。
+
+## 2026-12-26 · 共享构建日志如何处理同一时间戳与无关 JSON
+
+**Why**　一次部署作业可能同时打印预检、更新和其他工具的汇总。将每个 JSON 片段都当成预检来解析，会因无关字段类型不同而拒收正常部署。反过来，忽略所有解析失败的行又会跳过损坏或矛盾的预检。[共享构建回执审查](https://github.com/world-sim-dev/sisyphus/pull/211)还发现，测试“迟到预检”时重复拼接更新记录，可能因重复更新而意外通过负例。
+
+**How to apply**　以同一作业的原始行序为准，分别测同刻先预检、先更新、更新后又出现预检和时钟倒退。每组只改一个条件，保持一份更新与就绪记录。共享构建允许同刻先预检，原有 Dispatch 审查保留严格先后。另以无关汇总作通过对照，与损坏、跨行、错区、错服务、冲突分别比较。核对自动发现、补抓和重新验证三个入口，查看[部署日志解析](https://github.com/world-sim-dev/sisyphus/blob/be3abc119cfa49289599de9631ae5bb4ee98ebdf/backend/internal/integrations/github/dispatch_receipt.go)和[回归用例](https://github.com/world-sim-dev/sisyphus/blob/be3abc119cfa49289599de9631ae5bb4ee98ebdf/backend/internal/workflows/versioncollector/worker/shared_build_test.go)。
