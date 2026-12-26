@@ -19,3 +19,9 @@ links: [sisyphus, sisyphus-repository-name-breaks-suite-dispatch]
 4. 按计划 ID 分开核查，同一套件可被多个计划引用。沿计划、套件和运行核对执行池与解析后的环境 ID。查测试仓库 ID 是否指向项目内启用的仓库，ID 未绑定时核对 `runner_spec` 中的名称能否[匹配内部仓库名](repository-name-breaks-suite-dispatch.md)。计划名和环境覆盖字段只作线索，最终用对应尝试的请求日志确认目标主机与路径。缺少真实请求证据时标为目标未核实。
 
 复验入口见 Orca 事项 173 和 Sisyphus 验收提交 `bb20ba5d997c296498075691902ee01495c75e09`，重点对照运行号生成、创建运行前的仓库解析和运行可见性过滤。
+
+## 回执已领取，更新时间变化却没有运行
+
+**Why:** 上述版本在仓库 ID 为 0 且旧名非空时，按名称精确查找项目内启用的仓库。未命中会在领取回执后、创建运行前返回 `ErrNotFound`，定时调用方忽略该错误。后续对账仍可刷新 `updated_at`，但不会因此创建运行。
+
+**How to apply:** 先查当时的仓库名、大小写和启用状态。2026-12-26 独立临时 MySQL 对照中，仓库不存在、已停用或仅大小写不同均复现，同名且启用则能创建运行。ID 为 0 且名称为空会跳过这层查找，不能仅凭零 ID 判错，也不能据此归因全部历史事件。复验见上述提交的 `backend/internal/workflows/run_dispatch.go:158–174` 和 `backend/internal/modules/plans/trigger_service.go:374–377`。

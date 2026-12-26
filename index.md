@@ -864,7 +864,7 @@
 - [影游 Agent Benchmark 综合评测报告 9.19 对照入口](domains/maxwell/refs/nextplay-benchmark-report-20260919.md) — 2026-09-19 报告结论（D4/D5 集中失败、四模型互补、补分敏感）与下一轮协议清单；EVOLVE 三层对照（协议/评分/执行）
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
-- 2026-12-26：[定时派发后如何确认任务实际执行](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md) — 按创建时间核对分页，用项目与回执原运行号关联运行，区分排队、执行和真实请求目标。
+- 2026-12-26：[定时派发后如何确认任务实际执行](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md) — 按创建时间核对分页，用项目与回执原运行号关联运行，区分排队、执行和真实请求目标。补充仓库名未命中后回执更新却未创建运行的 MySQL 对照。
 
 - 2026-12-25 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从项目登记和飞书候选追到作业与实际部署，核对地区继承、环境名、采集入账、镜像变体、同作业多镜像、运行证据缺口、观测过期、跨仓整单冲突、确认回执丢失及新旧页面与 API 的滚动兼容。 补充[服务绑定、跨提交审查与副本观测核对](domains/sisyphus/refs/version-center-evidence.md#2026-12-21-从服务绑定到实际部署审查)。
 
