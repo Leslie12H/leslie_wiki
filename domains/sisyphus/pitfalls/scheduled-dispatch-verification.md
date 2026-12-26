@@ -20,6 +20,16 @@ links: [sisyphus, sisyphus-repository-name-breaks-suite-dispatch]
 
 复验入口见 Orca 事项 173 和 Sisyphus 验收提交 `bb20ba5d997c296498075691902ee01495c75e09`，重点对照运行号生成、创建运行前的仓库解析和运行可见性过滤。
 
+## 创建前如何只读核对套件和定时计划
+
+**Why:** 2026-12-27 核对 `70a7abda` 时，创建计划的 HTTP 请求没有 `enabled` 字段，服务固定启用。传入 `enabled=false` 无法让计划以停用状态创建，后续暂停前已有触发窗口。不要在在线或共享实例先建再停。需要验证初始停用时，仅在隔离夹具中预置停用记录并回读。
+
+**How to apply:** 对照创建契约、更新逻辑与已有记录，源码指针除特别注明外均相对 `backend/internal/modules/plans/`。
+
+1. 创建用 `filter`，PATCH 与兼容回读用 `filter_overrides`。计划 PATCH 不能更换 `target_id` 或 `suite_id`，覆盖项按键合并，省略或传空不能删除旧键，顶层 `env_name` 最后覆盖同名键。按 ID 核对目标、环境和完整键集。见 `types.go:339–350`、`http_triggers.go:171–222`、`trigger_service.go:76–80`、`http_triggers_v19.go:70–118`、`store_sql_triggers.go:83–99`。
+2. 套件 PATCH 继承仓库、默认环境、变更标志和 `runner_spec`。更新 `case_items` 可派生节点，不能保证清除旧目录和额外参数。GET 顶层 `default_command` 可能由目录、节点或默认 pytest 合成。查 `runner_spec.default_command` 原值、选点参数和已有 Job 的最终命令。见 `http.go:278`、`http_suites_compat.go:22–114`。
+3. 手工运行直接调用 `ExecuteSuiteRun`，触发器运行入口走 webhook，均不能证明 cron 到期逻辑。单独核对计划绑定、覆盖传递及同一时隙去重证据。缺证据时标为定时未验证。见 `backend/internal/workflows/http.go:169–188`、`http_triggers.go:37–38`、`trigger_service.go:230–235,335–360`。
+
 ## 旧版 bb20ba5d 回执已领取，更新时间变化却没有运行
 
 **Why:** 上述版本在仓库 ID 为 0 且旧名非空时，按名称精确查找项目内启用的仓库。未命中会在领取回执后、创建运行前返回 `ErrNotFound`，定时调用方忽略该错误。后续对账仍可刷新 `updated_at`，但不会因此创建运行。

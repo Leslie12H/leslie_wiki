@@ -4492,3 +4492,4 @@
 - 2026-12-27 补充 [Sisyphus 定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)的 MySQL 8.0.18 隔离对照，区分引用替换、JSON 规范化与派发补写后的大小。
 - 2026-12-27 更新 [Sisyphus 定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)，区分 PR #217 合入前后的封存与回执行为，补充普通定时 pytest 选点、检出目录和插件静态核查。
 - 2026-12-27 补充[前端 gzip 预算差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md)的 PR #218 固定产物对照、指标范围和两类 CI 复核方法。
+- 2026-12-27 补充 [Sisyphus 定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)的创建启用窗口、PATCH 限制、命令回读及手工与定时分开验收方法。
