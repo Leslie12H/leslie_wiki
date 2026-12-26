@@ -20,13 +20,13 @@ links: [sisyphus, sisyphus-repository-name-breaks-suite-dispatch]
 
 复验入口见 Orca 事项 173 和 Sisyphus 验收提交 `bb20ba5d997c296498075691902ee01495c75e09`，重点对照运行号生成、创建运行前的仓库解析和运行可见性过滤。
 
-## 回执已领取，更新时间变化却没有运行
+## 旧版 bb20ba5d 回执已领取，更新时间变化却没有运行
 
 **Why:** 上述版本在仓库 ID 为 0 且旧名非空时，按名称精确查找项目内启用的仓库。未命中会在领取回执后、创建运行前返回 `ErrNotFound`，定时调用方忽略该错误。后续对账仍可刷新 `updated_at`，但不会因此创建运行。
 
 **How to apply:** 先查当时的仓库名、大小写和启用状态。2026-12-26 独立临时 MySQL 对照中，仓库不存在、已停用或仅大小写不同均复现，同名且启用则能创建运行。ID 为 0 且名称为空会跳过这层查找，不能仅凭零 ID 判错，也不能据此归因全部历史事件。复验见上述提交的 `backend/internal/workflows/run_dispatch.go:158–174` 和 `backend/internal/modules/plans/trigger_service.go:374–377`。
 
-## 仓库解析通过后，如何判断封存是否超限
+## 旧版 bb20ba5d 仓库解析通过后，如何判断封存是否超限
 
 **Why:** 在 `bb20ba5d997c296498075691902ee01495c75e09`，`sealSuiteSubmission` 在 `persistRun` 和 `StageSecret` 之前检查封存内容，定时提交超过 65,000 字节即被拒绝。最终入库的 JSON 大小不能代替这一步的字节数。若仓库解析已拦截派发，就不能将后续上限列为该次失败原因。
 
@@ -38,4 +38,22 @@ links: [sisyphus, sisyphus-repository-name-breaks-suite-dispatch]
 
 **How to apply:** 在隔离库核实 `ck_runs_execution_plan_json_utf8` 已启用及其上限。记录 Go 编码长度，用 `SELECT OCTET_LENGTH(CAST(CAST(? AS JSON) AS CHAR CHARACTER SET utf8mb4))` 分别测量替换引用后和补齐派发字段后的完整计划，再按真实表约束验证插入和更新。
 
-2026-12-27，Sisyphus PR #217 在审期间的 MySQL Community 8.0.18 隔离实测（244 节点合成样本，单位为字节）：换成 46 字节私密引用后，Go 紧凑值为 33,736，MySQL 规范化后为 34,016。另一临界样本从 64,999 增至 65,279，插入成功。分别补齐相同的四项派发字段，常规 36 字节 UUID 得到 65,472，更新通过。契约上限 128 字节 UID 得到 65,656，超过 65,535，更新报 3819。该对照仅说明夹具边界，不能推断生产发生过同类失败。
+2026-12-27，Sisyphus PR #217 审查使用的 MySQL Community 8.0.18 隔离实测（244 节点合成样本，单位为字节）：换成 46 字节私密引用后，Go 紧凑值为 33,736，MySQL 规范化后为 34,016。另一直接写库的临界样本从 64,999 增至 65,279，插入成功，但会被下述新版应用预检拒绝。分别补齐相同的四项派发字段，常规 36 字节 UUID 得到 65,472，更新通过。契约上限 128 字节 UID 得到 65,656，超过 65,535，更新报 3819。该对照仅说明夹具边界，不能推断生产发生过同类失败。
+
+## PR #217 合入后，区分拒绝和提交结果未知
+
+截至北京时间 2026-12-27 01:05，[PR #217](https://github.com/world-sim-dev/sisyphus/pull/217) 经隔离 MySQL 8.0.18 四权限池独审及全量检查（11/11）后合入 `70a7abda906d151855888a65f6d0ef9472184295`，尚未发布到生产。
+
+**Why:** 新版将封存的提交和覆盖项以私密引用写入计划，旧版内联字节下限不能直接用于新版。提交丢失应答时运行可能已创建，误判失败后重发可能重复执行。
+
+**How to apply:** 先核实部署版本。新版按替换引用后的 MySQL 规范化大小检查 65,000 字节上限，再核对派发补写。确定未提交的拒绝在历史接口查 `state=failed`，核对回执 `completed`、422/503 和 `Result.Code`。提交丢应答或同号冲突返回 `ErrDispatchUnknown` 时保留 `leased`，按原运行号对账，不重发。独审版本 `997d278a` 的复验入口为 `TestScheduleRejectionMySQL`、`TestScheduledPlanBoundsAndLostAck` 和 `TestScheduleLargeSuiteMySQL`。
+
+## 不运行用例，如何核对普通定时的 pytest 收集范围
+
+**Why:** 在 `bb20ba5d`、`e6be5106`、`70a7abda`，普通定时不会自动把页面清单转成 pytest 目标。若没有位置目标或其他筛选，pytest 可能从检出目录默认发现用例。静态检查只能界定候选范围。
+
+**How to apply:** 只读核对以下三处，不调用 pytest 收集或试跑。
+
+1. 从 `backend/internal/workflows/` 的 `trigger_reconciliation.go`、`run_dispatch.go`、`suite_selection.go` 追踪修订回退后的最终节点。按 `backend/internal/integrations/k8s/attempt_job.go` 的 `runnerCommandJSON` 还原命令、额外参数、标记、节点或备用目录。仅有分隔符不会限制收集，`job_builder.go` 的节点环境变量也不会再筛一次。
+2. 在 `runner/sisyphus_runner/` 对照 `cli.py`、`repository.py`、`command.py`，确认实际仓库、修订和检出范围。Runner 将检出目录作为子进程工作目录。按该目录检查 pytest 配置、继承参数、外部插件和仓内收集钩子，缺少实际检出证据时注明假设。
+3. 沿 `pytest_command.py` 检查插件启用条件。`pytest_allure_plugin.py` 和 `pytest_telemetry_plugin.py` 只负责报告和遥测。`ci_command.py`、`ci_pytest_plugin.py` 的冻结清单校验仅在 CI 路径收集后生效，套件并发设置不能证明普通定时启用了该校验。
