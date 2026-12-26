@@ -2,7 +2,7 @@
 name: sisyphus-scheduled-dispatch-verification
 type: pitfall
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 tags: [sisyphus, schedule, runner]
 links: [sisyphus, sisyphus-repository-name-breaks-suite-dispatch]
 ---
@@ -31,3 +31,11 @@ links: [sisyphus, sisyphus-repository-name-breaks-suite-dispatch]
 **Why:** 在 `bb20ba5d997c296498075691902ee01495c75e09`，`sealSuiteSubmission` 在 `persistRun` 和 `StageSecret` 之前检查封存内容，定时提交超过 65,000 字节即被拒绝。最终入库的 JSON 大小不能代替这一步的字节数。若仓库解析已拦截派发，就不能将后续上限列为该次失败原因。
 
 **How to apply:** 以实际冻结的节点集合为准，回退选择改变节点时重新计算。核对计划是否保留原节点数组，Job 是否又内联了拼接后的节点和命令。按封存时的序列化方式计入各副本及 Base64 编码膨胀。已知部分的大小下限超过阈值即可判定该输入进入封存必然超限，低于或等于阈值时仍需核算完整内容。复验见 `runs/service.go:128–133`、`runs/suite_submission.go:50`，沿 `workflows/run_dispatch.go`、`k8s/job_builder.go` 和 `worker_dispatch.go` 核对各副本。
+
+## 创建运行成功后，派发更新仍可能超限
+
+**Why:** Go 紧凑 JSON 的字节数无法预测 MySQL 规范化文本的大小。内联私密内容替换为引用后要重新计量，派发时补写字段还会增加字节数。首次写入成功只说明当时满足数据库约束。
+
+**How to apply:** 在隔离库核实 `ck_runs_execution_plan_json_utf8` 已启用及其上限。记录 Go 编码长度，用 `SELECT OCTET_LENGTH(CAST(CAST(? AS JSON) AS CHAR CHARACTER SET utf8mb4))` 分别测量替换引用后和补齐派发字段后的完整计划，再按真实表约束验证插入和更新。
+
+2026-12-27，Sisyphus PR #217 在审期间的 MySQL Community 8.0.18 隔离实测（244 节点合成样本，单位为字节）：换成 46 字节私密引用后，Go 紧凑值为 33,736，MySQL 规范化后为 34,016。另一临界样本从 64,999 增至 65,279，插入成功。分别补齐相同的四项派发字段，常规 36 字节 UUID 得到 65,472，更新通过。契约上限 128 字节 UID 得到 65,656，超过 65,535，更新报 3819。该对照仅说明夹具边界，不能推断生产发生过同类失败。

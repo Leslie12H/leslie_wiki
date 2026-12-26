@@ -4489,3 +4489,4 @@
 - 2026-12-26 新增 [Sisyphus 定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)，记录回执分页、历史运行号关联、执行证据与目标环境核对方法。
 - 2026-12-26 补充 [Sisyphus 定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)的仓库名称解析与 MySQL 正反例，明确零 ID 的判断边界。
 - 2026-12-26 补充 [Sisyphus 定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)的封存大小检查时点、重复内联核算方法与历史归因边界。
+- 2026-12-27 补充 [Sisyphus 定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)的 MySQL 8.0.18 隔离对照，区分引用替换、JSON 规范化与派发补写后的大小。
