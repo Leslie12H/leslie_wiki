@@ -2,7 +2,7 @@
 name: sisyphus-frontend-gzip-budget-toolchains
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-23
+updated: 2026-12-27
 tags: [sisyphus, frontend, ci, node, gzip]
 links: [sisyphus, sisyphus-verdict-and-close-transaction-evidence]
 ---
@@ -27,3 +27,9 @@ links: [sisyphus, sisyphus-verdict-and-close-transaction-evidence]
 **Why**　组件库的默认中文包会注册日期库。即使业务页没有日期组件，整份语言包也能把日期依赖带到浏览器。只看页面的 import 清单容易漏掉这种间接加载。
 
 **How to apply**　对照 `frontend/dist/.vite/chunk-modules.json` 中实际进入产物的组件与语言包来源。V5 的[构建选择与检查](https://github.com/world-sim-dev/sisyphus/blob/f4d81d4b2334b71714531be9c640d5a6ff1dc197/frontend/scripts/performance/shareArcoHelpers.mjs)保留已有控件的原始中文。日后启用日期、图片预览或其他需要语言包的控件时，要同步检查文案、日期注册和样式，再看浏览器表现及原始预算。不要单靠改变 Node 或删除文案处理超限。
+
+## PR #218 的总 JS 预算如何复核
+
+**Why**　北京时间 2026-12-27，[PR #218 历史提交](https://github.com/world-sim-dev/sisyphus/commit/990482b46e48bf6a389ef6b6261cf8dc78b5a029)的[常规检查](https://github.com/world-sim-dev/sisyphus/actions/runs/51980943994/job/160719388199)和[全量检查](https://github.com/world-sim-dev/sisyphus/actions/runs/51980942542/job/160719372458)均使用 Node v24.24.0，`totalJsGzip` 为 780,069 字节，超出当次 780,000 字节限额 69 字节。作者固定同一份 `dist`，系统 Node 24.5.0 测得 776,073 字节，24.14.0 和 22.18.0 均测得 780,069 字节。不同主版本也能得到相同读数，这组结果无法确定压缩库内部原因。
+
+**How to apply**　按上述步骤记录 Node 和 zlib 版本，再对照[该提交的预算脚本](https://github.com/world-sim-dev/sisyphus/blob/990482b46e48bf6a389ef6b6261cf8dc78b5a029/frontend/scripts/performance/buildBudget.mjs)确认 `totalJsGzip` 计入哪些文件。全包体积、单路由加载量与受预算约束的 JS 压缩字节分列记录。保持门槛不变，在最终提交上分别回读常规和全量 CI 的实际检查引用、同名指标和结论。

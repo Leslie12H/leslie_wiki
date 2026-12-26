@@ -874,7 +874,7 @@
 - 2026-12-17：[Sisyphus 列表等待分层核对与日志归档完整性](domains/sisyphus/pitfalls/queued-runs-utc-lifecycle-and-log-integrity.md) — 分开核对 UI 分页筛选、UTC 写入窗口、Pod 启动/退出/Job 终态及回调，单列准备期失败，区分日志流关闭与完整原件可下载，防范缺错误栈归因与日志残片误报完成。
 - 2026-12-24：[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md) — 企业插件按空间接入，按服务绑定、实际地区和候选版本审查发布，区分常驻服务、制品和单次任务。附流程图、架构图及开放平台跨空间接入方法，补充新建页多行核对与项目查单边界。
 - 2026-12-25：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡、分页树挂载延迟和按压过程中控件替换引起的漏选。补充日志首包、登记控件与侧栏过渡逐帧检查。
-- 2026-12-23：[本机与 CI 的前端 gzip 预算差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md) — 固定同一产物切换 Node 复现 CI，按实际组件检查 V5 中文包与日期依赖，保持原门限。
+- 2026-12-27：[本机与 CI 的前端 gzip 预算差异](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md) — 固定同一产物切换 Node 复现 CI，按实际组件检查 V5 中文包与日期依赖，区分路由与总 JS 预算并复核常规和全量 CI。
 - 2026-12-17：[手工记录与地区结单的事务边界](domains/sisyphus/pitfalls/verdict-and-close-transaction-evidence.md) — 双账号提交、历史快照、缺正文和跨日时区的对照方法。
 - 2026-12-26：[共享测试仓的选集边界与证据时效](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md) — 同仓既有套件对照、场景解绑后的重新预检、分区回执与单用户配置的适用条件，以及项目绑定、分支脚本与同版执行的区别。 补充[仓库与分支范围、扫描修订及用例前置写入核验](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md#2026-12-21-选用例前先核对仓库分支和副作用)。
 - 2026-12-16：[Sisyphus 变更验证与架构审计入口](domains/sisyphus/refs/change-validation-architecture-review.md) — 对照测试修订、候选目标与逐项证据，附现状、技术架构和团队评审三份飞书指针。
