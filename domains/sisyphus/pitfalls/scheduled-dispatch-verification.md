@@ -25,3 +25,9 @@ links: [sisyphus, sisyphus-repository-name-breaks-suite-dispatch]
 **Why:** 上述版本在仓库 ID 为 0 且旧名非空时，按名称精确查找项目内启用的仓库。未命中会在领取回执后、创建运行前返回 `ErrNotFound`，定时调用方忽略该错误。后续对账仍可刷新 `updated_at`，但不会因此创建运行。
 
 **How to apply:** 先查当时的仓库名、大小写和启用状态。2026-12-26 独立临时 MySQL 对照中，仓库不存在、已停用或仅大小写不同均复现，同名且启用则能创建运行。ID 为 0 且名称为空会跳过这层查找，不能仅凭零 ID 判错，也不能据此归因全部历史事件。复验见上述提交的 `backend/internal/workflows/run_dispatch.go:158–174` 和 `backend/internal/modules/plans/trigger_service.go:374–377`。
+
+## 仓库解析通过后，如何判断封存是否超限
+
+**Why:** 在 `bb20ba5d997c296498075691902ee01495c75e09`，`sealSuiteSubmission` 在 `persistRun` 和 `StageSecret` 之前检查封存内容，定时提交超过 65,000 字节即被拒绝。最终入库的 JSON 大小不能代替这一步的字节数。若仓库解析已拦截派发，就不能将后续上限列为该次失败原因。
+
+**How to apply:** 以实际冻结的节点集合为准，回退选择改变节点时重新计算。核对计划是否保留原节点数组，Job 是否又内联了拼接后的节点和命令。按封存时的序列化方式计入各副本及 Base64 编码膨胀。已知部分的大小下限超过阈值即可判定该输入进入封存必然超限，低于或等于阈值时仍需核算完整内容。复验见 `runs/service.go:128–133`、`runs/suite_submission.go:50`，沿 `workflows/run_dispatch.go`、`k8s/job_builder.go` 和 `worker_dispatch.go` 核对各副本。
