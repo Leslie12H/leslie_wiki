@@ -4485,3 +4485,4 @@
 - 2026-12-26 补充[双区选中反馈](domains/sisyphus/pitfalls/prototype-motion-acceptance.md)与[分支脚本核对](domains/sisyphus/pitfalls/shared-suite-scope-and-evidence-freshness.md)，记录悬停下的分区辨认和无成功扫描时的取数差异。
 - 2026-12-26 补充[PR 迟到更新与补收核验](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)，区分事件时间、收件次序、源端合并状态与不同绑定的任务入队。
 - 2026-12-26 补充[运行回执页面](domains/sisyphus/pitfalls/prototype-motion-acceptance.md)与[性能夜测](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)的验收方法，区分工作流退出、分析结论、阶段变化和业务结果。
+- 2026-12-26 补充[飞书研发 Agent](domains/maxwell/refs/feishu-engineering-agent.md)的事件监听、租约续租、停收归因和多群补回授权检查。

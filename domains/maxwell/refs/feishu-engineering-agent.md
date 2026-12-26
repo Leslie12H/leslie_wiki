@@ -2,7 +2,7 @@
 name: feishu-engineering-agent
 type: reference
 created: 2026-11-10
-updated: 2026-12-05
+updated: 2026-12-26
 tags: [maxwell, feishu, github, codex, agent, context]
 links: [maxwell, sandai-api-platform-development-entrypoints, sandai-inference-concurrency-dashboard-entrypoints]
 ---
@@ -282,3 +282,13 @@ Mac 上的飞书订阅进程停机时，新发的顶层提及不会进入工作�
 先在既有试点运行 `pnpm run local:status`，按飞书原消息 ID 对照接单表情、SQLite 工单和原话题回复。查 `src/adapters.mjs` 的 `recoverGroupMentions` 和 `src/store.mjs` 的 `mention_cursor_ms`。从已确认的游标回读授权内部群，按真实人类提及恢复工作项。末页成功再推进游标，保留消息 ID 去重，并回读已恢复的回复。首次安装以启动时刻为起点。
 
 群内的 Wiki 链接同时给出表和视图时，先按 Wiki 节点定位 Base。按机器人身份核对 `base:record:read` 以及目标表的资源权限。单次使用已有授权的用户视图做补查时，应只投影所需列，并用分页回执核对范围。审核按精确任务号匹配 Athena，再按同一审核项的 DataId 或供应商 TaskId 回读 Green 结果。文本找不到原回执时可扩大时间窗后重查同一 DataId。
+
+### 2026-12-26 飞书收件与 Orca 恢复边界
+
+**Why:** 本机 `feishu-codex-agent` 由网关进程监听飞书事件并触发 Orca。自动化已启用不能证明某条消息已收到。启动时还会按持久化游标补读群消息、扫描历史话题，即使 `pending` 为空，也可能在多个群触发回帖。
+
+**How to apply:**
+
+1. 核对原消息的结构化 @ 对象，按消息 ID 查入队记录，再沿工作项找到对应的 Orca 会话和原话题的最终回复回执。接单表情只能证明接单。
+2. 若缺少入队记录，核对事件发生时的网关进程、租约（lease）续租记录，以及自启动服务是否实际安装并加载。将进程退出证据与时间线对齐。单凭 Wi-Fi 异常、日志停写或后续开机，都无法确定最早停收的原因。
+3. 恢复前逐群核对游标覆盖的时间段、历史话题范围、消息去重记录和既有回复回执，排除重复回帖。先确认所有受影响群和允许补回的范围，授权不明确时暂停恢复。
