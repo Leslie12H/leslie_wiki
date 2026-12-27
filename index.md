@@ -864,7 +864,7 @@
 - [影游 Agent Benchmark 综合评测报告 9.19 对照入口](domains/maxwell/refs/nextplay-benchmark-report-20260919.md) — 2026-09-19 报告结论（D4/D5 集中失败、四模型互补、补分敏感）与下一轮协议清单；EVOLVE 三层对照（协议/评分/执行）
 
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
-- 2026-12-27：[定时派发后如何确认任务实际执行](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md) — 创建前核对启用窗口、套件绑定和覆盖项，分开验收手工与定时运行。按回执原号追踪执行，核查仓库解析、封存大小、PR #217 拒绝与未知结果及 pytest 收集范围。
+- 2026-12-27：[定时派发后如何确认任务实际执行](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md) — 创建前核对启用窗口、套件绑定和覆盖项，分开验收手工与定时运行。按回执原号追踪执行，核查仓库解析、封存大小、PR #217 拒绝与未知结果及完整 pytest 节点从扫描成员到实际收集的一致性。
 
 - 2026-12-25 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从项目登记和飞书候选追到作业与实际部署，核对地区继承、环境名、采集入账、镜像变体、同作业多镜像、运行证据缺口、观测过期、跨仓整单冲突、确认回执丢失及新旧页面与 API 的滚动兼容。 补充[服务绑定、跨提交审查与副本观测核对](domains/sisyphus/refs/version-center-evidence.md#2026-12-21-从服务绑定到实际部署审查)。
 
@@ -891,7 +891,7 @@
 - 2026-12-02：[pytest 全通过后产物上传被拒绝](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md#2026-12-02-pytest-全通过后产物上传被拒绝) — 核对 Runner 原始日志、OSS Key 状态、发布密钥和同 Run 重试。
 - 2026-11-21：[Musi SSE 心跳与 Sandbox JWT 续期拒绝](domains/sisyphus/pitfalls/musi-sandbox-jwt-renewal-rejected.md) — Sisyphus 原始流证据、AION 收件 401 与 ACS 凭据 PATCH 422 的核对入口。
 - 2026-11-24：[Musi 队列满与跨区修复发布核对](domains/sisyphus/pitfalls/musi-sandbox-jwt-renewal-rejected.md#2026-11-24-按请求实际命中的镜像查跨区发布) — 原始 SSE、海外实际镜像与中国发布的核对入口，以及旧基线回补的消息准入回归。
-- 2026-11-26：[Musi 测试排程残留阻断巡检](domains/sisyphus/pitfalls/musi-test-schedule-cleanup.md) — 按排程 ID 串联前轮 teardown 和后轮 15 分钟保护窗口，核对账号归属、删除读回及复跑。 补充 12 月 10 日同一排程复发、ACK 初始证据及同时触发的 Dev API 结果。
+- 2026-12-27：[Musi 测试排程残留阻断巡检](domains/sisyphus/pitfalls/musi-test-schedule-cleanup.md) — 按排程 ID 串联前轮 teardown 和后轮 15 分钟保护窗口，核对账号归属、删除读回及复跑。另查逾期与在途任务、专用账号互斥和成功路径附件。补充 12 月 10 日同一排程复发、ACK 初始证据及同时触发的 Dev API 结果。
 - 2026-11-18：[VidMuse Playground OSS 配置查证入口](domains/sisyphus/refs/vidmuse-playground-oss-entrypoints.md) — 发布 Secret 映射、运行时引用、OSS 只读验证及凭证生效步骤。
 - 2026-11-14：[VidMuse UI 全量回归的滑块重试和空提示词断言](domains/sisyphus/pitfalls/vidmuse-ui-full-captcha-and-empty-prompt.md) — 422/00102、备用会话与空输入的网络断言查证入口。
 - [Sisyphus 质量平台](domains/sisyphus/README.md) — quality_dashboard 日投影/发版门禁、automation_triggers、Agent Token 与 project 边界；调度模型与 admin 不同

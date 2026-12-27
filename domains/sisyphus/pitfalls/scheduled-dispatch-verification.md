@@ -67,3 +67,11 @@ links: [sisyphus, sisyphus-repository-name-breaks-suite-dispatch]
 1. 从 `backend/internal/workflows/` 的 `trigger_reconciliation.go`、`run_dispatch.go`、`suite_selection.go` 追踪修订回退后的最终节点。按 `backend/internal/integrations/k8s/attempt_job.go` 的 `runnerCommandJSON` 还原命令、额外参数、标记、节点或备用目录。仅有分隔符不会限制收集，`job_builder.go` 的节点环境变量也不会再筛一次。
 2. 在 `runner/sisyphus_runner/` 对照 `cli.py`、`repository.py`、`command.py`，确认实际仓库、修订和检出范围。Runner 将检出目录作为子进程工作目录。按该目录检查 pytest 配置、继承参数、外部插件和仓内收集钩子，缺少实际检出证据时注明假设。
 3. 沿 `pytest_command.py` 检查插件启用条件。`pytest_allure_plugin.py` 和 `pytest_telemetry_plugin.py` 只负责报告和遥测。`ci_command.py`、`ci_pytest_plugin.py` 的冻结清单校验仅在 CI 路径收集后生效，套件并发设置不能证明普通定时启用了该校验。
+
+## 2026-12-27 如何核对批准范围与完整 pytest 节点
+
+**Why:** 在 Sisyphus `a5b94978`，裸函数名只用于定位源码。扫描记录完整的 `item.nodeid`，去掉参数后缀会改变成员哈希。见 `runner/sisyphus_runner/case_collection.py:41,70` 和 `backend/internal/modules/assets/execution_revision.go:71–84`。
+
+**How to apply:** 固定成功且完整的扫描修订及提交，对每个批准的完整标识原样计算 SHA-256，核对该修订的 `case_scan_members.nodeid_hash`。扫描全集可含其他节点。成员未命中时，非空默认命令分支返回 `ErrInvalid`，空命令分支可能回退到 `SelectVersion`，须重新核对最终选择。见 `backend/internal/workflows/suite_selection.go:49–53`。
+
+精确选点时，将批准清单、派发节点、最终命令中的位置目标和测试体执行前实际收集的节点按顺序逐项比对，保留所有参数后缀并核对重复次数。空选、增删或展开差异均停止放行。合成参数只能验证命令拼接。本次仅静态复核，未实际收集或执行。
