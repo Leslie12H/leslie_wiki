@@ -75,3 +75,17 @@ links: [sisyphus, sisyphus-repository-name-breaks-suite-dispatch]
 **How to apply:** 固定成功且完整的扫描修订及提交，对每个批准的完整标识原样计算 SHA-256，核对该修订的 `case_scan_members.nodeid_hash`。扫描全集可含其他节点。成员未命中时，非空默认命令分支返回 `ErrInvalid`，空命令分支可能回退到 `SelectVersion`，须重新核对最终选择。见 `backend/internal/workflows/suite_selection.go:49–53`。
 
 精确选点时，将批准清单、派发节点、最终命令中的位置目标和测试体执行前实际收集的节点按顺序逐项比对，保留所有参数后缀并核对重复次数。空选、增删或展开差异均停止放行。合成参数只能验证命令拼接。本次仅静态复核，未实际收集或执行。
+
+## 2026-12-27 隔离复验同窗去重与跨窗互斥
+
+**Why:** Sisyphus `a5b94978` 的普通 cron → suite 派发键含计划 ID 和到期秒。同窗复查沿用原键，下一时隙生成新键。即使回读策略为 `skip`，同窗去重也不能证明跨窗账号独占。见 `backend/internal/modules/plans/trigger_service.go` 的 `TriggerDueCronPolicies` 和 `trigger_dispatch.go` 的 `dispatchTriggerRun`、`TriggerRunNo`。
+
+**How to apply:** 在隔离库显式设置并回读 `skip`、启用状态、目标、环境、时区和节拍。首窗按回执原号关联运行、尝试和假端收件。一组保持运行和尝试均为 `queued`，另一组用 `IngestEvent` 置为 `running` 后再用 `IngestHeartbeat` 模拟心跳，心跳本身不切换状态。只推进调度入参到下一时隙，前后按原号确认旧尝试仍未终态，再核对新键、新运行号、独立尝试和假端新增收件。
+
+两项候选各覆盖两种前轮状态，4/4 组合均新增一次派发，新尝试均为各自运行的第 1 次。8 次同窗复查和停用回读后的 4 个到期窗均零新增。该合成反例只验证派发到假端，未启动 Runner，不能推断线上并行。要求串行时另核跨窗互斥、前轮终态和清理结果。
+
+## 2026-12-27 如何识别 pytest 收集不完整
+
+**Why:** 早期钩子看到的节点还可能被筛除，最终列表也可能只包含收集成功的部分。
+
+**How to apply:** 在隔离的空函数样本上用 `--collect-only`，按最终 `session.items` 核对非空批准清单，同时要求收集错误数为零、会话退出状态和进程退出码均为零。两个反例均应拒绝：早期命中 1 项，经 `-k` 筛选后剩 0 项，退出码为 5；最终 1 项与批准列表一致，但另有 1 个收集错误，退出码为 2。这是隔离复验自行增加的检查，不能据此认定平台自带拦截或业务用例已执行。
