@@ -2,7 +2,7 @@
 name: github-receipt-and-deployment-evidence
 type: pitfall
 created: 2026-12-22
-updated: 2026-12-26
+updated: 2026-12-28
 tags: [sisyphus, github, webhook, acceptance]
 links: [sisyphus, change-center-archive-and-direct-trace, release-review-high-risk-scenarios-baseline]
 ---
@@ -423,3 +423,9 @@ Leslie 确认模型开放平台的 Athena 推理镜像按构建验收。把所�
 **为什么**　[Athena 夜测汇总](https://github.com/world-sim-dev/athena/actions/runs/51834861057/job/160314410060)里，成功退出的作业也有用例触发了性能回退提示。[判定规则](https://github.com/world-sim-dev/athena/blob/86b0bbb6494fd6da706651704455b4f158b57892/athena/disagg/devtools/perf/perf_report.py#L740-L774)分别比较端到端、处理阶段和保留显存。极短阶段增加几毫秒也可能触发标记。[自动定位](https://github.com/world-sim-dev/athena/blob/86b0bbb6494fd6da706651704455b4f158b57892/.github/scripts/perf_bisect.py#L173-L208)每条硬件路线只选择一个指标，首次抽样的提交不能直接归责。
 
 **怎么核**　同时保留构建摘要、作业是否完成、性能判定、实际在服版本。先从汇总分出资源不足且没有有效结果的组合，再以卡型和用例为单位统计标记。对照[定位任务的入参来源](https://github.com/world-sim-dev/athena/blob/86b0bbb6494fd6da706651704455b4f158b57892/.github/scripts/perf_bisect.py#L280-L321)，分开记录基线中位数、判定线、最近一次达标值与本轮观测。阶段变化给出绝对量，另取端到端证据。后续递归产生的验证镜像归入同一服务的检查记录。参见 Orca 任务 118 的 e4189。
+
+## 2026-12-28 Sisyphus 自审的地域与基线
+
+**Why** 取 ACK 凭据所用的云 API 端点与集群所在地域可能不同。把端点地域写入意图会导致目标地域核验失败。首次已确认部署只能建立基线，只有目标回执也无法证明构建源码。
+
+**How to apply** 对照[平台回执](https://github.com/world-sim-dev/cicd-platform/pull/1)与[自审启用清单](https://github.com/world-sim-dev/sisyphus/pull/220)，分别核对端点、意图和目标地域，保留原换票行为。启用前验证仓库 ID 与全名配对、同授权前驱和前后构建摘要。缓存命中时沿原构建追溯，验收以换版对应的报告可读为准。

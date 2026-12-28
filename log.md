@@ -4495,3 +4495,4 @@
 - 2026-12-27 补充 [Sisyphus 定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)的创建启用窗口、PATCH 限制、命令回读及手工与定时分开验收方法。
 - 2026-12-27 补充 [定时派发](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)的完整节点与扫描成员核对方法，以及 [Musi 巡检](domains/sisyphus/pitfalls/musi-test-schedule-cleanup.md)的窗口漏检、账号互斥和附件核查方法。
 - 2026-12-27 补充 [定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)的跨时隙 skip 合成反例及 pytest 最终选点、收集错误与退出码联合核验方法。
+- 2026-12-28 补充 [Sisyphus 自审](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)的 ACK 端点与目标地域区分和前驱基线验收。
