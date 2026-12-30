@@ -22,6 +22,7 @@
 - 2026-12-17：[Zeus 风控和错误映射的 Dev 验收入口](domains/sandai-platform/refs/zeus-risk-control-dev-acceptance.md) — 核对在线镜像与 Batch Worker 独立发布、逐行错误和余额暂停，按 Trace 与求值指标区分漏拦证据，按 ApiService 上报矩阵核对异步回包和退款，补充双区 Staging 规则快照 SQL 异常、库名核对、标识协议和规则求值超预算的取证，并记录旧任务按模态回退与真实参考媒体异步编解码测试，含正则修复与 Staging 独立 Batch Worker 的复验。
 
 - 2026-12-22：[MySQL 8.0.18 四池锁读 1142](domains/sisyphus/pitfalls/mysql8018-locking-reads.md) — 隔离复现、区分夹具和业务失败、项目行串行化、域内 guard 列权限与自增主键间隙锁、客户端超时后仍可能提交、单连接串读、归档与普通写入排队、跨池断连、套件目录夹具和迁移残表预检。 补充发布前后四池授权、首笔建目录与全量标签对账。核对停写迁移跳过条件和四池账号操作。
+- 2026-12-30：[Sisyphus 套件选集与报告隔离验收](domains/sisyphus/pitfalls/suite-scope-and-report-isolation.md) — 区分省略与空数组，按同一次尝试核对命令、实选和归档，识别混版与回退风险。
 - 2026-12-30：[Sisyphus 扫描排队与上线审查证据](domains/sisyphus/pitfalls/scan-and-release-evidence.md) — 从修订追到 Job 与回调，区分模拟时延和生产旁证，用五组反例核验已出报告的必测项。
 - 2026-12-25：[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) — 扫描成员、重绑签认、计划冻结、缓存与迟到回包、报告子行归属、双阈值、定时回执、首败与复验隔离、分页总数、运行来源与返回路径、V5 微秒跨页排序、解绑版本校验、绑定列表回读失败、并发添加与窄屏抽屉、功能用例跨页引用和整组执行范围、服务变更路径去重与跨区排除、XMind 叶子计数、快速执行切项目时的路由与表单时序、扫描成员身份、集成测试跳过与历史数据准备。
 

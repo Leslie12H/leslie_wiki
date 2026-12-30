@@ -4497,3 +4497,4 @@
 - 2026-12-27 补充 [定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)的跨时隙 skip 合成反例及 pytest 最终选点、收集错误与退出码联合核验方法。
 - 2026-12-28 补充 [Sisyphus 自审](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md)的 ACK 端点与目标地域区分和前驱基线验收。
 - 2026-12-30 新增 [Sisyphus 扫描排队与上线审查证据](domains/sisyphus/pitfalls/scan-and-release-evidence.md)，记录回调日志缺口、隔离查询对照与上线审查反例。
+- 2026-12-30 新增 [Sisyphus 套件选集与报告隔离验收](domains/sisyphus/pitfalls/suite-scope-and-report-isolation.md)，记录扩围、旧报告混入、扫描状态回退及停派对账方法。
