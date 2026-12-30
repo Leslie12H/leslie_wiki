@@ -4510,3 +4510,4 @@
 - 2026-12-31 补充 [扫描排队与上线审查证据](domains/sisyphus/pitfalls/scan-and-release-evidence.md)，用三次扫描区分回放、最新成功修订选版与已移除节点，列明提交错误和部署授权边界。
 - 2026-12-31 新增 [Go 离线测试如何证明请求命中了替身](disciplines/testing/go-offline-transport-verification.md)，记录替换漏命中、系统隔离与错误归因对照。
 - 2026-12-31 新增 [清理临时文件前核对对象身份](global/pitfalls/temp-file-identity.md)，记录链接处理、文件描述符核验和权限恢复的证据边界。
+- 2026-12-31 新增 [Bash 任务监督：失败后如何停住并返回非零](global/pitfalls/bash-failure-propagation.md)，记录显式检查与纯内存验收用例。
