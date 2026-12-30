@@ -905,7 +905,7 @@
 - 2026-12-22：[对象写入幂等与索引恢复测试](disciplines/testing/object-write-idempotency.md) — 分别验证业务结果、写调用与持久索引。
 - 2026-12-14：[Orca 项目分组与工作树依赖安装](disciplines/dev/orca-project-groups-and-worktree-setup.md) — 回读分组成员、核对文件夹工作区的跨仓范围及 Node 子目录的初始化脚本。
 - 2026-12-22：[按组织和模型验收并发变更](disciplines/testing/model-concurrency-acceptance.md) — 七组对照实验、隔离资源、状态编排和放行证据。
-- [CI 范围与间接门禁](disciplines/testing/ci-scope-and-indirect-gates.md) — 路径分类、步骤条件、检查依赖图、失败聚合，以及 PR 事件基线与浅克隆的核验方法（2026-10-15）。补充首条结果的跨仓版本对照与脚本清理复核（2026-12-30）。 增补参数化实例、跳过与筛除的分片对账及截图基线复核（2026-12-30）。
+- [CI 范围与间接门禁](disciplines/testing/ci-scope-and-indirect-gates.md) — 路径分类、步骤条件、检查依赖图、失败聚合，以及 PR 事件基线与浅克隆的核验方法（2026-10-15）。补充首条结果的跨仓版本对照与脚本清理复核（2026-12-30）。 增补参数化实例、跳过与筛除的分片对账及截图基线复核（2026-12-30）。 补充 pytest 逐项执行与 JUnit 转换核验（2026-12-30）。
 - [testing](disciplines/testing/README.md) — 测试方法论 *(暂空)*
 - [dev](disciplines/dev/README.md) — 开发实践 *(暂空)*
 
