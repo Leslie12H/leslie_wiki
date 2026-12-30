@@ -4501,3 +4501,4 @@
 - 2026-12-30 新增 [换版补丁归属与路径裁剪](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md)，记录移植补丁的反例及迁移、授权、配置选例核对方法。
 - 2026-12-30 补充 [上线审查证据归属](domains/sisyphus/pitfalls/scan-and-release-evidence.md)，用隔离反例核对完整前驱、修订、更正、同轮专项及授权与会话边界。
 - 2026-12-30 补充 [从首个存储错误验证批次取消](disciplines/testing/mixed-clock-fixture-ordering.md)，区分准备耗时、取消时限、写尝试与在途计数。
+- 2026-12-30 补充 [Sisyphus 授权与查询回执核验](domains/sisyphus/pitfalls/scan-and-release-evidence.md)，区分平台与项目角色、降权与换会话、广播与缓存到期，覆盖空页续查、同秒结果和撤权重检。
