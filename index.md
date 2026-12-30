@@ -902,7 +902,7 @@
 
 ## Disciplines(职业知识)
 - 2026-12-31：[React Router 的 Hash 导航与草稿离开保护](disciplines/testing/hash-router-draft-guard.md) — 对照原生跳转与路由导航，核对取消后的地址、页面和输入，以及多表单保存边界。
-- 2026-12-31：[Go 离线测试如何证明请求命中了替身](disciplines/testing/go-offline-transport-verification.md) — 用路径对照、开库前两跳断言与拒绝用例核实替换，区分脱敏错误的来源，补充响应压缩边界、逐人请求与保密断言对照。 含 Go 构建事件与预期失败判读。
+- 2026-12-31：[Go 离线测试如何证明请求命中了替身](disciplines/testing/go-offline-transport-verification.md) — 用路径对照、开库前两跳断言与拒绝用例核实替换，区分脱敏错误的来源，补充响应压缩边界、逐人请求与保密断言对照。 含 Go 构建事件与预期失败判读。 补充 JSON 字节过滤、历史重发和诊断白名单。
 - 2026-12-25：[AI 参与交付时的验收方法](disciplines/testing/ai-assisted-delivery-verification.md) — 分开验收 Agent 生成代码、生成反例和模型本身，核对重试口径、分组评测与灰度恢复。
 - 2026-12-22：[对象写入幂等与索引恢复测试](disciplines/testing/object-write-idempotency.md) — 分别验证业务结果、写调用与持久索引。
 - 2026-12-14：[Orca 项目分组与工作树依赖安装](disciplines/dev/orca-project-groups-and-worktree-setup.md) — 回读分组成员、核对文件夹工作区的跨仓范围及 Node 子目录的初始化脚本。
