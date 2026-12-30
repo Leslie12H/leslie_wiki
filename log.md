@@ -4504,3 +4504,4 @@
 - 2026-12-30 补充 [Sisyphus 授权与查询回执核验](domains/sisyphus/pitfalls/scan-and-release-evidence.md)，区分平台与项目角色、降权与换会话、广播与缓存到期，覆盖空页续查、同秒结果和撤权重检。
 - 2026-12-30 补充 [首报计时与正常登录测试](domains/sisyphus/pitfalls/scan-and-release-evidence.md)，区分正文可见、证据齐全和发布建议，增加会话对象与同名成员对照。
 - 2026-12-30 补充 [CI 范围与间接门禁](disciplines/testing/ci-scope-and-indirect-gates.md)，用合成样本核对首条结果的版本来源、跨仓归属和脚本清理边界。
+- 2026-12-30 补充 [CI 范围与间接门禁](disciplines/testing/ci-scope-and-indirect-gates.md)，用合成例复算分片实例并核对截图对应的页面。
