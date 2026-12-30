@@ -913,7 +913,7 @@
 
 ## Global(通用)
 - [清理临时文件前核对对象身份](global/pitfalls/temp-file-identity.md) — 软链接、硬链接、大小写别名与权限恢复证据，Git 临时试验隔离与逐次留证。含父子进程写入与创建对照、隔离预检的主动尝试与未扫描判读。
-- [Bash 任务监督：失败后如何停住并返回非零](global/pitfalls/bash-failure-propagation.md) — 条件调用下的失败传播、退出清理与主入口验收。
+- [Bash 任务监督：失败后如何停住并返回非零](global/pitfalls/bash-failure-propagation.md) — 条件调用下的失败传播、退出清理与主入口验收。 补充 Python 返回值求值时机、部分完成判定与同入口自检。
 - 2026-12-21 [查询 MySQL 版本前先确认程序身份](global/pitfalls/mysql-server-wrapper-datadir.md) — 识别丢弃首参的包装脚本，隔离默认数据目录，按子测试核对实际实例和版本归属。
 - [视频编码元数据与隐形水印的查证](global/pitfalls/video-codec-metadata-watermark-attribution.md) — 核对 MP4 box、H.264 SEI 实际载荷与 C2PA，说明 ffprobe 的检测范围。
 - [GestaltX 尝试开启 Apple 智能](global/pitfalls/gestaltx-apple-intelligence-eligibility.md) — IPA 安装、本机缓存读写、签名和服务可用性的查证入口，含 USB 与历史配对识别
