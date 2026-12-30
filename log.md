@@ -4499,3 +4499,4 @@
 - 2026-12-30 新增 [Sisyphus 扫描排队与上线审查证据](domains/sisyphus/pitfalls/scan-and-release-evidence.md)，记录回调日志缺口、隔离查询对照与上线审查反例。
 - 2026-12-30 新增 [Sisyphus 套件选集与报告隔离验收](domains/sisyphus/pitfalls/suite-scope-and-report-isolation.md)，记录扩围、旧报告混入、扫描状态回退及停派对账方法。
 - 2026-12-30 新增 [换版补丁归属与路径裁剪](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md)，记录移植补丁的反例及迁移、授权、配置选例核对方法。
+- 2026-12-30 补充 [上线审查证据归属](domains/sisyphus/pitfalls/scan-and-release-evidence.md)，用隔离反例核对完整前驱、修订、更正、同轮专项及授权与会话边界。
