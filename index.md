@@ -1996,7 +1996,7 @@
 
 - 2026-10-30：[监控历史会话扫描上限](domains/vidmuse/admin/pitfalls/monitoring-thread-scan-pagination-exhaustion.md) — 成功99页与失败100页对照、既有userId筛选兼容旧preset、Job owner证据误判及Admin PR #950修复入口；查询复审区分范围过滤、精确定位及回执丢失恢复。 精确筛选与创建幂等方案见 Maxwell #390 / Admin #950，含索引、跨层回放标记和发布顺序。 发布前置操作补充实际 Runtime→数据库定位、线上索引/执行计划回执及 dev/生产发布边界。 补充受控切换回执、保留入队的认领门禁、逐副本验收及真实事件恢复边界。 追加 music_analyzer 部署仓库缺少代码证据目录导致报告拒绝的独立根因。
 
-- 2026-12-23 [模拟时钟与真实等待的隔离](disciplines/testing/mixed-clock-fixture-ordering.md) — Go 取消与清理次序、异步回执竞速，以及 Python 签名子进程等待引起的时间偏差与复验方法。
+- 2026-12-23 [模拟时钟与真实等待的隔离](disciplines/testing/mixed-clock-fixture-ordering.md) — Go 取消与清理次序、异步回执竞速，以及 Python 签名子进程等待引起的时间偏差与复验方法。 补充首个存储错误后的批次取消、零写尝试和并发计数反例（2026-12-30）。
 
 - 2026-10-30：[候选菜单鼠标目标位移](domains/maxwell/pitfalls/evolve-candidate-menu-hover-scroll.md) — 超高选项与悬停滚动、键盘反证、预览裁剪及折叠/展开验证边界。
 
