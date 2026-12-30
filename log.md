@@ -4508,3 +4508,4 @@
 - 2026-12-30 补充 [CI 范围与间接门禁](disciplines/testing/ci-scope-and-indirect-gates.md)，用合成例核对 pytest 用例身份、执行阶段与 JUnit 转换中的信息丢失。
 - 2026-12-31 补充 [定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)，用普通计划恢复队列对照区分队尾饥饿、重启重扫、并发验证与索引扫描量。
 - 2026-12-31 补充 [扫描排队与上线审查证据](domains/sisyphus/pitfalls/scan-and-release-evidence.md)，用三次扫描区分回放、最新成功修订选版与已移除节点，列明提交错误和部署授权边界。
+- 2026-12-31 新增 [Go 离线测试如何证明请求命中了替身](disciplines/testing/go-offline-transport-verification.md)，记录替换漏命中、系统隔离与错误归因对照。
