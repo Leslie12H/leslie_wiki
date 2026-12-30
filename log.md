@@ -4512,3 +4512,4 @@
 - 2026-12-31 新增 [清理临时文件前核对对象身份](global/pitfalls/temp-file-identity.md)，记录链接处理、文件描述符核验和权限恢复的证据边界。
 - 2026-12-31 新增 [Bash 任务监督：失败后如何停住并返回非零](global/pitfalls/bash-failure-propagation.md)，记录显式检查与纯内存验收用例。
 - 2026-12-31 新增 [React Router 的 Hash 导航与草稿离开保护](disciplines/testing/hash-router-draft-guard.md)，记录合成对照和真浏览器复验标准。
+- 2026-12-31 补充 [临时文件身份核对](global/pitfalls/temp-file-identity.md) 的 Git 索引与工作树合成对照、对象写入隔离和重试留证。
