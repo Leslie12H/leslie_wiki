@@ -4515,3 +4515,4 @@
 - 2026-12-31 补充 [临时文件身份核对](global/pitfalls/temp-file-identity.md) 的 Git 索引与工作树合成对照、对象写入隔离和重试留证。
 - 2026-12-31 补充 [Go 离线传输验证](disciplines/testing/go-offline-transport-verification.md) 的响应采集层、gzip 边界、逐人核对与断言泄密纸面对照。
 - 2026-12-31 补充 [临时文件隔离验证](global/pitfalls/temp-file-identity.md) 的策略查询误判与父子进程写入、创建对照。
+- 2026-12-31 补充 [Go 离线测试](disciplines/testing/go-offline-transport-verification.md) 的构建事件、预期失败与保密判定。
