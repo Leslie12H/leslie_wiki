@@ -2,7 +2,7 @@
 name: sisyphus-scan-and-release-evidence
 type: pitfall
 created: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [sisyphus, scan, runner, release-review, evidence]
 links: [sisyphus-project-isolation-and-historical-evidence, sisyphus-scheduled-dispatch-verification]
 ---
@@ -22,6 +22,19 @@ links: [sisyphus-project-isolation-and-historical-evidence, sisyphus-scheduled-d
 **对照实验**　[Sisyphus PR #224](https://github.com/world-sim-dev/sisyphus/pull/224) 用 350 条旧用例和 68 条新增用例合成 418 条样本。独立临时 MySQL 9.6 直接实测批处理前后查询数（COM_QUERY）从 2,801 降至 38。另一次端到端实验注入 **模拟 RTT 25 ms**，旧路径 87.076 秒后仍排队，新路径 1.134 秒首次回调成功，读回 418 个成员。两组实验分开看，均不能代替生产测量。
 
 查证入口（2026-12-30）见 `scan14-recovery.md`、`1230-scan-p0-fix-report.md` 和 `1230-scan-p0-review-followup.md`。定时触发另见[派发与实际执行](scheduled-dispatch-verification.md)。
+
+## 新扫描排队时，手动套件选哪次修订
+
+**Why**　仅限带仓库和节点、未显式指定版本的普通手动索引套件。[PR #182](https://github.com/world-sim-dev/sisyphus/pull/182) 合并后，`assets/execution_revision.go` 通过 `FindCompletedRevisionID` 按项目、仓库 ID、精确仓名和完整 Git 引用选修订 ID 最大的成功扫描，再核验该修订的完整性、SHA 和节点。排队的扫描不会取代它。旧 SQL 测试预期一有新扫描排队就拒绝新请求，这条断言已过期。同键回放可直接返回原运行，单看 201 既不能证明重新选版，也不能证明执行完成。
+
+**How to apply**　固定同一项目、仓库、完整引用（如 `refs/heads/main`）和目标节点，做以下合成对照。
+
+1. 没有扫描时，无键和带键提交均应为 422。让扫描 A 成功且包含目标节点，用新键提交，记录 201 返回的运行号。
+2. 让扫描 B 排队。原键重放应为 201 且同号，换新键应为 201 且异号。经 `runs` 池用 `ReadRunByNo` 分别读两条运行，确认类型为 `suite`、提交 SHA 等于 A，且各只有一次尝试。核对首尝试执行计划里的仓库、`index_revision_id` 和唯一精确的 `nodeid`，再按项目和修订回查 A 的仓库、完整引用、SHA 与成员，排除同名分支或同名节点误配。
+3. 让扫描 C 成功且只含其他节点。再换新键请求原节点应为 422。必须先选最新成功修订，再查成员，按节点向更早的成功修订搜索会把已删除的成员重新纳入。
+4. 另用有成员权限但未开通提交能力的项目对照，预期 503 `submission_unavailable` 且零运行写入，勿归为权限拒绝 403。
+
+2026-12-31 的隔离 MySQL 四池实验使用本地测试补丁验证了上述状态码、运行号及 A 的 SHA、仓库、修订和节点。完整引用另按修订核对。实验不能证明补丁已合入或线上已验证。普通部署的 `automation_case` 须另核当轮授权、来源和扫描证据，不能沿用套件的历史成员作为部署凭证。
 
 ## 上线审查已出报告时，逐项验证必测证据
 
