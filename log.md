@@ -4506,3 +4506,4 @@
 - 2026-12-30 补充 [CI 范围与间接门禁](disciplines/testing/ci-scope-and-indirect-gates.md)，用合成样本核对首条结果的版本来源、跨仓归属和脚本清理边界。
 - 2026-12-30 补充 [CI 范围与间接门禁](disciplines/testing/ci-scope-and-indirect-gates.md)，用合成例复算分片实例并核对截图对应的页面。
 - 2026-12-30 补充 [CI 范围与间接门禁](disciplines/testing/ci-scope-and-indirect-gates.md)，用合成例核对 pytest 用例身份、执行阶段与 JUnit 转换中的信息丢失。
+- 2026-12-31 补充 [定时派发核验](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md)，用普通计划恢复队列对照区分队尾饥饿、重启重扫、并发验证与索引扫描量。
