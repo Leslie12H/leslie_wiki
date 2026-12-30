@@ -4519,3 +4519,4 @@
 - 2026-12-31 补充 [Go 离线测试](disciplines/testing/go-offline-transport-verification.md) 的 JSON 字节过滤、入库与重发边界及诊断白名单纸面对照。
 - 2026-12-31 补充[隔离预检](global/pitfalls/temp-file-identity.md)的哨兵对照、拒绝步骤定位与未扫描判读。
 - 2026-12-31 补充[任务监督](global/pitfalls/bash-failure-propagation.md)中 Python 收尾失败的判定、部分完成对照和同入口自检。
+- 2026-12-31 补充[临时文件身份核对](global/pitfalls/temp-file-identity.md)中 Vite 配置加载失败的判读、依赖隔离与写入位置复核。
