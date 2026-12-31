@@ -4528,3 +4528,4 @@
 - 2026-12-31 补充[上线审查场景基线](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md)，用同文异源和展示截断反例说明如何核对专项之外的阻断。
 - 2026-12-31 在[离线测试的输出核验](disciplines/testing/go-offline-transport-verification.md#同次核对界面与日志里的动态编号)中补充同次三方比对、错序反例与旧批次未知的判定。
 - 2026-12-31 在[离线测试的输出核验](disciplines/testing/go-offline-transport-verification.md#隔离-mysql-的告警为何被拒)中补充 MySQL 告警归因、隔离实例容量调整与新批收停核验。
+- 2026-12-31 补充[部署记录与目标观测分开验](domains/sisyphus/refs/version-center-evidence.md#2026-12-31-部署记录与目标观测分开验)与[混合迁移账本逐项核对](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#2026-12-31-混合迁移账本逐项核对)，区分未知状态和摘要校验范围。

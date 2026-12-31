@@ -869,11 +869,11 @@
 ### sisyphus — [质量平台](domains/sisyphus/README.md)
 - 2026-12-31：[定时派发后如何确认任务实际执行](domains/sisyphus/pitfalls/scheduled-dispatch-verification.md) — 创建前核对启用窗口、套件绑定和覆盖项，分开验收手工与定时运行。按回执原号追踪执行，核查仓库解析、封存大小、PR #217 拒绝与未知结果及完整 pytest 节点从扫描成员到实际收集的一致性。隔离复验同窗去重、跨窗互斥与收集错误。补充普通计划恢复的队尾饥饿、跨页回卷和扫描量验证。
 
-- 2026-12-25 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从项目登记和飞书候选追到作业与实际部署，核对地区继承、环境名、采集入账、镜像变体、同作业多镜像、运行证据缺口、观测过期、跨仓整单冲突、确认回执丢失及新旧页面与 API 的滚动兼容。 补充[服务绑定、跨提交审查与副本观测核对](domains/sisyphus/refs/version-center-evidence.md#2026-12-21-从服务绑定到实际部署审查)。
+- 2026-12-31 [上线单怎样对应各环境的实际版本](domains/sisyphus/refs/version-center-evidence.md) — 从项目登记和飞书候选追到作业与实际部署，核对地区继承、环境名、采集入账、镜像变体、同作业多镜像、运行证据缺口、观测过期、跨仓整单冲突、确认回执丢失及新旧页面与 API 的滚动兼容。 补充[服务绑定、跨提交审查与副本观测核对](domains/sisyphus/refs/version-center-evidence.md#2026-12-21-从服务绑定到实际部署审查)。 见[部署记录与目标观测分开验](domains/sisyphus/refs/version-center-evidence.md#2026-12-31-部署记录与目标观测分开验)。
 
 - 2026-12-17：[Sisyphus 审查实际投递、批准并发删除锁序与最小列读授权](domains/sisyphus/pitfalls/review-delivery-and-approval-concurrency-verification.md) — 同事件对照核验实际投递（防范 202 掩盖 `skipped`）、同事务 `FOR SHARE` 定序批准与并发软删，以及受限四池的三列最小读授权。
 - 2026-12-17：[Sisyphus 场景归档约束与三路运行时观测核验](domains/sisyphus/pitfalls/scenario-archive-and-runtime-observation-verification.md) — 核对零项归档空数组与物理约束、状态列覆盖旧 JSON，以及 `GRANTS`/`HEADS`/`OBSERVATIONS` 三路重启、撤权旧样本重放与跨批次 `batch_mismatch` 边界。
-- 2026-12-24：[Sisyphus 旧表清理、历史迁移账本与 JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md) — 核对同名表、存量账本与实际约束，区分 JSON 模型预算、UTF-8 文本和二进制存储的字节上限。 补充迁移账号对历史触发器的可见性、严格预检的对象写入和跨版本切换限制。 附 V5 升级时的镜像推送权限、保留运行账号及迁移回执丢失处理。
+- 2026-12-31：[Sisyphus 旧表清理、历史迁移账本与 JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md) — 核对同名表、存量账本与实际约束，区分 JSON 模型预算、UTF-8 文本和二进制存储的字节上限。 补充迁移账号对历史触发器的可见性、严格预检的对象写入和跨版本切换限制。 附 V5 升级时的镜像推送权限、保留运行账号及迁移回执丢失处理。 见[混合迁移账本逐项核对](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#2026-12-31-混合迁移账本逐项核对)。
 - 2026-12-17：[Sisyphus 列表等待分层核对与日志归档完整性](domains/sisyphus/pitfalls/queued-runs-utc-lifecycle-and-log-integrity.md) — 分开核对 UI 分页筛选、UTC 写入窗口、Pod 启动/退出/Job 终态及回调，单列准备期失败，区分日志流关闭与完整原件可下载，防范缺错误栈归因与日志残片误报完成。
 - 2026-12-24：[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md) — 企业插件按空间接入，按服务绑定、实际地区和候选版本审查发布，区分常驻服务、制品和单次任务。附流程图、架构图及开放平台跨空间接入方法，补充新建页多行核对与项目查单边界。
 - 2026-12-25：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡、分页树挂载延迟和按压过程中控件替换引起的漏选。补充日志首包、登记控件与侧栏过渡逐帧检查。

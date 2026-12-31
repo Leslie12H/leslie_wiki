@@ -2,7 +2,7 @@
 name: sisyphus-schema-cleanup-ledger-and-json-checks
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-24
+updated: 2026-12-31
 tags: [sisyphus, mysql, migrations, schema-cleanup, json-constraints]
 links: [sisyphus, sisyphus-project-isolation-and-historical-evidence, sisyphus-queued-runs-utc-lifecycle-and-log-integrity]
 ---
@@ -58,6 +58,12 @@ links: [sisyphus, sisyphus-project-isolation-and-historical-evidence, sisyphus-q
 **处理方法。** 按[统一私网 CI/CD 方案](https://j0yswlgboxz.feishu.cn/wiki/HdpfwHgpsiC5fPknIimc6fdAnRe)区分构建身份、拉取权限和部署身份。固定应用源码和运行镜像摘要，数据库任务只传入迁移连接和内置迁移目录。需要保留账号时不能把应用的四个连接一起挂进迁移任务。
 
 **丢失回执时。** [新加坡 V5 的单次升级实现](https://github.com/world-sim-dev/sisyphus/pull/200)在排空写入后重读同一 Job 的 UID、模板和版本。放行响应丢失时，接回原任务。数据库任务失败后再按原连接读取迁移记录并核对实际结构。旧结构完整才恢复旧程序，已升级则只启动兼容程序，两者不一致时保持停写。不要用第二次 DDL 试探第一次是否成功。
+
+## 2026-12-31 混合迁移账本逐项核对
+
+**Why**　切换回执与编号迁移混存时，全表 `MAX(version)` 可能取到回执。虚构例中，中间的“建索引”被“加备注”替换，总数和最大编号都不变。
+
+**How to apply**　按固定提交的加载规则从迁移文件提取完整编号键，逐项比对实存键和出现次数。再按该升级路径的写入逻辑列出必需切换回执，每种恰好一条，拒绝缺项、重复和任何清单外行。固定值逐字比对，动态值按各自原生格式全串匹配。摘要格式合规只说明字段形状正确，只有按原输入和算法重算并比对后才能声称内容一致。
 
 ## 查证入口
 

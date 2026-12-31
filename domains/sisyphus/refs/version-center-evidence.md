@@ -2,7 +2,7 @@
 name: sisyphus-version-center-evidence
 type: reference
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-31
 tags: [sisyphus, feishu-project, github-actions, version-center, release]
 links: [sisyphus-feishu-project-release-verification, release-quality-attempt, mysql8018-locking-reads]
 ---
@@ -68,6 +68,12 @@ links: [sisyphus-feishu-project-release-verification, release-quality-attempt, m
 1. 从 [构建校验](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/integrations/github/version_pull.go#L85-L149)核对仓库、工作流、尝试号、检出提交和完整镜像名，再查实际部署对象与容器。用[仅调度服务的发布](https://github.com/world-sim-dev/zeus/actions/runs/50794637826/job/156753430391)作反例，再分别看 [OpenAPI 上海](https://github.com/world-sim-dev/zeus/actions/runs/50795138397/job/156755122558)和[美西](https://github.com/world-sim-dev/zeus/actions/runs/50793043321/job/156747998870)逐副本就绪回执。同制品按各区原始观测时间分别取证。
 2. 对照 [VidMuse 构建](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50012504586/job/154167195394)和[上海部署](https://github.com/world-sim-dev/vidmuse-zeus/actions/runs/50064503948/job/154344695819)。区分镜像配置摘要、清单摘要和 Pod 的 imageID。没有直接运行证据或流量权重时，对应字段留空，不能从就绪副本数推算流量。
 3. 在[版本页](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/frontend/src/pages/releases/versions/VersionCenter.tsx#L36-L63)选服务和环境查看手工历史。按环境比对矩阵、历史、记录详情与原始回执。核对原观测时间和入账时间，在有效期内打开页面，保持展开直至跨过失效时刻，再对照接口和手动刷新结果。检查[证据状态](https://github.com/world-sim-dev/sisyphus/blob/8a8fb01844ca084c210f38afd776b6eb15ff11eb/backend/internal/modules/deliveries/version.go#L157-L180)、当前是否过期及能否复用。一次历史回放无法证明持续采集已启用。
+
+## 2026-12-31 部署记录与目标观测分开验
+
+**Why**　部署成功只证明动作已登记，无法证明目标已切换流量。虚构例中，甲版仅登记时矩阵为无镜像、无观测标识和时间的 `unknown`。授权投影后可带甲版镜像，缺流量依据仍为 `unknown`。再登记乙版，核对台账新增一项，矩阵仍保留甲版的观测标识和时间，直到有新观测。
+
+**How to apply**　另选无部署记录的授权目标，独立采集先报镜像，再补版本和流量证据，核对从未知到已观测。传入过期样本只验证过期判定，自然到期需跨失效时刻另验。刷新后撤销采集授权，核对矩阵回到空的未知状态且再次写入被拒。历史导出缺少快照标识时，只能说当时缺可用证据，不能推断底层零行。
 
 ## 2026-12-21 版本矩阵滚动更新兼容检查
 
