@@ -4524,3 +4524,4 @@
 - 2026-12-31 补充[前端 gzip 预算](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md)的跨版本逐块计量、引用名归因与加载证据边界。
 - 2026-12-31 补充[Bash 任务监督](global/pitfalls/bash-failure-propagation.md)的命令替换纸面对照，区分输出、退出状态与终止锁。
 - 2026-12-31 补充[Go 离线测试](disciplines/testing/go-offline-transport-verification.md)的比较表达式纸面对照，说明如何逐层核验未知输出与签出条件。
+- 2026-12-31 补充[macOS 存储清理边界](global/pitfalls/macos-storage-cache-vs-state.md)，说明 Go 索引引用保护与复核、镜像映射查重、嵌套容量和属主隔离。

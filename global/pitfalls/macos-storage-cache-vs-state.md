@@ -2,7 +2,7 @@
 name: macos-storage-cache-vs-state
 type: pitfall
 created: 2026-10-14
-updated: 2026-10-14
+updated: 2026-12-31
 tags: [macos, storage, cache, go, icloud, codex]
 links: []
 ---
@@ -22,6 +22,15 @@ links: []
 7. pnpm 的 `packageImportMethod=auto` 默认先尝试 clone（写时复制），然后才尝试 hardlink/copy；见 [pnpm 10.x 配置](https://pnpm.io/10.x/settings#packageimportmethod)。APFS 下，`nlink=1` 只排除普通硬链接，不能证明底层数据块独占。删除 `node_modules` 后 store 或其他 clone 仍保留数据块，故目录占用与物理回收可能差很多；原目录已删除时只能根据现存 store、文件系统与配置推断，不能声称逐文件证实历史共享关系。
 8. pnpm store 清理先核对实际 `store path`，显式指定 `--store-dir`，避免当前项目/目录配置指向另一套 store。v10、v11 使用各自现有版本的官方 `store prune`，不强制删除未知目录、不升级包管理器；原已安装依赖仍保留，但以后安装可能重新下载缓存包。参见 [官方 prune 边界](https://pnpm.io/10.x/cli/store)。清理前检查安装进程与直接 store 使用；清理后抽查已有依赖文件、包管理器本身与 `df`，回收量仍按磁盘实测记录。
 
+## 2026-12-31：保留近期 Go 构建索引
+
+纸面例子中，新索引甲仍指向旧产物乙。只按修改时间筛选会留下甲却删掉乙。分项回收前，按生成缓存的 Go 版本核对 `cmd/go/internal/cache/cache.go` 的索引解析和 `OutputFile`。逐条读取拟保留索引的 `OutputID` 与 `Size`，按实现定位实际文件（包括目录内的可执行文件），先保护所有引用对象，再从旧候选中扣除保护集并冻结删除清单。格式不明、引用异常或索引发生变化时暂停，重新核对。完成后逐条复查存留索引，分别记录对象缺失和实际字节数不符。长度一致只能证明大小相符。
+
+## 2026-12-31：区分镜像映射与文件系统挂载
+
+纸面例子中，exFAT 卷甲承载 APFS 镜像乙。`hdiutil info` 中同一镜像有重复可写映射，`mount` 却只显示其中一个挂载点。按镜像文件身份归并映射，用 `diskutil list` 和 `diskutil info` 将映射、容器、卷与挂载点逐层对应。未挂载的映射也可能可写。重复映射未排除前停止写入，不自行强制卸载或分离。
+
+分别核对甲的物理可用空间和乙的卷内余量，镜像扩展还受甲限制，内外余量不能相加。另查目标卷的 `Owners` 状态和 `mount` 的 `noowners` 标志。若忽略属主或无法确认属主隔离，即使目录显示仅属主可访问，也不在该卷存放私密材料。
 
 ## 证据入口
 
