@@ -4526,3 +4526,4 @@
 - 2026-12-31 补充[Go 离线测试](disciplines/testing/go-offline-transport-verification.md)的比较表达式纸面对照，说明如何逐层核验未知输出与签出条件。
 - 2026-12-31 补充[macOS 存储清理边界](global/pitfalls/macos-storage-cache-vs-state.md)，说明 Go 索引引用保护与复核、镜像映射查重、嵌套容量和属主隔离。
 - 2026-12-31 补充[上线审查场景基线](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md)，用同文异源和展示截断反例说明如何核对专项之外的阻断。
+- 2026-12-31 在[离线测试的输出核验](disciplines/testing/go-offline-transport-verification.md#同次核对界面与日志里的动态编号)中补充同次三方比对、错序反例与旧批次未知的判定。
