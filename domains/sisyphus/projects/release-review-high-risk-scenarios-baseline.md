@@ -2,7 +2,7 @@
 name: release-review-high-risk-scenarios-baseline
 type: project
 created: 2026-12-22
-updated: 2026-12-23
+updated: 2026-12-31
 tags: [sisyphus, release-review, scenarios, coverage, vidmuse, sandai-platform]
 links: [github-receipt-and-deployment-evidence]
 ---
@@ -17,6 +17,16 @@ links: [github-receipt-and-deployment-evidence]
 - 使用时先核对[发布依据](../pitfalls/github-receipt-and-deployment-evidence.md)，再从各项目当前场景与用例关联中选例，避免按历史清单重复初始化。
 - 所有 `sandai_test` 用例编号、路径或 `nodeid` 必须以目标环境最新 `succeeded` 扫描修订逐项匹配，不得把静态清单直接视作已上线执行或已覆盖。
 - 标注为「覆盖盲区」的链路，在 Sisyphus 变更审查中应默认提示为 `uncovered_risk` / 人工核验项，不静默放行。
+
+### 怎样判断是否只剩专项阻断（2026-12-31）
+
+**Why**　展示文字不能唯一确定来源。虚构例中，专项甲与普通检查丙都能报「缺少回执」。若只展示前两条，来源列表〔甲、乙〕和〔甲、乙、丙〕都显示「缺少回执、待复核」。前者恰好两条，未截断，后者漏了丙。按字串删除「缺少回执」会连丙一起删掉。
+
+**How to apply**　分别回答三个问题。
+
+1. **应测什么？** 同一位置可命中多条规则。按冻结的规则修订和规则条目逐条核对必测项，不能按位置去重。
+2. **实际测了什么？** 逐项核对同一候选版本和环境的[执行回执](../pitfalls/github-receipt-and-deployment-evidence.md)。命中规则不能证明已执行。
+3. **能排除其他阻断吗？** 在合并、去重和截断前，给每条原因绑定来源类型、修订和条目，专项再关联冻结必测项。只有完整清单逐条归因后，才能排除其他阻断。若仅有截断结果、原始数据丢失或有未归因项，其他阻断数记为未知，不能填零。
 
 ---
 
