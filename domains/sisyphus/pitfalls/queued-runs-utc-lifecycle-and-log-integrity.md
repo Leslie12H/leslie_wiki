@@ -2,7 +2,7 @@
 name: sisyphus-queued-runs-utc-lifecycle-and-log-integrity
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-31
 tags: [sisyphus, utc, runner, k8s, log-archive, observability]
 links: [sisyphus, sisyphus-schema-cleanup-ledger-and-json-checks, sisyphus-run-notification-utc, runner-job-checkout-and-scan-attempt, plan-execution-receipt-verification]
 ---
@@ -37,6 +37,14 @@ links: [sisyphus, sisyphus-schema-cleanup-ledger-and-json-checks, sisyphus-run-n
    - **默认关流与启用日志流分组对照：** ① 默认关流时，分别确认页面提示暂无流式日志、同时经 API 下载完整日志与 JUnit 原件、逐件比对摘要且重启后仍可读；② 启用日志流时，确认页面可见实时用例名与测试结果、归档指针关联压缩归档且重启后可读，并同样核对完整原件下载。
    - 必测两类防误报反例：① **旧载荷缺预期字段但流非空**，应将无法证明完整的旧任务单列待核验，不能凭残片确认完成；② **首次摘要/入队前瞬时流已丢段**，需在源丢失前持久记录可信范围/条数/摘要或由上游提供可验证完整清单，避免预期被冻结在残缺值。
 4. **严禁把合成验证当上线：** 隔离 MySQL、单节点 K3s 受控集群（如 2026-12-17 基于 Runner 候选提交 `aa06800b` 与本地受控 Git/对象接口的对照）、模拟调度、回环 HTTP 与内存流/内存对象存储的通过结果，只代表受控分支条件下的逻辑验证，不能替代同版迁移、跨项目、Job 无法回调、过期清理后下载、Redis 缺失、真实消息队列/对象存储及线上完整镜像验收，也不代表已合入或线上状态。
+
+## 2026-12-31 原件重试与撤权（虚构示例）
+
+对象写入、登记和下载权限可以各自变化。固定同一授权和尝试，在日志槽核对三次重试：完成前再次预留应冲突，重复写入 `AB` 应成功，重复完成应返回原编号且只有一行登记。改写同长的 `AC` 应冲突，再读仍为 `AB`，登记仍为一行。
+
+另用空槽对照。静态上限为 8 字节时验 8 字节可读回、9 字节在事务前被拒。把持久化单槽额度降至 4 字节，验 4 字节可读回、5 字节在事务内被拒。两次拒绝均核对对象调用为零。
+
+再让日志已登记、报告因缺对象而完成失败。补写报告后撤权，核对对象仍在、再次完成被拒、报告登记仍为零行。用无权身份访问两件原件及旧下载入口，检查响应不泄露内容或存储地址。隔离内存对象只能验证控制逻辑，不能证明云存储行为。
 
 ## 查证入口
 
