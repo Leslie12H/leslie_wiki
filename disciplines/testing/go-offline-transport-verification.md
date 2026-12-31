@@ -4,7 +4,7 @@ type: discipline
 created: 2026-12-31
 updated: 2026-12-31
 tags: [testing, go, overlay, offline]
-links: [ai-assisted-delivery-verification]
+links: [ai-assisted-delivery-verification, bash-failure-propagation]
 ---
 
 # Go 离线测试如何证明请求命中了替身
@@ -71,3 +71,14 @@ links: [ai-assisted-delivery-verification]
 事件定义见本机 Go 1.26.5 的 `src/cmd/go/alldocs.go`（buildjson）和 `src/cmd/test2json/main.go`。
 
 相关方法见[AI 参与交付时的验收方法](ai-assisted-delivery-verification.md)。
+
+## 比较请求合法，为什么输出仍被拒绝？
+
+**Why:** 纸面对照中，假设接口用 `甲...乙` 表示比较两个版本。调试时打印完整请求路径，连续点就可能触发路径安全过滤。请求合法与输出允许是两项独立判断。
+
+**How to apply:** 在替身的命中和未命中分支都去掉整条路径的回显，保留路径断言。诊断只发固定事件、预设阶段和计数，不放宽过滤，不留原文或指纹。按[任务监督](../../global/pitfalls/bash-failure-propagation.md)的方法分四步核对：
+
+1. 核实子任务实际返回值。返回零只说明执行层报告成功。
+2. 每层分别核对标准输出和标准错误是否读到末尾、有无截断或读错。外层读完不能证明内层也读完。
+3. 每层独立检查允许清单。假设内层有两条未知输出，只向外层传汇总，外层应收三条事件，三条齐全却另有一条未识别输出。外层这一条不能算作内层两条中的一条。没有原文时归因不明，不能按总数还原内容，也不能断定是比较表达式触发。
+4. 最终签出须同时满足执行符合预期、各流完整、各层必需事件齐全且无未获允许的输出。任一层仍有未知就不签出。
