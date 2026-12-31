@@ -4521,3 +4521,4 @@
 - 2026-12-31 补充[任务监督](global/pitfalls/bash-failure-propagation.md)中 Python 收尾失败的判定、部分完成对照和同入口自检。
 - 2026-12-31 补充[临时文件身份核对](global/pitfalls/temp-file-identity.md)中 Vite 配置加载失败的判读、依赖隔离与写入位置复核。
 - 2026-12-31 补充[Python 入口监督](global/pitfalls/bash-failure-propagation.md)的写端开启正测、双流完整性与逐轮清退核对。
+- 2026-12-31 补充[前端 gzip 预算](domains/sisyphus/pitfalls/frontend-gzip-budget-toolchains.md)的跨版本逐块计量、引用名归因与加载证据边界。

@@ -2,7 +2,7 @@
 name: sisyphus-frontend-gzip-budget-toolchains
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-27
+updated: 2026-12-31
 tags: [sisyphus, frontend, ci, node, gzip]
 links: [sisyphus, sisyphus-verdict-and-close-transaction-evidence]
 ---
@@ -33,3 +33,17 @@ links: [sisyphus, sisyphus-verdict-and-close-transaction-evidence]
 **Why**　北京时间 2026-12-27，[PR #218 历史提交](https://github.com/world-sim-dev/sisyphus/commit/990482b46e48bf6a389ef6b6261cf8dc78b5a029)的[常规检查](https://github.com/world-sim-dev/sisyphus/actions/runs/51980943994/job/160719388199)和[全量检查](https://github.com/world-sim-dev/sisyphus/actions/runs/51980942542/job/160719372458)均使用 Node v24.24.0，`totalJsGzip` 为 780,069 字节，超出当次 780,000 字节限额 69 字节。作者固定同一份 `dist`，系统 Node 24.5.0 测得 776,073 字节，24.14.0 和 22.18.0 均测得 780,069 字节。不同主版本也能得到相同读数，这组结果无法确定压缩库内部原因。
 
 **How to apply**　按上述步骤记录 Node 和 zlib 版本，再对照[该提交的预算脚本](https://github.com/world-sim-dev/sisyphus/blob/990482b46e48bf6a389ef6b6261cf8dc78b5a029/frontend/scripts/performance/buildBudget.mjs)确认 `totalJsGzip` 计入哪些文件。全包体积、单路由加载量与受预算约束的 JS 压缩字节分列记录。保持门槛不变，在最终提交上分别回读常规和全量 CI 的实际检查引用、同名指标和结论。
+
+## 两版产物的计入量为什么变了
+
+**Why**　删掉的 JS 源码可能本来就被构建工具剔除，保留的代码也会与同块内容一起压缩。即使只改 CSS，带哈希的资源名也可能随之变化，写入 JS 的引用字符串会影响 gzip 的重复匹配。两种改动都不能单凭源码差异推断计入量的方向或幅度。
+
+**How to apply**　2026-12-31 整理的跨版本复核方法。
+
+1. 核对两份归档对应的源码版本和校验值，固定依赖锁文件、构建工具与配置、平台、Node、zlib、压缩参数和预算脚本版本。先确认清单入口是否包含 HTML，区分 HTML 入口和它指向的脚本。按脚本规则分别列出首屏、各路由和全部 JS 的文件集合，共享块按集合去重，不能把路由读数相加当总量。
+2. 用稳定的入口源路径和排序后的模块 ID 集合配对分块，另核 Worker 和样式引用。新增、删除、拆分、合并或无法唯一配对的块单列。逐文件对**未修改的原产物**实算 gzip 字节，按规则逐项复算允许扣减量。两版分别核对总量减扣减量，再用各块差额之和减扣减差额核对计入量变化。
+3. 只在独立副本中，将清单和引用位置均能确认、且目标已配对的产物引用名替换为相同标记，再逐字节比较。相同只能说明该块剩余字节一致，仍有差异就保留待查，不能仅凭等长或中文序列相同断言语义等价。规范化只用于归因，所有读数和门禁判断均保留原值。
+
+**虚构算例（字节）**　前版两块压缩后计入 80 + 40 − 10 = 110，后版为 75 + 41 − 12 = 104。内容变动块少 5，仅引用名变化的块多 1，扣减多 2，净变化 −5 + 1 − 2 = −6。
+
+归档能证明该版本的文件、引用关系和预算读数。代码语义要结合源码与针对性测试核对。浏览器实际何时加载哪些块，要按首屏和路由操作查看网络请求与缓存命中。
