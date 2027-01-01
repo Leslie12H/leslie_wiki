@@ -2,9 +2,9 @@
 name: deployment-patch-and-path-evidence
 type: pitfall
 created: 2026-12-30
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [sisyphus, github, deployment, cherry-pick]
-links: [github-receipt-and-deployment-evidence]
+links: [github-receipt-and-deployment-evidence, sisyphus-version-center-evidence]
 ---
 
 # 换版核对时，如何找出未合入的补丁和被裁掉的路径
@@ -25,6 +25,17 @@ links: [github-receipt-and-deployment-evidence]
 | 实际合入 | 比较 main 的 mergedAt 与同一 UTC 截点。#796、#803、#806 路径并集覆盖 40/45。[#804](https://github.com/world-sim-dev/vidmuse-zeus/pull/804) 对应发布序号 17、18，涉及 9 条共享路径和 5 条独有路径，至 2026-12-25T14:42:56Z 才合入。 |
 
 逐次触及 101 次，按两端净差异去重为 45 条。逐路径保留全部贡献者，避免共享路径掩盖未合入的改动。用《上海 #737 换版核对》配套 mapping.tsv 和 check.py 复核映射，交换同一 PR 内两个源 SHA、拿未配对的合并提交顶替、互换新增与修改状态，都应失败。离线包可复算表格，独立重算补丁仍需原始 Git 对象。
+
+## 直接关联为空时怎样核对拣选
+
+拣选可能改变提交号，源分支也可能在构建后才合入。从部署制品摘要反查构建实际检出的业务提交，部署脚本的 SHA 只用于定位脚本。
+
+1. 逐个发布提交查关联 PR。分页齐全且结果为空，只记「未见直接关联」，缺页则记未知。把拣选说明中的源 SHA 当作线索，核实仓库身份，与候选 PR 的完整提交清单双向比对，单列漏项和多重匹配。仅凭事后清单无法还原换版时的成员范围。
+2. 发布提交和源提交各自与指定父提交比较。按路径和顺序逐行对照零上下文（`-U0`）的增删标记和原文，保留空白、重复行和行尾。`git patch-id --stable` 忽略空白，可用 `--verbatim` 交叉核对。带上下文的结果不同时，核实修改位置，检查差别是否仅在相邻未改行。
+3. 另核二进制文件前后的对象 ID、重命名前后的路径和文件模式。对照逐笔差异与两端全树净差，查找额外增量和后续撤销。未核项保留未知，不能从文本匹配推断整份 PR 已带入。
+4. 按北京时间分列发布提交、构建、换版创建和目标分支合入时间，实际生效另查。核对[正式上线单](../refs/version-center-evidence.md#飞书原单与-pr-归属的核对入口)是否将需求及额外改动绑定到目标地区、构建和配置，分别查当时的上线授权与同版验收回执。即使内容一致且后来合入，也不能据此回填直接关联、认定需求归属或判定验收通过。
+
+复核入口见 2027-01-02（北京时间）隔离审查交付中的 `sh-invoice-evidence.md` 和逐提交对照表 `sh-invoice-map.csv`。
 
 ## Sisyphus 大区间的两次缩减
 
