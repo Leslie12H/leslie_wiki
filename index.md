@@ -1494,7 +1494,7 @@
 
 - 2026-10-14：候选对照独立汇总生命周期、复核刷新联动、真实分页上限与桌面阅读层级，见[页面清晰度约束](domains/maxwell/pitfalls/evolve-design-clarity-20261013.md)；实现与验证仅存记录指针。
 
-- [macOS 存储清理边界](global/pitfalls/macos-storage-cache-vs-state.md) — 跨仓库 Go 缓存、pnpm/APFS 共享块、iCloud 扫描停滞、会话保留及空间核验（2026-10-14）。 补充 Go 保留索引引用核验、重复可写映射与嵌套卷边界（2026-12-31）。
+- [macOS 存储清理边界](global/pitfalls/macos-storage-cache-vs-state.md) — 跨仓库 Go 缓存、pnpm/APFS 共享块、iCloud 扫描停滞、会话保留及空间核验（2026-10-14）。 补充 Go 保留索引引用核验、重复可写映射与嵌套卷边界（2026-12-31）。 补充[分阶段核算 Go 构建与实库占用](global/pitfalls/macos-storage-cache-vs-state.md#分阶段核算-go-构建与实库占用)（2027-01-01）。
 
 - 2026-10-14：质检一致读 review 的混合权限读取与原生数据库异常分类反例，见[分配状态判读](domains/sandai-data-smith/pitfalls/quality-allocation-blocked-status.md)。
 
