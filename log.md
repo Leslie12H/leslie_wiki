@@ -4532,3 +4532,4 @@
 - 2026-12-31 补充[原件重试与撤权](domains/sisyphus/pitfalls/queued-runs-utc-lifecycle-and-log-integrity.md)虚构例子，分别核验对象、登记、单槽额度和下载权限。
 - 2027-01-01 补充[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md)，用虚构例子区分公告变化、锁范围、兼容补丁和分层验证。
 - 2027-01-01 补充[换版补丁归属与路径裁剪](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md)，用虚构双服务对照核验文件完整性、净路径归属边界、空结果和停止读取条件。
+- 2027-01-01 补充[普通版撤权验收](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md#普通版撤权后如何核对历史报告与部署绑定)，区分历史可读、部署解绑与服务端拒读，注明 App 安装选择与外部替身边界。
