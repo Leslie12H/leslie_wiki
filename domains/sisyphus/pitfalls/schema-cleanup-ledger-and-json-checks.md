@@ -2,7 +2,7 @@
 name: sisyphus-schema-cleanup-ledger-and-json-checks
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [sisyphus, mysql, migrations, schema-cleanup, json-constraints]
 links: [sisyphus, sisyphus-project-isolation-and-historical-evidence, sisyphus-queued-runs-utc-lifecycle-and-log-integrity]
 ---
@@ -64,6 +64,14 @@ links: [sisyphus, sisyphus-project-isolation-and-historical-evidence, sisyphus-q
 **Why**　切换回执与编号迁移混存时，全表 `MAX(version)` 可能取到回执。虚构例中，中间的“建索引”被“加备注”替换，总数和最大编号都不变。
 
 **How to apply**　按固定提交的加载规则从迁移文件提取完整编号键，逐项比对实存键和出现次数。再按该升级路径的写入逻辑列出必需切换回执，每种恰好一条，拒绝缺项、重复和任何清单外行。固定值逐字比对，动态值按各自原生格式全串匹配。摘要格式合规只说明字段形状正确，只有按原输入和算法重算并比对后才能声称内容一致。
+
+## 触发器定义者与种子行校验
+
+**Why**　假设临时迁移账号创建了写入历史表的触发器。删掉账号后，触发器仍可见，下一次写入却可能因找不到 DEFINER 报 MySQL 1449。迁移账号能看见触发器，也不能证明定义者有权执行。
+
+**How to apply**　撤销临时身份前逐项检查触发器定义及依赖。仍被引用时停止删除，保留必要的专用锁定身份，禁止登录。按触发器读写对象推导最小权限，分别核对定义者与运行账号的全局、库、表、列授权及继承权限。通过运行账号在隔离副本触发写入并核对历史结果。同库重启后再读定义者、锁定状态、授权和触发器元数据，复验写入。分别对照创建时连接的 COLLATION_CONNECTION 和库的 DATABASE_COLLATION，各自与基线比，两者不同本身不足以判错。依赖悬空、权限越界或出现无法解释的漂移即停止放行。
+
+另设空库和已有种子行的副本，固定同一迁移版本，分别记录初始条件和校验结果。例如空表无法覆盖旧行缺少必填值的情况。存量组要逐行验证回填与约束，缺组或校验失败就保留该组现场，不用空库通过替代。
 
 ## 查证入口
 
