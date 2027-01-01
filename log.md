@@ -4531,3 +4531,4 @@
 - 2026-12-31 补充[部署记录与目标观测分开验](domains/sisyphus/refs/version-center-evidence.md#2026-12-31-部署记录与目标观测分开验)与[混合迁移账本逐项核对](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#2026-12-31-混合迁移账本逐项核对)，区分未知状态和摘要校验范围。
 - 2026-12-31 补充[原件重试与撤权](domains/sisyphus/pitfalls/queued-runs-utc-lifecycle-and-log-integrity.md)虚构例子，分别核验对象、登记、单槽额度和下载权限。
 - 2027-01-01 补充[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md)，用虚构例子区分公告变化、锁范围、兼容补丁和分层验证。
+- 2027-01-01 补充[换版补丁归属与路径裁剪](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md)，用虚构双服务对照核验文件完整性、净路径归属边界、空结果和停止读取条件。

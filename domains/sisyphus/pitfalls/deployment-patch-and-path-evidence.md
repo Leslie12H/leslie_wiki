@@ -2,7 +2,7 @@
 name: deployment-patch-and-path-evidence
 type: pitfall
 created: 2026-12-30
-updated: 2026-12-30
+updated: 2027-01-01
 tags: [sisyphus, github, deployment, cherry-pick]
 links: [github-receipt-and-deployment-evidence]
 ---
@@ -33,3 +33,12 @@ links: [github-receipt-and-deployment-evidence]
 1. 同区间 GitHub 比较列表实见 300 条，本机完整树差异 344 条，少见的 44 条中有 16 条在 `scripts/release/`。按服务范围筛选后分别剩 198 和 214 条，两组最终都只保留 127 条。相同输出数无法证明输入完整。
 2. 先分类再裁剪。把 `0030_delivery_ledger.up.sql`、`deploy/mysql/runtime-grants.sql`、`deploy/k8s/base/worker.yaml` 放在 140 个普通文件之后，验证迁移、授权和配置仍能进入报告与选例。直接取前 127 条会漏掉三者。授权同时核配置，兼含迁移时保留两类。用已知普通查询 `backend/internal/modules/deliveries/queries/ledger.sql` 作对照，DDL、触发器和未知 SQL 仍待迁移复核。
 3. 对照 TraceRange、TraceDeployment 和落库选例。两组虽都保留了关键样例，候选对达到 300 条的输入仍标记 `incomplete_files`，裁剪另记 `partial_files`。让关键项自身超额再验 `partial_critical_files`。未见路径可能含其他风险，PR 缺证也须单查，不能因已知样例命中就解除 `hold`。
+
+## 如何判断受审服务没有净变化
+
+提交分页齐全，文件清单仍可能截断。用虚构的花店仓库做对照，只审订单服务，另有独立的海报服务。
+
+1. 固定仓库身份、两端提交和方向。分别核对去重提交数与区间总数、整仓文件清单与独立全树差异。让比较列表只显示海报，尾部漏掉订单迁移，验证提交数对齐时仍能发现漏项。列表碰到上限要查完整性，未碰到也不能单凭数量判全。
+2. 按[相邻部署核对方法](github-receipt-and-deployment-evidence.md)核对两端全树，逐层重算目录对象标识并与提交记录的根树标识比对。两端完整可信才能恢复净路径。中途改动又还原的文件不会出现，关联 PR 和补丁来源仍须逐提交另查。
+3. 先记整仓结果，再按实际受审服务及共享依赖筛选。比较响应为空且无独立证据时，范围未知。完整清单仅含海报专属文件时，才可据此记订单范围内零项。换成两者共用的授权配置，订单应命中。归属不明的文件留待复核。
+4. 分别模拟补树用尽请求预算、读取中途失去授权或仓库身份改变。核对请求记录和最终回执，触发后不得重试、续查 PR 或放行。预算耗尽时标明未核项，授权或身份变化时停用此前结果。
