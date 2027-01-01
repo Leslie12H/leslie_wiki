@@ -27,7 +27,7 @@
 - 2026-12-31：[Sisyphus 扫描排队与上线审查证据](domains/sisyphus/pitfalls/scan-and-release-evidence.md) — 从修订追到 Job 与回调，区分模拟时延和生产旁证，核对部署前驱、评估与证据修订、手工更正、同轮专项、授权和注销边界，补充历史平台角色、降权与目标回执分页。另列首报计时误差、登录夹具与成员行断言。 补充扫描排队时的同键回放、新键选版和节点移除核验。
 - 2026-12-25：[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) — 扫描成员、重绑签认、计划冻结、缓存与迟到回包、报告子行归属、双阈值、定时回执、首败与复验隔离、分页总数、运行来源与返回路径、V5 微秒跨页排序、解绑版本校验、绑定列表回读失败、并发添加与窄屏抽屉、功能用例跨页引用和整组执行范围、服务变更路径去重与跨区排除、XMind 叶子计数、快速执行切项目时的路由与表单时序、扫描成员身份、集成测试跳过与历史数据准备。
 
-- 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 按执行尝试、实际检出与产物摘要核实发布，排查换基线后仍检出旧树、缓存失效和重复构建。附 Runner 配对材料的来源和比对方法。 附离线 OCI 导出名称、证明主体与同版恢复能力的判定。 含同版恢复、进程目录和退出回执核对。
+- 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 按执行尝试、实际检出与产物摘要核实发布，排查换基线后仍检出旧树、缓存失效和重复构建。附 Runner 配对材料的来源和比对方法。 附离线 OCI 导出名称、证明主体与同版恢复能力的判定。 含同版恢复、进程目录和退出回执核对。 补充同一提交审计转红、嵌套依赖与传输验证（2027-01-01）。
 
 - 2026-12-14：[Zeus 国内与海外 Staging 发放和 Key IP 白名单验收](domains/sandai-platform/refs/zeus-staging-credit-grants-and-key-ip-acceptance.md) — 核对站点级撤销权限、分类台账与回收对账，以及三类 OpenAPI 入口的白名单生效和临时 Key 回收。
 - 2026-12-14：[Dev 发放分类与财务对账字段的契约核对](domains/sandai-platform/refs/admin-balance-grant-entrypoints.md#dev-发放分类与财务对账字段的契约核对) — 对照实际镜像验证发放、撤销、台账及修订后的旧字段拒绝行为。

@@ -4530,3 +4530,4 @@
 - 2026-12-31 在[离线测试的输出核验](disciplines/testing/go-offline-transport-verification.md#隔离-mysql-的告警为何被拒)中补充 MySQL 告警归因、隔离实例容量调整与新批收停核验。
 - 2026-12-31 补充[部署记录与目标观测分开验](domains/sisyphus/refs/version-center-evidence.md#2026-12-31-部署记录与目标观测分开验)与[混合迁移账本逐项核对](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#2026-12-31-混合迁移账本逐项核对)，区分未知状态和摘要校验范围。
 - 2026-12-31 补充[原件重试与撤权](domains/sisyphus/pitfalls/queued-runs-utc-lifecycle-and-log-integrity.md)虚构例子，分别核验对象、登记、单槽额度和下载权限。
+- 2027-01-01 补充[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md)，用虚构例子区分公告变化、锁范围、兼容补丁和分层验证。
