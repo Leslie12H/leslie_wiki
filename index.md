@@ -24,7 +24,7 @@
 
 - 2026-12-22：[MySQL 8.0.18 四池锁读 1142](domains/sisyphus/pitfalls/mysql8018-locking-reads.md) — 隔离复现、区分夹具和业务失败、项目行串行化、域内 guard 列权限与自增主键间隙锁、客户端超时后仍可能提交、单连接串读、归档与普通写入排队、跨池断连、套件目录夹具和迁移残表预检。 补充发布前后四池授权、首笔建目录与全量标签对账。核对停写迁移跳过条件和四池账号操作。
 - 2026-12-30：[Sisyphus 套件选集与报告隔离验收](domains/sisyphus/pitfalls/suite-scope-and-report-isolation.md) — 区分省略与空数组，按同一次尝试核对命令、实选和归档，识别混版与回退风险。
-- 2026-12-31：[Sisyphus 扫描排队与上线审查证据](domains/sisyphus/pitfalls/scan-and-release-evidence.md) — 从修订追到 Job 与回调，区分模拟时延和生产旁证，核对部署前驱、评估与证据修订、手工更正、同轮专项、授权和注销边界，补充历史平台角色、降权与目标回执分页。另列首报计时误差、登录夹具与成员行断言。 补充扫描排队时的同键回放、新键选版和节点移除核验。
+- 2027-01-01：[Sisyphus 扫描排队与上线审查证据](domains/sisyphus/pitfalls/scan-and-release-evidence.md) — 从修订追到 Job 与回调，区分模拟时延和生产旁证，核对部署前驱、评估与证据修订、手工更正、同轮专项、授权和注销边界，补充历史平台角色、降权与目标回执分页。另列首报计时误差、登录夹具与成员行断言。 补充扫描排队时的同键回放、新键选版和节点移除核验。 见[部分回移时如何核对双端来源](domains/sisyphus/pitfalls/scan-and-release-evidence.md#部分回移时如何核对双端来源)及首报生成核验。
 - 2026-12-25：[Sisyphus 项目隔离与历史证据验证](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md) — 扫描成员、重绑签认、计划冻结、缓存与迟到回包、报告子行归属、双阈值、定时回执、首败与复验隔离、分页总数、运行来源与返回路径、V5 微秒跨页排序、解绑版本校验、绑定列表回读失败、并发添加与窄屏抽屉、功能用例跨页引用和整组执行范围、服务变更路径去重与跨区排除、XMind 叶子计数、快速执行切项目时的路由与表单时序、扫描成员身份、集成测试跳过与历史数据准备。附[初始化列表契约](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md#初始化前核对项目列表结构)。
 
 - 2026-12-15：[Sisyphus 发布质量证据与重试定位](domains/sisyphus/refs/release-quality-attempt.md) — 按执行尝试、实际检出与产物摘要核实发布，排查换基线后仍检出旧树、缓存失效和重复构建。附 Runner 配对材料的来源和比对方法。 附离线 OCI 导出名称、证明主体与同版恢复能力的判定。 含同版恢复、进程目录和退出回执核对。 补充同一提交审计转红、嵌套依赖与传输验证（2027-01-01）。

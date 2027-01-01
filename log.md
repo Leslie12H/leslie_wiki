@@ -4535,3 +4535,4 @@
 - 2027-01-01 补充[普通版撤权验收](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md#普通版撤权后如何核对历史报告与部署绑定)，区分历史可读、部署解绑与服务端拒读，注明 App 安装选择与外部替身边界。
 - 2027-01-01 补充[macOS 存储清理边界](global/pitfalls/macos-storage-cache-vs-state.md#分阶段核算-go-构建与实库占用)，记录 Go 落盘核验、同遍去重、分阶段采样与残留复查。
 - 2027-01-01 补充 Sisyphus [初始化列表契约](domains/sisyphus/pitfalls/project-isolation-and-historical-evidence.md#初始化前核对项目列表结构)与[新建任务回执时序](domains/sisyphus/pitfalls/prototype-motion-acceptance.md#交换任务列表与创建回执的到达顺序)，区分真实启动请求、模拟响应和待验队列。
+- 2027-01-01 补充 Sisyphus [部分回移时如何核对双端来源](domains/sisyphus/pitfalls/scan-and-release-evidence.md#部分回移时如何核对双端来源)，区分回移与换版净差、逐目标回执、报告生成和首次可查。
