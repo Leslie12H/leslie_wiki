@@ -4539,3 +4539,4 @@
 - 2027-01-01 补充 Sisyphus [取消首读后删除与错误恢复](domains/sisyphus/pitfalls/prototype-motion-acceptance.md#取消首读后删除与错误恢复)和[构建时生成的任务镜像绑定](domains/sisyphus/pitfalls/scan-and-release-evidence.md#构建时生成的任务镜像绑定)。
 - 2027-01-02 补充脱敏演练示例与停止条件，见[触发器定义者与种子行校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#触发器定义者与种子行校验)、[如何核对手工保存人](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md#如何核对手工保存人)、[跨时区复核缓存删除清单](global/pitfalls/macos-storage-cache-vs-state.md#跨时区复核缓存删除清单)。
 - 2027-01-02 补充 Sisyphus [直接关联为空时怎样核对拣选](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md#直接关联为空时怎样核对拣选)，区分拣选线索、保留空白的逐行差异、非文本变更、合入时序和上线授权。
+- 2027-01-02 补充 [pnpm 离线副本的执行位与二进制版本核验](global/pitfalls/temp-file-identity.md#pnpm-离线复制后-esbuild-无法启动)和 [MySQL 执行计划解析、完整键长及锁范围对照](global/pitfalls/mysql-server-wrapper-datadir.md#explain-能解码却找不到表节点)。

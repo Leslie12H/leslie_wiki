@@ -2,8 +2,8 @@
 name: temp-file-identity
 type: pitfall
 created: 2026-12-31
-updated: 2026-12-31
-tags: [filesystem, cleanup, symlink, permissions]
+updated: 2027-01-02
+tags: [filesystem, cleanup, symlink, permissions, pnpm, esbuild]
 links: [macos-storage-cache-vs-state, bash-failure-propagation]
 ---
 
@@ -73,3 +73,13 @@ links: [macos-storage-cache-vs-state, bash-failure-propagation]
 1. 对齐首个失败操作、目标路径、退出状态和测试运行器的收集、执行记录。确认配置加载中断且尚未开始执行用例，才记启动失败、执行 0 例。单凭 `EPERM` 或缺少报告无法确定阶段和例数。
 2. 保持宿主依赖禁写，固定代码、依赖版本、配置和用例选择。在新副本内建实体 `node_modules`，按依赖逐项链接到只读来源。链接本身不提供只读保护。将 `.vite-temp`、`.vite`、`.cache` 等工具目录留在本轮独占的实体目录内。遇同名链接就停，不跟随链接清理，不改权限。
 3. 复验前从可信根逐级核对写入路径，拒绝链接祖先或越界挂载。复验后对照进程实际创建或写入记录与私有目录的设备号、inode，临时文件已删除时依靠操作时记录。仅凭工作目录、`TMPDIR` 或残留文件无法证明写入位置。上述案例调整布局后同输入的定向用例可执行，是否通过仍按逐例结果判定。
+
+## pnpm 离线复制后 esbuild 无法启动
+
+**Why:** 只复制文件内容可能丢失执行位。即使离线安装成功、锁文件和包版本未变、二进制摘要一致，加载配置时仍可能报 `spawn esbuild EACCES`。确认此时还没开始收集用例，就记启动失败、用例未执行，不能从空计数推断通过或零跳过。
+
+**How to apply:**
+
+1. 保持共享 store 只读，在新私有目录建副本。用 `lstat` 区分类型，目录单独核对遍历权限，不跟随软链接改权。普通文件按源索引逐项核对内容摘要，从索引的 `mode` 读取执行位，不能只看 `-exec` 后缀。
+2. 安装前比对共享与私有 store 的摘要、权限、链接数和 `(st_dev, st_ino)`。对硬链接改权会影响共享源。只有副本属主正确、链接数为一且与源文件身份不同时，才按索引给可执行文件恢复属主执行位，其余普通文件保持不可执行。身份不明就停，共用对象则另建独立副本。
+3. 安装后对共享源、私有副本和安装落点复核同一组指标。以测试进程的身份，对加载器选中的 esbuild 原生二进制检查 `test -x`，再用该文件的 `--version` 核对锁定版本，避免误查 `PATH` 上的另一份程序。另看用例是否收集和执行。

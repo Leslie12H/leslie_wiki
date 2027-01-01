@@ -913,9 +913,9 @@
 - [dev](disciplines/dev/README.md) — 开发实践 *(暂空)*
 
 ## Global(通用)
-- [清理临时文件前核对对象身份](global/pitfalls/temp-file-identity.md) — 软链接、硬链接、大小写别名与权限恢复证据，Git 临时试验隔离与逐次留证。含父子进程写入与创建对照、隔离预检的主动尝试与未扫描判读，以及只读依赖下 Vite 创建 `.vite-temp` 失败的排查。
+- [清理临时文件前核对对象身份](global/pitfalls/temp-file-identity.md) — 软链接、硬链接、大小写别名与权限恢复证据，Git 临时试验隔离与逐次留证。含父子进程写入与创建对照、隔离预检的主动尝试与未扫描判读，以及只读依赖下 Vite 创建 `.vite-temp` 失败的排查。附 [pnpm 离线复制后 esbuild 执行位核验](global/pitfalls/temp-file-identity.md#pnpm-离线复制后-esbuild-无法启动)。
 - [Bash 任务监督：失败后如何停住并返回非零](global/pitfalls/bash-failure-propagation.md) — 条件调用下的失败传播、退出清理与主入口验收。 补充 Python 返回值求值时机、部分完成判定与同入口自检。 补充管道就绪验证与逐轮退出核对。 补充主 Shell 的 wait 归属、切换计数与终止锁。
-- 2026-12-21 [查询 MySQL 版本前先确认程序身份](global/pitfalls/mysql-server-wrapper-datadir.md) — 识别丢弃首参的包装脚本，隔离默认数据目录，按子测试核对实际实例和版本归属。
+- 2026-12-21 [查询 MySQL 版本前先确认程序身份](global/pitfalls/mysql-server-wrapper-datadir.md) — 识别丢弃首参的包装脚本，隔离默认数据目录，按子测试核对实际实例和版本归属。附 [EXPLAIN 解析失配、复合索引与锁范围核验](global/pitfalls/mysql-server-wrapper-datadir.md#explain-能解码却找不到表节点)。
 - [视频编码元数据与隐形水印的查证](global/pitfalls/video-codec-metadata-watermark-attribution.md) — 核对 MP4 box、H.264 SEI 实际载荷与 C2PA，说明 ffprobe 的检测范围。
 - [GestaltX 尝试开启 Apple 智能](global/pitfalls/gestaltx-apple-intelligence-eligibility.md) — IPA 安装、本机缓存读写、签名和服务可用性的查证入口，含 USB 与历史配对识别
 - [2026 年 9–10 月 OKR 照野责任范围](global/projects/2026-09-okr-zhaoye-scope.md) — O2 整体 owner、O1-KR4 独担、O1-KR1 / O3-KR3 共担，及跨团队阻塞的排期含义
