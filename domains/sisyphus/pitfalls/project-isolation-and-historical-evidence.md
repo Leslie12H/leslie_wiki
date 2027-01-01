@@ -2,7 +2,7 @@
 name: sisyphus-project-isolation-and-historical-evidence
 type: pitfall
 created: 2026-12-17
-updated: 2026-12-25
+updated: 2027-01-01
 tags: [sisyphus, mysql, project-isolation, evidence, test-plans]
 links: [sisyphus]
 ---
@@ -133,3 +133,9 @@ links: [sisyphus]
 **Why**　[历史回放](https://github.com/world-sim-dev/sisyphus/blob/5d12fcc06416922cd9fe7bbe5ddbeea1b2a56890/backend/internal/modules/runs/project_replay_mysql_test.go#L21-L56)只建到 0014 就调用新版写入代码，后者已依赖 [0024 的写入保护](https://github.com/world-sim-dev/sisyphus/pull/178)，会在准备数据时先报 1146。此时尚未开始升级。
 
 **How to apply**　用[引入保护前的版本](https://github.com/world-sim-dev/sisyphus/commit/d39a3139b4f4d9c2b0df54e59ae21fcef518571c)在独立离线实例生成样本。先核对相同历史版本的迁移文件无差异，再用候选版本升级。含旧式对象链接的 0015 审查须验证预检拒绝、无迁移和原记录保留。0023 正例要验证重复升级零新增、两区结果回读、跨项目引用拒绝与旧制品仍未核验。保留保护表约束，不能为通过旧测试降低当前权限检查。
+
+## 初始化前核对项目列表结构
+
+**为什么**　同一项目的仓库列表和管线列表可能分别返回裸数组和带 `items` 的对象。同一路由带不带分页游标也可能改变结构。解码失败时默认返回空数组，会让初始化脚本重复创建已有资源。
+
+**怎么核**　从已注册的路由找到实际处理器，逐组记录请求参数与实收结构。分别测裸数组、`{"items":[]}` 及两种结构的非空样本。只接受该组约定的结构，缺字段、值为 `null`、类型错误或行缺少匹配键时停止写入。读完全部分页再按项目和业务键匹配，零项才创建，唯一命中则复用，重复命中停下核对。启动时真实请求只证明当次返回，适配后的离线回放不证明重新启动已写入成功。

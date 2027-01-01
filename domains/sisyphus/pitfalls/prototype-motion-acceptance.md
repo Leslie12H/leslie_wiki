@@ -2,7 +2,7 @@
 name: sisyphus-prototype-motion-acceptance
 type: pitfall
 created: 2026-12-25
-updated: 2026-12-26
+updated: 2027-01-01
 tags: [sisyphus, frontend, accessibility, motion]
 links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 ---
@@ -53,3 +53,9 @@ links: [sisyphus, sisyphus-frontend-gzip-budget-toolchains]
 **为什么**　[变更中心的工作流状态](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/frontend/src/pages/platform-home/ChangeCenter.tsx#L91-L96)来自 GitHub 的完成通知。[详情](https://github.com/world-sim-dev/sisyphus/blob/0d52880e4beaacd3c5a0e266bd6c3f5bdefa68bf/frontend/src/pages/platform-home/ChangeCenter.tsx#L629-L660)可能同时显示分析和发送都跳过。只看绿色状态和“查看审查”会误以为已经审查过。另一个反例是外部检查成功，本地仍只有开始回执。
 
 **怎么核**　在隔离库重建脱敏读表，按绑定、仓库、运行和轮次对照列表与详情，分别核对工作流、审查和消息送达。以载荷内的 PR 编号核验回链。切换至慢响应空项目和同号对照项目，逐帧区分地址先变、旧项目名仍在、标题已变后仍见旧详情。收起导航后可能看不到标题，另看请求归属与数据内容。参见 Orca 任务 136 的 e4188，含主线和本地候选的对照。
+
+## 交换任务列表与创建回执的到达顺序
+
+**为什么**　新表单的模拟列表若一开始就包含待建任务号，重复行可能来自测试数据。初始列表只放另一条活动任务，让轮询继续。服务端提交成功后，即使创建回执还在路上，列表也可能先读到新任务。界面重复显示不能证明后台创建了两次。
+
+**怎么核**　模拟提交完成，扣住回执，等轮询显示新任务再放行。另跑回执先到、列表后到。每次响应后和返回列表时，按项目与服务端任务 ID 核对每个任务恰有一行，时间相同也保留不同 ID，不靠排序判断新旧。让列表先报完成，再返回旧的排队回执，核对终态、详情和消息不回退。重试成功后再放行旧请求的失败，确认不会覆盖成功提示。上述为表单模拟验证，真实队列顺序仍待核验，不能据此判定修复已上线。
