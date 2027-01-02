@@ -4540,3 +4540,4 @@
 - 2027-01-02 补充脱敏演练示例与停止条件，见[触发器定义者与种子行校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#触发器定义者与种子行校验)、[如何核对手工保存人](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md#如何核对手工保存人)、[跨时区复核缓存删除清单](global/pitfalls/macos-storage-cache-vs-state.md#跨时区复核缓存删除清单)。
 - 2027-01-02 补充 Sisyphus [直接关联为空时怎样核对拣选](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md#直接关联为空时怎样核对拣选)，区分拣选线索、保留空白的逐行差异、非文本变更、合入时序和上线授权。
 - 2027-01-02 补充 [pnpm 离线副本的执行位与二进制版本核验](global/pitfalls/temp-file-identity.md#pnpm-离线复制后-esbuild-无法启动)和 [MySQL 执行计划解析、完整键长及锁范围对照](global/pitfalls/mysql-server-wrapper-datadir.md#explain-能解码却找不到表节点)。
+- 2027-01-02 补充[macOS 的 Python 入口与导入检查](global/pitfalls/bash-failure-propagation.md#macos-上如何核对-python-入口)、[全新隔离库逐行对账](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#全新隔离库如何逐行核账)与[GitHub 右树截断反例](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md#如何证明反例命中了右树截断分支)，分列复验方法和隔离运行证据。

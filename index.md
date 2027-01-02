@@ -8,7 +8,7 @@
 - 2026-12-25：[单环境草稿与矩阵的冲突复验](domains/sisyphus/pitfalls/environment-draft-and-matrix-conflicts.md) — 核对跨视图保存、同名变量和掩码凭据的判冲边界。
 - 2026-12-26：[原型动效与操作含义的复核](domains/sisyphus/pitfalls/prototype-motion-acceptance.md) — 核对折叠断点、二级入口、滚动后的提示位置、项目切换、键盘、系统偏好，冷启动导航超时，双区上线单选中与悬停的差异，以及运行回执提示与项目切换。附[新建任务回执时序](domains/sisyphus/pitfalls/prototype-motion-acceptance.md#交换任务列表与创建回执的到达顺序)。
 - 2027-01-01 补充 Sisyphus [取消首读后删除与错误恢复](domains/sisyphus/pitfalls/prototype-motion-acceptance.md#取消首读后删除与错误恢复)和[构建时生成的任务镜像绑定](domains/sisyphus/pitfalls/scan-and-release-evidence.md#构建时生成的任务镜像绑定)。
-- 2027-01-02：[换版补丁归属与路径裁剪](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md) — [直接关联为空时怎样核对拣选](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md#直接关联为空时怎样核对拣选)、审批与合入截点、比较列表与选例裁剪的缺口、全树复核、服务范围判空和停止读取的条件。
+- 2027-01-02：[换版补丁归属与路径裁剪](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md) — [直接关联为空时怎样核对拣选](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md#直接关联为空时怎样核对拣选)、审批与合入截点、比较列表与选例裁剪的缺口、全树复核、[GitHub 右树截断反例](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md#如何证明反例命中了右树截断分支)、服务范围判空和停止读取的条件。
 - 2026-12-26：[GitHub 事件受理、留档与部署的分层验收](domains/sisyphus/pitfalls/github-receipt-and-deployment-evidence.md) — 核对回执、运行制品、阶段性 PR、强推历史、跨仓提测、默认部署、首服务冒烟、高风险回执转存、换版采样、相邻部署差异与待核迁移、多环境回执逐项核验、同一代码树的测试范围与多服务部署、双区构建路由、共享镜像预检错区反例、运行摘要复核、CI 漏选、数据库条件跳过、独立冻结必测清单、同刻预检、工作负载反查、多容器和跨区异名登记冲突、动态任务的同标签多摘要核对、站点与分发渠道的发布证据、超时后逐服务核对换版与跨仓依赖、定时任务退出与业务结果、迟到更新与补收副作用、夜测执行和性能判定。 补充自审的 ACK 端点与目标地域、构建和前驱基线核对。
 - 2026-12-31：[VidMuse 与模型开放平台的上线审查场景基线](domains/sisyphus/projects/release-review-high-risk-scenarios-baseline.md) — 15 项场景的服务边界、选例入口和覆盖缺口。 补充应测项、执行回执与阻断来源的核对方法。
 - 2026-12-22：[变更审查的归档权限与选例依据](domains/sisyphus/pitfalls/change-center-archive-and-direct-trace.md) — 核对共享桶路径、旧档读取与逐场景命中，分开判定对账和建计划。
@@ -874,7 +874,7 @@
 
 - 2026-12-17：[Sisyphus 审查实际投递、批准并发删除锁序与最小列读授权](domains/sisyphus/pitfalls/review-delivery-and-approval-concurrency-verification.md) — 同事件对照核验实际投递（防范 202 掩盖 `skipped`）、同事务 `FOR SHARE` 定序批准与并发软删，以及受限四池的三列最小读授权。
 - 2026-12-17：[Sisyphus 场景归档约束与三路运行时观测核验](domains/sisyphus/pitfalls/scenario-archive-and-runtime-observation-verification.md) — 核对零项归档空数组与物理约束、状态列覆盖旧 JSON，以及 `GRANTS`/`HEADS`/`OBSERVATIONS` 三路重启、撤权旧样本重放与跨批次 `batch_mismatch` 边界。
-- 2026-12-31：[Sisyphus 旧表清理、历史迁移账本与 JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md) — 核对同名表、存量账本与实际约束，区分 JSON 模型预算、UTF-8 文本和二进制存储的字节上限。 补充迁移账号对历史触发器的可见性、严格预检的对象写入和跨版本切换限制。 附 V5 升级时的镜像推送权限、保留运行账号及迁移回执丢失处理。 见[混合迁移账本逐项核对](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#2026-12-31-混合迁移账本逐项核对)。
+- 2027-01-02：[Sisyphus 旧表清理、历史迁移账本与 JSON 物理校验](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md) — 核对同名表、存量账本与实际约束，区分 JSON 模型预算、UTF-8 文本和二进制存储的字节上限。 补充迁移账号对历史触发器的可见性、严格预检的对象写入和跨版本切换限制。 附 V5 升级时的镜像推送权限、保留运行账号及迁移回执丢失处理。 见[混合迁移账本逐项核对](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#2026-12-31-混合迁移账本逐项核对)与[全新隔离库逐行对账](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#全新隔离库如何逐行核账)。
 - 2026-12-17：[Sisyphus 列表等待分层核对与日志归档完整性](domains/sisyphus/pitfalls/queued-runs-utc-lifecycle-and-log-integrity.md) — 分开核对 UI 分页筛选、UTC 写入窗口、Pod 启动/退出/Job 终态及回调，单列准备期失败，区分日志流关闭与完整原件可下载，防范缺错误栈归因与日志残片误报完成。 补充原件重试、单槽额度与撤权核验。
 - 2026-12-24：[飞书项目上线单与分区验收的联动核对](domains/sisyphus/refs/feishu-project-release-verification.md) — 企业插件按空间接入，按服务绑定、实际地区和候选版本审查发布，区分常驻服务、制品和单次任务。附流程图、架构图及开放平台跨空间接入方法，补充新建页多行核对与项目查单边界。
 - 2026-12-25：[浏览器跳过项与控件可操作性](domains/sisyphus/pitfalls/browser-checks-and-visible-controls.md) — 复核远端分片与本机实测，用轨迹和滚动边界核实触屏、鼠标和键盘操作，排查按钮移位、卡片标签缺失、跨栏遮挡、分页树挂载延迟和按压过程中控件替换引起的漏选。补充日志首包、登记控件与侧栏过渡逐帧检查。
@@ -914,7 +914,7 @@
 
 ## Global(通用)
 - [清理临时文件前核对对象身份](global/pitfalls/temp-file-identity.md) — 软链接、硬链接、大小写别名与权限恢复证据，Git 临时试验隔离与逐次留证。含父子进程写入与创建对照、隔离预检的主动尝试与未扫描判读，以及只读依赖下 Vite 创建 `.vite-temp` 失败的排查。附 [pnpm 离线复制后 esbuild 执行位核验](global/pitfalls/temp-file-identity.md#pnpm-离线复制后-esbuild-无法启动)。
-- [Bash 任务监督：失败后如何停住并返回非零](global/pitfalls/bash-failure-propagation.md) — 条件调用下的失败传播、退出清理与主入口验收。 补充 Python 返回值求值时机、部分完成判定与同入口自检。 补充管道就绪验证与逐轮退出核对。 补充主 Shell 的 wait 归属、切换计数与终止锁。
+- [Bash 任务监督：失败后如何停住并返回非零](global/pitfalls/bash-failure-propagation.md) — 条件调用下的失败传播、退出清理与主入口验收。 补充 Python 返回值求值时机、部分完成判定与同入口自检，见[macOS 的 Python 入口与导入检查](global/pitfalls/bash-failure-propagation.md#macos-上如何核对-python-入口)。 补充管道就绪验证与逐轮退出核对。 补充主 Shell 的 wait 归属、切换计数与终止锁。
 - 2026-12-21 [查询 MySQL 版本前先确认程序身份](global/pitfalls/mysql-server-wrapper-datadir.md) — 识别丢弃首参的包装脚本，隔离默认数据目录，按子测试核对实际实例和版本归属。附 [EXPLAIN 解析失配、复合索引与锁范围核验](global/pitfalls/mysql-server-wrapper-datadir.md#explain-能解码却找不到表节点)。
 - [视频编码元数据与隐形水印的查证](global/pitfalls/video-codec-metadata-watermark-attribution.md) — 核对 MP4 box、H.264 SEI 实际载荷与 C2PA，说明 ffprobe 的检测范围。
 - [GestaltX 尝试开启 Apple 智能](global/pitfalls/gestaltx-apple-intelligence-eligibility.md) — IPA 安装、本机缓存读写、签名和服务可用性的查证入口，含 USB 与历史配对识别
