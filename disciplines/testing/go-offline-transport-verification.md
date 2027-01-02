@@ -4,7 +4,7 @@ type: discipline
 created: 2026-12-31
 updated: 2027-01-02
 tags: [testing, go, overlay, offline]
-links: [ai-assisted-delivery-verification, bash-failure-propagation]
+links: [ai-assisted-delivery-verification, bash-failure-propagation, temp-file-identity]
 ---
 
 # Go 离线测试如何证明请求命中了替身
@@ -86,6 +86,20 @@ links: [ai-assisted-delivery-verification, bash-failure-propagation]
 **夹具边界**　假设只允许连接临时库，测试替身却要在私有目录用 `net.Listen("unix", …)` 建监听。若隔离策略拒绝本地 `bind`，先对照套接字类型、路径归属与拒绝阶段。该错误本身不能证明发生了真实外联，开库成功也不证明夹具可用。保持外联禁令，夹具能否正常监听和通信仍待复验。
 
 2027-01-02 查证入口为离线执行器 `ml_db_runner.py`、`ml_db_verify.py` 的 `verify_standalone_test_log`，同批 `stage-index.json` 与 `summary_and_teardown.json`，以及 Sisyphus 源码树 `2088fc66` 的 `backend/internal/workflows/review_mysql_test.go`。两次隔离记录均为整组失败，分流后仍有夹具受阻和未启动项。
+
+### 套接字负例如何判定权限拒绝
+
+**Why**　构造套接字时就失败，绑定或连接根本没执行。反过来，连接已经成功，关闭时才报权限错误，若整段共用一个异常判定，负例反而会通过。
+
+**How to apply**
+
+1. [主动对照](../../global/pitfalls/temp-file-identity.md#隔离预检中的主动尝试纸面合成对照)只用自建的临时资源。先在允许侧完成绑定、监听、连接、接收和双向回显，核对收发内容。负例逐项确认前提。绑定需要真实存在的父目录和未占用的目标名，连接需要已就绪且持续监听的对端，写已有对象前要核实对象及其父目录都存在。
+2. 分开记录构造、绑定、连接、关闭和清理各步是否执行、结果及原始 `errno`。只有目标动作本身返回预定的权限错误才计为权限拒绝。`ENOENT`（路径缺失）、`ECONNREFUSED`（连接被拒）都不计入。关闭失败单列，不覆盖目标动作的结果。
+3. 按预定清单核对每项恰好一次，确认负例对端没有意外接收、夹具清理成功且无残留项。组内另核用例结果、外层退出码和临时库停机回收，再独立检查存活进程与占用句柄。未扫描不能记零。
+
+**离线记录（2027-01-02）**　旧批在预检中止，组内用例未启动。阶段索引没有逐项 `errno`，父目录缺失导致 `ENOENT` 只是推断。后续独立预检和组内预检各有 1 个回环正例通过、8 个负例逐项返回 `errno=1`（`EPERM`），意外接收与夹具残留均为零。
+
+组内另核得 10 个叶子用例全部通过，外层和临时库退出码均为 0，临时库进程已回收，独立复查未见残留进程或占用句柄。独立预检不能代替整组验证，两者都未验证真实上游。
 
 ## 比较请求合法，为什么输出仍被拒绝？
 
