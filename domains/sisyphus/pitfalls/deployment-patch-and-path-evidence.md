@@ -4,7 +4,7 @@ type: pitfall
 created: 2026-12-30
 updated: 2027-01-02
 tags: [sisyphus, github, deployment, cherry-pick]
-links: [github-receipt-and-deployment-evidence, sisyphus-version-center-evidence]
+links: [github-receipt-and-deployment-evidence, sisyphus-version-center-evidence, sisyphus-scan-and-release-evidence]
 ---
 
 # 换版核对时，如何找出未合入的补丁和被裁掉的路径
@@ -28,7 +28,9 @@ links: [github-receipt-and-deployment-evidence, sisyphus-version-center-evidence
 
 ## 直接关联为空时怎样核对拣选
 
-拣选可能改变提交号，源分支也可能在构建后才合入。从部署制品摘要反查构建实际检出的业务提交，部署脚本的 SHA 只用于定位脚本。
+拣选可能改变提交号，源分支也可能在构建后才合入。从部署制品摘要反查构建实际检出的业务提交。即使部署脚本和应用来自同一提交，也要[独立核对构建来源](scan-and-release-evidence.md#脚本提交可解析时怎样核对应用来源)。
+
+若检出后还要回移补丁或注入绑定，先从[前后两轮最后一次写入后的构建输入](scan-and-release-evidence.md#部分回移时如何核对双端来源)取换版净差。逐路径分列「候选相对自身基线有无净改」和「候选终值与本轮输入的文件模式、blob 是否相同」。假设发布把甲改成乙，候选把甲改成丙，路径相交却内容不同。若候选原本就是乙且未改，内容相同也不能将改动归给该候选。
 
 1. 逐个发布提交查关联 PR。分页齐全且结果为空，只记「未见直接关联」，缺页则记未知。把拣选说明中的源 SHA 当作线索，核实仓库身份，与候选 PR 的完整提交清单双向比对，单列漏项和多重匹配。仅凭事后清单无法还原换版时的成员范围。
 2. 发布提交和源提交各自与指定父提交比较。按路径和顺序逐行对照零上下文（`-U0`）的增删标记和原文，保留空白、重复行和行尾。`git patch-id --stable` 忽略空白，可用 `--verbatim` 交叉核对。带上下文的结果不同时，核实修改位置，检查差别是否仅在相邻未改行。
