@@ -2,7 +2,7 @@
 name: sisyphus-scan-and-release-evidence
 type: pitfall
 created: 2026-12-30
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [sisyphus, scan, runner, release-review, evidence]
 links: [sisyphus-project-isolation-and-historical-evidence, sisyphus-scheduled-dispatch-verification]
 ---
@@ -63,6 +63,17 @@ links: [sisyphus-project-isolation-and-historical-evidence, sisyphus-scheduled-d
 3. **分别撤销授权。** 参照 `7c5ca7f2f` 的 `trialDeploymentRead` 与 `registeredGrant`，保留项目权限，只撤历史部署的目标授权，逐页及详情均不得泄露旧报告。再保留目标授权，改用无权项目验证拒绝。历史版本冲突可能早于授权检查返回，不能据此认定授权已核实。
 4. **隔离注销前后的请求。** 参照 `d52c8c974` 的 `verifyExit` 与 `apiFetch`。超时或断网保留注销未确认状态，只读核实当前身份。旧请求迟到的 401 不能清除新状态，当前核实明确返回 401 才按已退出处理。另一页签重新登录后，即使账号相同也要终止旧动作、重新确认。另验服务端拒绝跨会话注销，旧响应不得删除新会话 Cookie，前端忽略响应仍无法阻止浏览器写入。
 
+### 最新审查修订与在用部署
+
+**Why**　变更中心的 `current` 只表示同一审查系列的最新修订。假设同一目标先后部署甲、乙，两次自动审查各自成系列，两个 v1 都可以是 `current=true`。乙替代甲后，甲的历史卡片仍可显示「当前绑定修订 1」。这只说明甲绑定哪一版评估，不能沿用甲的放行结论，也无需反写甲的评估。
+
+**How to apply**　用两组虚构记录分别核对。
+
+- **自动部署**　固定项目、环境和目标，按部署号重读项目下的 `GET /version-center/deployments/{id}/report`，对照目标的实际在用版本。甲的报告顶层应为 `current=false`、`gap=superseded`，即使内嵌 `assessment.current=true`，上次审查也只供回看。乙须另核部署和评估均为当前、`gap` 为空且必测证据有效，满足条件也只可提请人工复核。
+- **手工修订**　同一 `series` 的 v1、v2 分别为 `current=false`、`current=true`。按评估 ID 读各版详情，用 `series`、`revision`、`current` 和独立快照还原修订链。`history.items` 记录关联计划等审查事件，两版的事件列表都可为空，事件数不能当版本数。
+
+2027-01-02 复核了隔离样本。契约见 Sisyphus 源码树 `2088fc66` 的 `docs/architecture/release-sources.md`、`backend/internal/workflows/deployment_report.go` 中的 `ledger.CheckCurrent`、`deployment_decision.go` 和前端 `PreviousReview.tsx`。线上须另核实际部署版本与目标回执。
+
 ## 历史平台角色与项目降权
 
 **Why**　旧表默认的 `users.role=member` 只描述平台身份。同一人在目标项目可以只是 `viewer`，即使在域外项目是 `owner`，也不能执行目标项目的成员操作。
@@ -83,6 +94,18 @@ links: [sisyphus-project-isolation-and-historical-evidence, sisyphus-scheduled-d
 1. 同项目设两个目标，按当前有效授权选定目标。让最新一页全是准备操作，空页仍有 `next_cursor` 时沿原目标继续翻，跨目标复用游标应失败。
 2. 下一页分别核对超时和起止同秒的成功回执。允许起止相等，拒绝结束早于开始。按流内修订逐条核对结果，重传不重复计入，采集成功也不能证明业务健康或允许放行。
 3. 翻页前撤权，服务端应重检，界面收到拒绝后清除旧页。保持目标不变再换授权，旧号不可读，新号从空流开始。界面隐藏只能证明展示行为，隔离性需直接查服务端。
+
+### 跨项目读取回执为何返回 404
+
+**Why**　`GET /api/v1/projects/{project_id}/version-center/inspection-receipts` 对无权读取的项目或目标用 404 隐藏对象及能力是否存在。若只把无权分支改成 403，就能和未启用时的 404 区分。不能套用变更详情的 JSON 403 契约。
+
+**How to apply**　用独立会话做合成对照。先确认网关转发和服务端路由命中，再比较同一合法请求。
+
+1. 核对方法、路径和 `grant_id`。用甲项目有权读者取到 200 JSON，再用错路径作反例。对照网关拒绝标记及上游处理记录，网关拦截或路由未匹配都不能证明服务端执行了权限检查。
+2. 去掉会话，验证认证层先返回 401。换成只属乙项目的有效会话，预期 404。恢复甲会话，只换成无权目标的合法授权号，也预期 404。分别核对项目的 `case:read`、`release:read` 和目标授权，单看状态码无法定位分支。
+3. 对服务端隐藏响应分别查 `text/plain`、`Cache-Control: private, no-store` 和响应头 `X-Request-Id`。正文没有 JSON `request_id` 不能推断响应头缺失。
+
+2027-01-02 隔离记录见到跨项目纯文本 404，未记录上述响应头，未登录对照也待实测。契约回查 Sisyphus 源码树 `2088fc66` 的 `backend/internal/workflows/inspection_receipts.go`、同目录 `inspection_receipts_test.go` 的 `TestInspectionReadGate` 及 `backend/internal/modules/deliveries/inspection_receipts.go`。
 
 ## 部分回移时如何核对双端来源
 

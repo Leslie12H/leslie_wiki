@@ -4541,3 +4541,4 @@
 - 2027-01-02 补充 Sisyphus [直接关联为空时怎样核对拣选](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md#直接关联为空时怎样核对拣选)，区分拣选线索、保留空白的逐行差异、非文本变更、合入时序和上线授权。
 - 2027-01-02 补充 [pnpm 离线副本的执行位与二进制版本核验](global/pitfalls/temp-file-identity.md#pnpm-离线复制后-esbuild-无法启动)和 [MySQL 执行计划解析、完整键长及锁范围对照](global/pitfalls/mysql-server-wrapper-datadir.md#explain-能解码却找不到表节点)。
 - 2027-01-02 补充[macOS 的 Python 入口与导入检查](global/pitfalls/bash-failure-propagation.md#macos-上如何核对-python-入口)、[全新隔离库逐行对账](domains/sisyphus/pitfalls/schema-cleanup-ledger-and-json-checks.md#全新隔离库如何逐行核账)与[GitHub 右树截断反例](domains/sisyphus/pitfalls/deployment-patch-and-path-evidence.md#如何证明反例命中了右树截断分支)，分列复验方法和隔离运行证据。
+- 2027-01-02 补充 Sisyphus [审查修订与部署替代](domains/sisyphus/pitfalls/scan-and-release-evidence.md#最新审查修订与在用部署)、[跨项目回执的 404 契约](domains/sisyphus/pitfalls/scan-and-release-evidence.md#跨项目读取回执为何返回-404)及 [Go 测试的双流判读与清退核验](disciplines/testing/go-offline-transport-verification.md#独立测试二进制的输出与清退)。

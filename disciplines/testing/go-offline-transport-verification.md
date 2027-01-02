@@ -2,7 +2,7 @@
 name: go-offline-transport-verification
 type: discipline
 created: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-02
 tags: [testing, go, overlay, offline]
 links: [ai-assisted-delivery-verification, bash-failure-propagation]
 ---
@@ -71,6 +71,21 @@ links: [ai-assisted-delivery-verification, bash-failure-propagation]
 事件定义见本机 Go 1.26.5 的 `src/cmd/go/alldocs.go`（buildjson）和 `src/cmd/test2json/main.go`。
 
 相关方法见[AI 参与交付时的验收方法](ai-assisted-delivery-verification.md)。
+
+## 独立测试二进制的输出与清退
+
+**Why**　直接运行 Go 测试二进制并开启详细文本输出时，假设 stdout 以 `PASS` 结束，stderr 另有一条允许的 INFO。验收脚本若拼接 `stdout + stderr` 再取末行，会把正常退出判成失败。反过来，只有 stderr 写了 `PASS` 也可能被误收。拼接顺序无法还原两路写入的先后。
+
+**How to apply**　以下是独立二进制的合成对照，`go test -json` 另按上文的事件协议判断。
+
+1. **核对运行结果。** 并发分读两路到 EOF，分别检查截断和读错。只从 stdout 逐名核对预定的顶层和子测试各一次 `=== RUN`、随后各一次 `--- PASS`，并要求唯一的独立 `PASS` 行位于最后一个非空行，原生进程正常退出且退出码为 0。例中一个父项带两个子项，共三对标记、两个叶子。漏一项又重复另一项，总数相同也拒收。
+2. **核对有序信号。** 若约定每个叶子先报迁移完成、再报四池核验，按同一叶子和库在 stdout 内核对顺序、精确版本和次数，再独立对账。倒序、期望版本 30 却匹配到 300、从 stderr 补齐缺项均拒收。并行用例间不要求固定先后。
+3. **单独查诊断。** stderr 按允许的消息类别和字段核对。INFO 格式匹配不能证明测试通过。两路都检查 `SKIP`、`FAIL`、panic、竞态、异常包尾和敏感输出。遇未知行暂停验收，只留安全分类与计数。只剩合并记录时无法还原来源，不追认通过。
+4. **核对退出与清退。** 超时或取消时，先停后续调度，由监督者核对进程身份、请求停机、等待退出并回收。信号处理可能延迟，单列请求时刻和实际退出码或信号。按同一源码树、批次和组核对逐项结果、未完成与未启动清单、外层真实退出码及清退摘要。确认临时库进程退出码为 0 且已回收，再独立查本轮进程和占用句柄。对每个私有目录确认 `lsof` 扫描范围有效、返回 1 且两路输出均空，有报错不能判空。缺证或失败保留现场，清退成功不抵消测试失败。
+
+**夹具边界**　假设只允许连接临时库，测试替身却要在私有目录用 `net.Listen("unix", …)` 建监听。若隔离策略拒绝本地 `bind`，先对照套接字类型、路径归属与拒绝阶段。该错误本身不能证明发生了真实外联，开库成功也不证明夹具可用。保持外联禁令，夹具能否正常监听和通信仍待复验。
+
+2027-01-02 查证入口为离线执行器 `ml_db_runner.py`、`ml_db_verify.py` 的 `verify_standalone_test_log`，同批 `stage-index.json` 与 `summary_and_teardown.json`，以及 Sisyphus 源码树 `2088fc66` 的 `backend/internal/workflows/review_mysql_test.go`。两次隔离记录均为整组失败，分流后仍有夹具受阻和未启动项。
 
 ## 比较请求合法，为什么输出仍被拒绝？
 
